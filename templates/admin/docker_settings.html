@@ -122,7 +122,29 @@ function toggleTLSFields(enabled) {
         const response = await fetchWithCSRF(list.dataset.source);
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error();
-        notice.textContent = data.images.length ? 'Save settings to apply changes to the list.' : 'No tagged local images.';
+        const rows = new Map();
+        const parse = value => value.split('\n').map(line => line.trim()).filter(Boolean);
+        const saved = parse(prefixes.defaultValue);
+        const matches = (tag, rules) => !rules.length || rules.some(rule => tag.startsWith(rule));
+        function refresh() {
+            const current = parse(prefixes.value);
+            const changed = current.join('\n') !== saved.join('\n');
+            notice.textContent = changed ? 'Unsaved changes. Select Save settings to apply them.'
+                : !rows.size ? 'No tagged local images.'
+                : current.length ? 'Images matching a repository prefix are allowed.'
+                : 'All images are allowed. Start a list to restrict access to matching prefixes.';
+            for (const [tag, {allow, start}] of rows) {
+                const allowed = matches(tag, current);
+                const pending = allowed !== matches(tag, saved) ||
+                    (current.includes(tag) && !saved.includes(tag));
+                allow.disabled = allowed;
+                allow.className = 'ca-btn ' + (allowed ? 'ca-btn--primary' : 'ca-btn--outline');
+                allow.textContent = allowed ? (pending ? 'Pending save' : '✓ Allowed')
+                    : pending && saved.length ? 'Undo removal' : 'Allow';
+                allow.setAttribute('aria-label', allow.textContent + ' ' + tag);
+                start.hidden = current.length > 0;
+            }
+        }
         for (const tag of new Set(data.images.map(image => image.tag))) {
             const row = document.createElement('li');
             row.className = 'ca-toolbar py-2 border-top';
@@ -131,19 +153,23 @@ function toggleTLSFields(enabled) {
             name.textContent = tag;
             const allow = document.createElement('button');
             allow.type = 'button';
-            allow.className = 'ca-btn ca-btn--outline';
-            allow.textContent = 'Allow';
-            allow.setAttribute('aria-label', 'Allow ' + tag);
-            allow.addEventListener('click', () => {
-                const current = prefixes.value.split('\n').map(prefix => prefix.trim()).filter(Boolean);
-                if (!current.some(prefix => tag.startsWith(prefix))) {
-                    prefixes.value = [...current, tag].join('\n');
-                }
-                notice.textContent = tag + ' is in the list. Save settings to apply it.';
-            });
-            row.append(name, allow);
+            const start = document.createElement('button');
+            start.type = 'button';
+            start.className = 'ca-btn ca-btn--outline';
+            start.textContent = 'Start list';
+            start.setAttribute('aria-label', 'Start list with ' + tag);
+            function addPrefix() {
+                prefixes.value = [...parse(prefixes.value), tag].join('\n');
+                refresh();
+            }
+            allow.addEventListener('click', addPrefix);
+            start.addEventListener('click', addPrefix);
+            rows.set(tag, {allow, start});
+            row.append(name, allow, start);
             list.append(row);
         }
+        prefixes.addEventListener('input', refresh);
+        refresh();
     } catch {
         notice.textContent = 'Could not list local images.';
     }

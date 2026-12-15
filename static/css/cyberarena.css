@@ -360,6 +360,8 @@ a, button, input, select, textarea { transition: var(--ca-interaction); }
     color: var(--ca-on-primary);
 }
 .ca-btn--primary:hover { background: var(--ca-navy-hover); color: var(--ca-on-primary); }
+#local-images .ca-btn:disabled { cursor: default; background: var(--ca-primary-soft); color: var(--ca-link); }
+#local-images .ca-btn[hidden] { display: none; }
 
 .ca-btn--outline {
     background: var(--ca-surface);

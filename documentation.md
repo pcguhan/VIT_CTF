@@ -225,6 +225,8 @@ docker compose exec -T blackbox python scripts/import_roman_challenge.py
 
 ## 9. Data, uploads, backups and migration
 
+Compose passes `MAX_UPLOAD_SIZE` in bytes to Flask. The default allows 10 GiB across challenge attachments plus 64 KiB for form fields. Docker archives have a separate `DOCKER_UPLOAD_MAX_MB` limit of 10240 MiB. Extracted build contexts must also fit within 10 GiB. Nginx accepts 10241 MiB per request. Startup widens existing MariaDB challenge file sizes to BIGINT.
+
 ### Volumes
 
 Compose defines named volumes for MariaDB (`mysql_data`), Redis (`redis_data`), uploads, logs and backups. Volume names may be prefixed with the Compose project name. This data is separate from the Git checkout.

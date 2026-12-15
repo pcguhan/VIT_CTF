@@ -1,5 +1,9 @@
 # CyberArena agent handoff
 
+## 10 GiB upload fix
+
+The user reported failed 10 GB uploads. Compose now forwards both upload limits from `.env`. The challenge form displays the configured request limit. `ChallengeFile.file_size` and the startup migration in `scripts/db_schema.py` use BIGINT. Rebuilt the local app and verified health, the live column type and the Flask request limits for challenge creation and Docker uploads. A full 10 GiB transfer remains untested.
+
 For the operator and developer handoff, see `documentation.md`; keep it aligned with future deployment and behavior changes.
 
 ## User requests, in order

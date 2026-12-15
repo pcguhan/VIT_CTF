@@ -20,6 +20,8 @@ services:
       - DATABASE_URL=mysql+pymysql://${DATABASE_USER:-blackbox_user}:${DATABASE_PASSWORD:-blackbox_password}@db:3306/${DATABASE_NAME:-ctf_platform}
       - REDIS_URL=redis://cache:6379/0
       - UPLOAD_FOLDER=/var/uploads
+      - MAX_UPLOAD_SIZE=${MAX_UPLOAD_SIZE:-10737483776}
+      - DOCKER_UPLOAD_MAX_MB=${DOCKER_UPLOAD_MAX_MB:-10240}
       - BACKUP_FOLDER=/var/backups/cyberarena
       - CTF_NAME=${CTF_NAME:-CyberArena}
       - CTF_DESCRIPTION=${CTF_DESCRIPTION:-Individual capture the flag competition}

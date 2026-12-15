@@ -260,7 +260,7 @@
             <div class="col-md-6">
                 <div class="ca-card" data-upload-dropzone>
                     <label for="files">Upload files</label>
-                    <p class="form-text mb-2">Drop files here or choose files. Maximum 50 MB per file.</p>
+                    <p class="form-text mb-2">Drop files here or choose files. The entire form must fit within {{ config.DEFAULT_MAX_CONTENT_LENGTH | filesizeformat(true) }}.</p>
                     <input type="file" class="form-control" id="files" name="files" multiple>
                     <output class="form-text" for="files"></output>
                 </div>

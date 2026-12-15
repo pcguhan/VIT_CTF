@@ -16,7 +16,7 @@ class ChallengeFile(db.Model):
     
     # File metadata
     file_hash = db.Column(db.String(64))  # SHA256 hash
-    file_size = db.Column(db.Integer)  # Size in bytes
+    file_size = db.Column(db.BigInteger)  # Size in bytes
     mime_type = db.Column(db.String(100))
     is_image = db.Column(db.Boolean, default=False)  # True if this is an image for display
     

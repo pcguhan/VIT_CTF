@@ -2,7 +2,7 @@
 Idempotent startup schema helpers for use in a Flask application context.
 """
 import logging
-from sqlalchemy import inspect, text
+from sqlalchemy import BigInteger, inspect, text
 from sqlalchemy.schema import CreateColumn
 from models import db
 from models.settings import DockerSettings
@@ -45,6 +45,13 @@ def ensure_docker_schema():
     ]
     
     db.create_all()
+    # Existing MariaDB installations used a signed 32-bit byte count.
+    if db.engine.dialect.name in ('mysql', 'mariadb'):
+        with db.engine.begin() as conn:
+            columns = inspect(conn).get_columns('challenge_files')
+            if any(c['name'] == 'file_size' and not isinstance(c['type'], BigInteger)
+                   for c in columns):
+                conn.execute(text('ALTER TABLE challenge_files MODIFY COLUMN file_size BIGINT NULL'))
     ensure_user_profile_schema()
 
     from scripts.individual_schema import ensure_individual_schema
