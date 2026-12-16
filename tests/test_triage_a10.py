@@ -81,6 +81,7 @@ class AdminParticipationTests(unittest.TestCase):
         with app.app_context():
             db.session.add(User(username='unlinked', email='legacy@vitstudent.ac.in', admin_granted=True))
             db.session.commit()
+        app.config['GOOGLE_ADMIN_EMAILS'] = frozenset({'admin@vitstudent.ac.in', 'legacy@vitstudent.ac.in'})
         self.login()
 
         def ranks():
@@ -89,13 +90,11 @@ class AdminParticipationTests(unittest.TestCase):
             return [(row['id'], row['rank']) for row in response.json['rows']]
 
         self.assertEqual(ranks(), [(2, 1), (3, 2)])
-        for granted, expected in (
-            (True, [(3, 1)]),
-            (False, [(2, 1), (3, 2)]),
+        for emails, expected in (
+            ({'admin@vitstudent.ac.in', 'legacy@vitstudent.ac.in', 'player@vitstudent.ac.in'}, [(3, 1)]),
+            ({'admin@vitstudent.ac.in', 'legacy@vitstudent.ac.in'}, [(2, 1), (3, 2)]),
         ):
-            with app.app_context():
-                db.session.get(User, 2).admin_granted = granted
-                db.session.commit()
+            app.config['GOOGLE_ADMIN_EMAILS'] = frozenset(emails)
             self.assertEqual(ranks(), expected)
 
     def test_first_participant_solve_earns_first_blood_after_a_legacy_admin_solve(self):
@@ -146,7 +145,7 @@ class AdminParticipationTests(unittest.TestCase):
             promoted = User(id=3, username='promoted', email='promoted@vitstudent.ac.in', google_sub='promoted')
             db.session.add(promoted)
             Settings.set('scoreboard_snapshot', snapshot)
-            promoted.admin_granted = True
+            app.config['GOOGLE_ADMIN_EMAILS'] = frozenset({'admin@vitstudent.ac.in', 'promoted@vitstudent.ac.in'})
             db.session.commit()
 
         self.login()
@@ -169,6 +168,7 @@ class AdminParticipationTests(unittest.TestCase):
                 User(username='new-admin', email='new@vitstudent.ac.in', google_sub='new-admin', admin_granted=True),
             ])
             db.session.commit()
+            app.config['GOOGLE_ADMIN_EMAILS'] = frozenset({'admin@vitstudent.ac.in', 'new@vitstudent.ac.in'})
             with redirect_stdout(StringIO()) as output:
                 report_admin_activity()
             self.assertEqual(output.getvalue().splitlines(), [

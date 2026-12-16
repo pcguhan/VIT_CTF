@@ -23,6 +23,7 @@ FLAG = 'VIT{local_preview}'
 class SubmissionAndScoringChecks(unittest.TestCase):
     def setUp(self):
         seed()
+        self.enterContext(patch('services.login_allowlist.read_entries', return_value={'*@vitstudent.ac.in'}))
         self.enterContext(patch.object(container_orchestrator, '_ensure_docker_client'))
         self.enterContext(patch.object(container_orchestrator, 'docker_client'))
         self.player = self.client_for('2:fixture-player')
@@ -42,7 +43,7 @@ class SubmissionAndScoringChecks(unittest.TestCase):
     def add_players(self, count):
         with app.app_context():
             users = [
-                User(username=f't2-player-{i}', email=f't2-player-{i}@example.test',
+                User(username=f't2-player-{i}', email=f't2-player-{i}@vitstudent.ac.in',
                      google_sub=f't2-player-{i}')
                 for i in range(count)
             ]

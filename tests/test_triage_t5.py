@@ -220,10 +220,13 @@ class AdminFunctionsTriage(unittest.TestCase):
                 self.assertEqual(self.client.get('/scoreboard/api/stats').json['total_challenges'],
                                  int(enabled))
 
-    def test_user_admin_and_active_changes_refresh_standings(self):
+    def test_admin_toggle_is_refused_and_active_changes_refresh_standings(self):
+        response = self.client.post('/admin/users/2/toggle-admin', headers=self.headers)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json, {'success': False, 'message': 'Admin access is configured in the environment.'})
+        with app.app_context():
+            self.assertFalse(db.session.get(User, 2).is_admin)
         for path, field, value, expected_ids in (
-            ('toggle-admin', 'is_admin', True, []),
-            ('toggle-admin', 'is_admin', False, [2]),
             ('toggle-active', 'is_active', False, []),
             ('toggle-active', 'is_active', True, [2]),
         ):
