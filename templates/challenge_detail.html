@@ -152,6 +152,12 @@
                     <i class="bi bi-trophy-fill"></i> You have already solved this challenge!
                 </div>
                 {% endif %}
+                {% if challenge.solution_url %}
+                    <div class="mt-2">
+                        <a class="btn btn-outline-primary" href="{{ challenge.solution_url }}" target="_blank" rel="noopener noreferrer">View solution PDF</a>
+                        <a class="btn btn-primary" href="{{ challenge.solution_url }}?download=1" download>Download PDF</a>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -299,7 +305,7 @@ async function submitFlag(event) {
             resultDiv.innerHTML = `
                 <div class="alert alert-success alert-dismissible fade show">
                      ${escapeHtml(data.message)}
-                    <br><strong>Points earned: ${data.points}</strong>
+                    ${data.test ? '' : `<br><strong>Points earned: ${data.points}</strong>`}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             `;

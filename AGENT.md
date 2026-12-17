@@ -1,5 +1,11 @@
 # CyberArena agent handoff
 
+## Optional solution PDF, 17 December 2026
+
+Admin tests use `_test_admin_flag` and `_can_view_solution` to grant a session preview for the last 32 correct tests with attachments. Admin tests remain unscored. The expanded run including tests.test_admin_challenge_solves passed all 13 tests.
+
+Admins can attach a PDF during standard or Docker challenge creation and replace or remove it on edit. See `templates/admin/_solve_pdf.html`, `routes/admin.py` and `SolvePDF` in `models/challenge.py`. The startup schema helper creates the private table. In `routes/challenges.py`, `view_challenge` adds the link after a solve and `solution_pdf` rechecks access on every request. Both `frontend/src/pages/ChallengeDetail.jsx` and `templates/challenge_detail.html` show view and download actions. The local Compose app was rebuilt and healthy, with the table verified. All 11 tests in tests.test_solve_pdf and tests.test_docker_upload_routes passed. Browser PDF rendering remains untested.
+
 ## 10 GiB upload fix
 
 The user reported failed 10 GB uploads. Compose now forwards both upload limits from `.env`. The challenge form displays the configured request limit. `ChallengeFile.file_size` and the startup migration in `scripts/db_schema.py` use BIGINT. Rebuilt the local app and verified health, the live column type and the Flask request limits for challenge creation and Docker uploads. A full 10 GiB transfer remains untested.

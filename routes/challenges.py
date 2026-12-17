@@ -1,7 +1,9 @@
 from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for, current_app
 from flask_login import login_required, current_user
 from models import db
-from models.challenge import Challenge
+from models.challenge import Challenge, SolvePDF
+from flask import abort, send_file, session
+from io import BytesIO
 from models.submission import Submission, Solve
 from models.file import ChallengeFile
 from models.user import User
@@ -86,6 +88,32 @@ def list_challenges(as_json=False):
     return render_template('challenges.html', categories=categories)
 
 
+def _can_view_solution(challenge, solved):
+    if current_user.is_admin:
+        return challenge.id in session.get('admin_pdf_previews', [])
+    return solved
+
+
+@challenges_bp.get('/<int:challenge_id>/solution.pdf')
+@login_required
+def solution_pdf(challenge_id):
+    from models.settings import Settings
+
+    challenge = Challenge.query.get_or_404(challenge_id)
+    if not current_user.is_admin and (not Settings.is_ctf_running() or not challenge.is_enabled
+                                      or not challenge.is_visible_to_user(current_user.id)):
+        abort(404)
+    if not _can_view_solution(challenge, challenge.is_solved_by_user(current_user.id)):
+        abort(404)
+    pdf = SolvePDF.query.get_or_404(challenge_id)
+    response = send_file(BytesIO(pdf.content), mimetype='application/pdf',
+                         download_name=f'challenge-{challenge_id}-solution.pdf',
+                         as_attachment=request.args.get('download') == '1')
+    response.headers['Cache-Control'] = 'private, no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
 @challenges_bp.route('/<int:challenge_id>')
 @challenges_bp.get('/<int:challenge_id>/api', defaults={'as_json': True}, endpoint='challenge_data')
 @login_required
@@ -122,6 +150,8 @@ def view_challenge(challenge_id, as_json=False):
 
     challenge_data = challenge.to_dict(include_flag=False)
     challenge_data['solved'] = solved
+    if _can_view_solution(challenge, solved) and challenge.solve_pdf is not None:
+        challenge_data['solution_url'] = url_for('challenges.solution_pdf', challenge_id=challenge_id)
     
     # Get challenge files and images
     challenge_files = ChallengeFile.query.filter_by(challenge_id=challenge_id, is_image=False).all()
@@ -208,6 +238,10 @@ def _test_admin_flag(challenge, submitted_flag):
         details={'challenge_id': challenge.id, 'is_correct': is_correct},
     )
     if is_correct:
+        if challenge.solve_pdf is not None:
+            # Bound the signed session cookie while supporting multiple preview tabs.
+            previews = [cid for cid in session.get('admin_pdf_previews', []) if cid != challenge.id]
+            session['admin_pdf_previews'] = previews[-31:] + [challenge.id]
         return jsonify(success=True, message='Correct flag (admin test, not scored)', test=True), 200
     return jsonify(success=False, message='Incorrect flag (admin test)', test=True), 400
 

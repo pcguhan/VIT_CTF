@@ -1,6 +1,14 @@
 # CyberArena — project and operations handoff
 
-This document describes the code and deployment as of 22 November 2026 (branch `main`). It is intended for the next developer or event operator. The source code and the active deployment configuration remain the authority when they differ from this document. See [README.md](README.md) for the quick start and [AGENT.md](AGENT.md) for a compact code map and project history.
+This document describes the code and deployment as of 17 December 2026 (branch `main`). It is intended for the next developer or event operator. The source code and the active deployment configuration remain the authority when they differ from this document. See [README.md](README.md) for the quick start and [AGENT.md](AGENT.md) for a compact code map and project history.
+
+## Optional solution PDF
+
+To preview an attached PDF as an admin, submit the correct flag on the challenge page. The **Solution preview** panel offers viewing and downloading without awarding points or recording a solve. The current login session remembers the last 32 successful previews. Admins can test unpublished challenges outside event hours.
+
+Use **Solution PDF** on the challenge form or the details step after a Docker build. Select one trusted PDF up to 10 MiB. Regular challenge files are available before solving, so keep the solution out of those uploads. Editing a challenge preserves the PDF unless you replace or remove it.
+
+During the event, participants with a recorded solve can open the PDF in a new tab or download it from the solved panel. This includes earlier solvers if the attachment is added later. Every request checks login, event status, challenge visibility, enabled status and the participant’s solve. The PDF is stored in the database table `solve_pdfs`, created automatically at startup. Treat database backups as sensitive.
 
 ## 1. What the site does
 

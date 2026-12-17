@@ -162,6 +162,31 @@ def _challenge_flag_value(per_participant, current_flag=None):
     return f'{prefix}{{{secrets.token_hex(24)}}}'
 
 
+def _read_solve_pdf(files):
+    uploads = [item for item in files.getlist('solve_pdf') if item.filename]
+    if not uploads:
+        return None
+    limit = 10 * 1024 * 1024
+    upload = uploads[0]
+    content = upload.read(limit + 1)
+    if (len(uploads) != 1 or not upload.filename.lower().endswith('.pdf')
+            or len(content) > limit or not content.startswith(b'%PDF-')
+            or not content.rstrip().endswith(b'%%EOF')):
+        flash('Choose one valid solution PDF up to 10 MiB.', 'error')
+        raise ValueError('Invalid solution PDF')
+    return content
+
+
+def _update_solve_pdf(challenge, content):
+    from models.challenge import SolvePDF
+    if content is not None:
+        if challenge.solve_pdf is None:
+            challenge.solve_pdf = SolvePDF()
+        challenge.solve_pdf.content = content
+    elif request.form.get('remove_solve_pdf'):
+        challenge.solve_pdf = None
+
+
 def _create_challenge_from_form(data, files):
     """Create a challenge from form data. Raises ValueError after flashing a validation error."""
     from models.branching import ChallengeFlag
@@ -171,6 +196,7 @@ def _create_challenge_from_form(data, files):
     scoring_fields = _challenge_scoring_fields()
     new_hints = _new_hint_fields()
     flag_value = _challenge_flag_value(per_participant)
+    solve_pdf = _read_solve_pdf(files)
     
     docker_image = data.get('docker_image')
     if not docker_image or docker_image == 'custom':
@@ -197,6 +223,7 @@ def _create_challenge_from_form(data, files):
     
     db.session.add(challenge)
     db.session.flush()  # Get challenge ID
+    _update_solve_pdf(challenge, solve_pdf)
     
     # Create primary flag entry in challenge_flags table
     if not per_participant:
@@ -542,6 +569,7 @@ def edit_challenge(challenge_id):
             scoring_fields = _challenge_scoring_fields()
             new_hints = _new_hint_fields()
             flag_value = _challenge_flag_value(per_participant, challenge.flag)
+            solve_pdf = _read_solve_pdf(request.files)
             hint_updates = [
                 (
                     hint,
@@ -665,6 +693,7 @@ def edit_challenge(challenge_id):
                 db.session.add(additional_flag)
         
         # Handle new file uploads
+        _update_solve_pdf(challenge, solve_pdf)
         if 'files' in request.files:
             files = request.files.getlist('files')
             uploaded_files = []

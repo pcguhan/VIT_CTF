@@ -1,10 +1,20 @@
 from datetime import datetime
 from models import db
 from utils.flag_hmac import generate_hmac_flag
+from sqlalchemy.dialects.mysql import MEDIUMBLOB
+
+
+class SolvePDF(db.Model):
+    """Private attachment, intentionally separate from public challenge files."""
+    __tablename__ = 'solve_pdfs'
+    challenge_id = db.Column(db.Integer, db.ForeignKey('challenges.id', ondelete='CASCADE'), primary_key=True)
+    content = db.deferred(db.Column(db.LargeBinary().with_variant(MEDIUMBLOB(), 'mysql', 'mariadb'), nullable=False))
+
 
 class Challenge(db.Model):
     """Challenge model for CTF problems"""
     __tablename__ = 'challenges'
+    solve_pdf = db.relationship(SolvePDF, uselist=False, cascade='all, delete-orphan')
     
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False, index=True)

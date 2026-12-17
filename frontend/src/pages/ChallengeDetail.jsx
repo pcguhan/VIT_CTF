@@ -178,17 +178,25 @@ function ChallengeDetailContent({ id }) {
             {challenge.docker_enabled && <InstanceCard challengeId={id} />}
 
             <div className="challenge-solve-result" aria-live="polite">
-              {solved && (
+              {(solved || (isAdmin && challenge.solution_url)) && (
                 <Card
                   className="challenge-solved"
-                  title={<><Check size={16} strokeWidth={1.5} aria-hidden="true" /> Solved</>}
+                  title={<><Check size={16} strokeWidth={1.5} aria-hidden="true" /> {isAdmin ? 'Solution preview' : 'Solved'}</>}
                   actions={firstBlood ? <Chip>First blood</Chip> : undefined}
                 >
-                  <p>{solve?.points_earned ?? solveResult?.points ?? challenge.points} points earned</p>
+                  {solved && <p>{solve?.points_earned ?? solveResult?.points ?? challenge.points} points earned</p>}
                   {solveResult && (
                     <Banner role="none">
                       {solveResult.message}{solveResult.first_blood && ' First blood!'}
                     </Banner>
+                  )}
+                  {challenge.solution_url && (
+                    <div className="challenge-row">
+                      <a href={challenge.solution_url} target="_blank" rel="noopener noreferrer">View solution PDF</a>
+                      <Button size="sm" href={challenge.solution_url + '?download=1'} download>
+                        <Download size={16} aria-hidden="true" /> Download PDF
+                      </Button>
+                    </div>
                   )}
                 </Card>
               )}
