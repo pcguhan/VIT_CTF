@@ -129,6 +129,8 @@
 
 :where(:root, [data-mode]) {
   --ca-page-gutter: clamp(16px, 3vw, 48px);
+  --ca-page-max: 77rem;
+  --ca-page-width: min(var(--ca-page-max), calc(100% - 2 * var(--ca-page-gutter)));
   --ca-font: var(--ca-custom-font, "Inter", "Times New Roman", Times, "Liberation Serif", Georgia, serif);
   --ca-surface-muted: var(--ca-faint);
   --ca-link: var(--ca-primary);
@@ -200,7 +202,7 @@
 .operator-profile {
   display: grid;
   gap: 14px;
-  inline-size: calc(100% - 2 * var(--ca-page-gutter));
+  inline-size: var(--ca-page-width);
   margin-inline: auto;
   padding-block: 1.5rem 3rem;
   color: var(--ca-text);

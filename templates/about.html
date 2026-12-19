@@ -3,8 +3,8 @@
 {% block content %}
 <header class="guide-intro">
     <p class="eyebrow">CyberArena / Field guide</p>
-    <h1>Before your<br><span>first flag.</span></h1>
-    <p>How to compete, how scoring works, and the rules that keep the event fair.</p>
+    <h1>VIT Chennai pentesting guide</h1>
+    <p>Set up your lab environment, check the scope of a challenge and learn how to record a solve.</p>
 </header>
 <div class="guide-layout">
     <section class="guide-sections" aria-label="Playing guide">
@@ -13,7 +13,11 @@
                 <h2 class="accordion-header" id="headingOne"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne"><span class="guide-number">01</span><span class="guide-topic">The challenge format<small>Briefs, files, and challenge targets</small></span></button></h2>
                 <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#about-accordion"><div class="accordion-body">
                     <p>Each challenge gives you a problem to investigate. Your goal is to find a flag and submit it on the challenge page.</p>
-                    <p>Some challenges include downloadable files. Others provide a website, network service, or an isolated container. Read the challenge brief for connection details and any limits.</p>
+                    <h3>Challenge categories</h3>
+                    <p><strong>Web.</strong> Select Start instance and open the connection link when Docker is ready. For a static Web challenge, use the link or files in the brief.</p>
+                    <p><strong>Local.</strong> Download the ISO and boot it in VMware. Import an OVA directly into VMware. Start a Docker instance if the brief calls for one.</p>
+                    <h3 id="system-requirements">System requirements</h3>
+                    <p>Web challenges require a browser and internet access. Local challenges require VMware. Download <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Workstation+Pro">VMware Workstation Pro</a> for Windows or Linux, or <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Fusion">VMware Fusion</a> for a compatible Mac. Check the brief for VM requirements.</p>
                     <a href="{{ url_for('challenges.list_challenges') }}" class="guide-inline-link">Explore the challenges <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 </div></div>
             </section>
@@ -37,7 +41,7 @@
                 </div></div>
             </section>
             <section class="accordion-item" id="rules">
-                <h2 class="accordion-header" id="headingFour"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour"><span class="guide-number">04</span><span class="guide-topic">Rules of engagement<small>Keep the competition fair for everyone</small></span></button></h2>
+                <h2 class="accordion-header" id="headingFour"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour"><span class="guide-number">04</span><span class="guide-topic">Rules of engagement<small>Work within the scope of each lab</small></span></button></h2>
                 <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#about-accordion"><div class="accordion-body">
                     <ul class="guide-rules"><li><strong>Stay in scope.</strong> Attack only the targets explicitly provided by a challenge. Do not attack the event infrastructure.</li><li><strong>Submit your own flags.</strong> Play individually and submit flags you find.</li><li><strong>Respect submission limits.</strong> Do not automate spam submissions. Challenge limits and rate limits apply.</li><li><strong>Follow organiser decisions.</strong> Rule violations can lead to penalties or disqualification. The organisers' decisions are final.</li></ul>
                 </div></div>
@@ -51,8 +55,8 @@
     <aside class="guide-reference">
         <p class="eyebrow">At a glance</p><h2>Ready to connect?</h2><p>Start with the brief. Take notes. Check the response to each submission.</p>
         <dl><div><dt>Challenge files</dt><dd>Download from the challenge page.</dd></div><div><dt>Containers</dt><dd>Start an instance where available.</dd></div><div><dt>Paid hints</dt><dd>The cost is shown before you unlock.</dd></div></dl>
-        <a href="{{ url_for('challenges.list_challenges') }}" class="btn btn-primary">{{ 'Open challenges' if current_user.is_authenticated else 'Sign in to compete' }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Back to home</a>
+        <a href="{{ url_for('challenges.list_challenges' if current_user.is_authenticated else 'auth.login') }}" class="btn btn-primary">{{ 'Open challenges' if current_user.is_authenticated else 'Sign in to the labs' }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        {% if not current_user.is_authenticated or current_user.is_admin %}<a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Back to home</a>{% endif %}
     </aside>
 </div>
 {% endblock %}

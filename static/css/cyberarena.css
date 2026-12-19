@@ -479,8 +479,9 @@ code, pre, kbd, samp, input[name="flag"], .flag-input, .ca-code { font-family: v
 
 .ca-header > .ca-header-inner { min-height: 64px; gap: 8px 24px; justify-content: flex-start; }
 .ca-header > .ca-header-inner, .ca-main.container {
+    inline-size: var(--ca-page-width);
     max-inline-size: none;
-    padding-inline: var(--ca-page-gutter);
+    padding-inline: 0;
 }
 .ca-header-brand { flex: none; }
 .ca-header-brand img { display: block; height: 30px; width: auto; }

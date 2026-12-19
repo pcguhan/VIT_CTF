@@ -187,12 +187,21 @@ def _update_solve_pdf(challenge, content):
         challenge.solve_pdf = None
 
 
+def _form_category(data):
+    category = data.get('category', '').strip().capitalize()
+    if category not in Challenge.CATEGORIES:
+        flash('Choose Web or Local as the challenge category.', 'error')
+        raise ValueError('category')
+    return category
+
+
 def _create_challenge_from_form(data, files):
     """Create a challenge from form data. Raises ValueError after flashing a validation error."""
     from models.branching import ChallengeFlag
 
     docker_enabled = data.get('docker_enabled') == 'true'
     per_participant = docker_enabled and data.get('flag_type') == 'per_participant'
+    category = _form_category(data)
     scoring_fields = _challenge_scoring_fields()
     new_hints = _new_hint_fields()
     flag_value = _challenge_flag_value(per_participant)
@@ -205,7 +214,7 @@ def _create_challenge_from_form(data, files):
     challenge = Challenge(
         name=data.get('name'),
         description=data.get('description') or '',
-        category=data.get('category'),
+        category=category,
         flag=flag_value,
         flag_case_sensitive=data.get('flag_case_sensitive') == 'true',
         connection_info=data.get('connection_info'),
@@ -355,16 +364,12 @@ def create_challenge():
             challenge = _create_challenge_from_form(request.form, request.files)
         except ValueError:
             return render_template('admin/create_challenge.html',
-                                   categories=_challenge_categories())
+                                   categories=Challenge.CATEGORIES)
         flash(f'Challenge "{challenge.name}" created successfully!', 'success')
         return redirect(url_for('admin.manage_challenges'))
 
     return render_template('admin/create_challenge.html',
-                           categories=_challenge_categories())
-
-
-def _challenge_categories():
-    return [category for (category,) in db.session.query(Challenge.category).distinct() if category]
+                           categories=Challenge.CATEGORIES)
 
 
 @admin_bp.get('/docker/uploads/new')
@@ -382,6 +387,7 @@ def docker_upload():
     return render_template(
         'admin/docker_upload.html',
         target=target,
+        categories=Challenge.CATEGORIES,
         upload_max_mb=current_app.config['DOCKER_UPLOAD_MAX_MB'],
     )
 
@@ -566,6 +572,7 @@ def edit_challenge(challenge_id):
         per_participant = docker_enabled and data.get('flag_type') == 'per_participant'
         existing_hints = Hint.query.filter_by(challenge_id=challenge_id).all()
         try:
+            category = _form_category(data)
             scoring_fields = _challenge_scoring_fields()
             new_hints = _new_hint_fields()
             flag_value = _challenge_flag_value(per_participant, challenge.flag)
@@ -585,7 +592,7 @@ def edit_challenge(challenge_id):
         
         challenge.name = data.get('name')
         challenge.description = data.get('description') or ''
-        challenge.category = data.get('category')
+        challenge.category = category
         challenge.flag = flag_value
         challenge.flag_case_sensitive = data.get('flag_case_sensitive') == 'true'
         challenge.connection_info = data.get('connection_info')
@@ -810,7 +817,7 @@ def _render_edit_challenge(challenge):
                           existing_hints=existing_hints,
                           primary_flag=primary_flag,
                           additional_flags=additional_flags,
-                          categories=_challenge_categories(),
+                          categories=Challenge.CATEGORIES,
                           per_participant=per_participant,
                           flag_prefix=dynamic_flag_prefix(challenge))
 
@@ -2003,8 +2010,11 @@ def restore_backup():
         
         # Clear all caches
         from services.cache import cache_service
+        from scripts.db_schema import normalize_challenge_categories
+        with db.engine.begin() as schema_conn:
+            normalize_challenge_categories(schema_conn)
         cache_service.clear_all()
-        
+
         if errors and success_count == 0:
             return jsonify({
                 'success': False,

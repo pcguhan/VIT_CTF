@@ -19,7 +19,7 @@ def run():
 
         player.emulate_media(color_scheme='dark')
         player.goto(BASE)
-        expect(player.get_by_role('heading', name='CyberArena', exact=True)).to_be_visible()
+        expect(player.get_by_role('heading', name='Pentesting labs.', exact=True)).to_be_visible()
         player.get_by_role('link', name='Enter the arena').click()
         expect(player.get_by_text('@vitstudent.ac.in', exact=True)).to_be_visible()
         player.goto(BASE + '/_preview/as/preview-player?next=/profile')

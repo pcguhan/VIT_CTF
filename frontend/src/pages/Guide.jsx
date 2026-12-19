@@ -7,34 +7,16 @@ import './Guide.css';
 
 const sections = [
   { id: 'overview', title: 'The challenge format', description: 'Briefs, files, and challenge targets' },
-  { id: 'categories', title: 'Challenge categories', description: 'What each type asks of you, and where to practise' },
+  { id: 'categories', title: 'Challenge categories', description: 'How to open Web and Local challenges' },
+  { id: 'system-requirements', title: 'System requirements', description: 'What to install before starting a Local challenge' },
   { id: 'how-to-play', title: 'How to play', description: 'From account access to a successful submission' },
   { id: 'first-solve', title: 'Your first solve', description: 'A walkthrough for a Docker challenge' },
   { id: 'scoring', title: 'Scores & standings', description: 'Challenge values, hint costs, and rankings' },
-  { id: 'rules', title: 'Rules of engagement', description: 'Keep the competition fair for everyone' },
+  { id: 'rules', title: 'Rules of engagement', description: 'Work within the scope of each lab' },
   { id: 'contact', title: 'Need a hand?', description: 'Reporting a problem during the event' },
 ];
 
 const exampleFlag = 'flag{welcome_to_the_arena}';
-
-const CATEGORIES = [
-  { name: 'Web', summary: 'Find and exploit flaws in websites and web APIs, such as injection, broken authentication, and insecure cookies.',
-    links: [['PortSwigger Web Security Academy', 'https://portswigger.net/web-security'], ['TryHackMe', 'https://tryhackme.com/']] },
-  { name: 'Cryptography', summary: 'Break or misuse ciphers, encodings, and protocols, from classical ciphers to weak RSA and AES setups.',
-    links: [['CryptoHack', 'https://cryptohack.org/'], ['Cryptopals', 'https://cryptopals.com/']] },
-  { name: 'Forensics', summary: 'Recover evidence from files, disk images, memory dumps, and network captures.',
-    links: [['CyberDefenders', 'https://cyberdefenders.org/'], ['picoCTF practice', 'https://play.picoctf.org/practice']] },
-  { name: 'OSINT', summary: 'Answer questions using only public information: photos, social media, maps, and records.',
-    links: [['OSINT Framework', 'https://osintframework.com/'], ['Bellingcat guides', 'https://www.bellingcat.com/category/resources/how-tos/']] },
-  { name: 'Reverse engineering', summary: 'Work out what a compiled program does without its source, usually to recover a hidden key or check.',
-    links: [['crackmes.one', 'https://crackmes.one/'], ['pwn.college', 'https://pwn.college/']] },
-  { name: 'Binary exploitation', summary: 'Exploit memory bugs such as buffer overflows in a running program to take control of it.',
-    links: [['pwn.college', 'https://pwn.college/'], ['OverTheWire', 'https://overthewire.org/wargames/']] },
-  { name: 'Steganography', summary: 'Find data hidden inside images, audio, or other ordinary-looking files.',
-    links: [['CTF 101', 'https://ctf101.org/'], ['picoCTF practice', 'https://play.picoctf.org/practice']] },
-  { name: 'Miscellaneous', summary: 'Puzzles that do not fit elsewhere: scripting, logic, encodings, and Linux skills.',
-    links: [['OverTheWire Bandit', 'https://overthewire.org/wargames/bandit/'], ['CTF 101', 'https://ctf101.org/']] },
-];
 
 function useGuideNavigation(pageRef, headerReady, signedIn) {
   const { hash, key } = useLocation();
@@ -234,10 +216,10 @@ function GuideCallToAction({ user }) {
         <div><dt>Paid hints</dt><dd>The cost is shown before you unlock.</dd></div>
       </dl>
       <div className="guide-cta-actions">
-        <Button to={user ? '/challenges/' : '/login?next=%2Fchallenges%2F'}>
-          {user ? 'Open challenges' : 'Sign in to compete'}
+        <Button to={user ? '/challenges/' : '/login'}>
+          {user ? 'Open challenges' : 'Sign in to the labs'}
         </Button>
-        <Button variant="outline" to="/">Back to home</Button>
+        {(!user || user.is_admin) && <Button variant="outline" to="/">Back to home</Button>}
       </div>
     </Card>
   );
@@ -277,8 +259,8 @@ export default function Guide() {
       <main className="guide-container guide-main">
         <header className="guide-intro">
           <p className="guide-eyebrow">CyberArena / Field guide</p>
-          <h1>Before your first flag.</h1>
-          <p>How to compete, how scoring works, and the rules that keep the event fair.</p>
+          <h1>VIT Chennai pentesting guide</h1>
+          <p>Set up your lab environment, check the scope of a challenge and learn how to record a solve.</p>
         </header>
         <div className="guide-layout">
           <GuideContents activeSection={activeSection} />
@@ -289,25 +271,17 @@ export default function Guide() {
               <GuideLink to="/challenges/">Explore the challenges</GuideLink>
             </GuideSection>
             <GuideSection index={1}>
-              <p>Every challenge is tagged with a category. Each one tests a different skill. The links lead to free places to learn and practise.</p>
               <dl className="guide-categories">
-                {CATEGORIES.map(({ name, summary, links }) => (
-                  <div key={name}>
-                    <dt>{name}</dt>
-                    <dd>
-                      <p>{summary}</p>
-                      <p className="guide-category-links">
-                        {links.map(([label, href], i) => (
-                          <span key={href}>{i > 0 && ' · '}<a href={href} target="_blank" rel="noopener noreferrer">{label}</a></span>
-                        ))}
-                      </p>
-                    </dd>
-                  </div>
-                ))}
+                <div><dt>Web</dt><dd>Select <strong>Start instance</strong> on the challenge page. When your Docker instance is running, open its connection link. For a static Web challenge, use the link or files in the brief.</dd></div>
+                <div><dt>Local</dt><dd>Download the ISO from the challenge files and boot it in VMware. If the file is an OVA, import it into VMware. If the brief also calls for a Docker instance, start it from the challenge page.</dd></div>
               </dl>
-              <p>New to CTFs in general? <a href="https://picoctf.org/" target="_blank" rel="noopener noreferrer">picoCTF</a>, <a href="https://tryhackme.com/" target="_blank" rel="noopener noreferrer">TryHackMe</a> and <a href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer">OverTheWire</a> are good places to start.</p>
             </GuideSection>
             <GuideSection index={2}>
+              <p>For Web challenges, use a browser with an internet connection. The arena hosts the Docker instance.</p>
+              <p>Local challenges require VMware. Install <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Workstation+Pro">VMware Workstation Pro</a> for Windows or Linux, or <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Fusion">VMware Fusion</a> for a compatible Mac. Sign in to Broadcom to download the installer.</p>
+              <p>Check the brief for the required CPU architecture, memory and disk space before downloading the image.</p>
+            </GuideSection>
+            <GuideSection index={3}>
               <ol className="guide-checklist" role="list">
                 <li><strong>Set up your account.</strong><p>Sign in with your VIT Google Workspace account.</p></li>
                 <li><strong>Read the brief.</strong><p>Choose a challenge, download its files or open its connection, and investigate locally.</p></li>
@@ -315,15 +289,15 @@ export default function Guide() {
               </ol>
               <GuideLink to="#rules">Read the event rules</GuideLink>
             </GuideSection>
-            <GuideSection index={3}><FirstSolve /></GuideSection>
-            <GuideSection index={4}>
+            <GuideSection index={4}><FirstSolve /></GuideSection>
+            <GuideSection index={5}>
               <p>Challenge values appear on each challenge. Static challenges keep their value. Dynamic challenges can decrease in value as more participants solve them.</p>
               <p>For dynamic challenges, your total reflects the current value of previous solves. Unlocking a paid hint deducts its displayed cost. Check the cost before confirming.</p>
               {firstBloodBonus > 0 && <p>The first participant to solve a challenge earns <strong>{firstBloodBonus} bonus {firstBloodBonus === 1 ? 'point' : 'points'}</strong> for first blood.</p>}
               <p>The leaderboard ranks participants and excludes administrators.</p>
               {user && (event?.scoreboard_visible || user.is_admin) && <GuideLink to="/scoreboard/">Open the leaderboard</GuideLink>}
             </GuideSection>
-            <GuideSection index={5}>
+            <GuideSection index={6}>
               <ul className="guide-rules">
                 <li><strong>Stay in scope.</strong> Attack only the targets explicitly provided by a challenge. Do not attack the event infrastructure.</li>
                 <li><strong>Submit your own flags.</strong> Play individually and submit flags you find.</li>
@@ -331,7 +305,7 @@ export default function Guide() {
                 <li><strong>Follow organiser decisions.</strong> Rule violations can lead to penalties or disqualification. The organisers&apos; decisions are final.</li>
               </ul>
             </GuideSection>
-            <GuideSection index={6}>
+            <GuideSection index={7}>
               <p>Contact the organisers through the event&apos;s official communication channel. Include the challenge name, what happened, and the time of the issue so they can investigate.</p>
               <p>Event announcements appear in the notification menu when you are signed in.</p>
             </GuideSection>

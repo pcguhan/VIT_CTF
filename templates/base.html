@@ -45,6 +45,7 @@
             </button>
             <nav class="collapse navbar-collapse ca-header-links" id="navbarNav" aria-label="Main navigation">
                 {% if current_user.is_authenticated %}
+                <a class="nav-link" href="{{ url_for('guide') }}"{% if request.endpoint == 'guide' %} aria-current="page"{% endif %}>Guide</a>
                 <a class="nav-link" href="{{ url_for('challenges.list_challenges') }}"{% if request.blueprint == 'challenges' %} aria-current="page"{% endif %}>Challenges</a>
                 {% if scoreboard_visible or current_user.is_admin %}
                 <a class="nav-link" href="{{ url_for('scoreboard.view_scoreboard') }}"{% if request.blueprint == 'scoreboard' %} aria-current="page"{% endif %}>Leaderboard</a>
@@ -84,7 +85,6 @@
                     <div id="account-menu" class="ca-header-panel ca-header-menu" role="dialog" aria-label="Account" hidden>
                         <a class="ca-header-menu-item" href="{{ url_for('auth.profile') }}" data-header-focus>Profile</a>
                         <a class="ca-header-menu-item" href="{{ url_for('auth.profile_settings_page') }}">Profile settings</a>
-                        <a class="ca-header-menu-item" href="{{ url_for('guide') }}">Guide</a>
                         <form method="post" action="{{ url_for('auth.logout') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="ca-header-menu-item" type="submit">Sign out</button>

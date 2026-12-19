@@ -12,13 +12,11 @@
             </div>
             <div class="col-md-6">
                 <label for="category">Category</label>
-                <input type="text" id="category" name="category" list="challengeCategories"
-                       value="{{ challenge.category if editing else 'web' }}" required>
-                <datalist id="challengeCategories">
-                    {% for category in (['web', 'crypto', 'pwn', 'reverse', 'forensics', 'misc', 'osint'] + (categories|default([])))|unique|sort %}
-                    <option value="{{ category }}"></option>
+                <select id="category" name="category" required>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if editing and category == challenge.category %}selected{% endif %}>{{ category }}</option>
                     {% endfor %}
-                </datalist>
+                </select>
             </div>
             <div class="col-md-6">
                 <label for="difficulty">Difficulty</label>
@@ -281,10 +279,10 @@
         <h2>Docker</h2>
         <div class="form-check form-switch mb-3">
             <input class="form-check-input" type="checkbox" id="docker_enabled" name="docker_enabled" value="true"
-                   {% if editing and challenge.docker_enabled %}checked{% endif %} onchange="toggleDockerSettings()">
+                   {% if not editing or challenge.docker_enabled %}checked{% endif %} onchange="toggleDockerSettings()">
             <label class="form-check-label" for="docker_enabled">Enable Docker</label>
         </div>
-        <div id="docker-settings" {% if not editing or not challenge.docker_enabled %}hidden{% endif %}>
+        <div id="docker-settings" {% if editing and not challenge.docker_enabled %}hidden{% endif %}>
             {% set pp_checked = per_participant if editing and challenge.docker_enabled else true %}
             <fieldset class="mb-3">
                 <legend class="ca-eyebrow">Flag type</legend>
@@ -774,6 +772,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         updateDockerImageInput();
     }
+    {% if not editing %}
+    let deliveryChosen = false;
+    dockerEnabled.addEventListener('change', () => { deliveryChosen = true; });
+    document.getElementById('category').addEventListener('change', event => {
+        if (deliveryChosen) return;
+        dockerEnabled.checked = event.target.value === 'Web';
+        toggleDockerSettings();
+    });
+    {% endif %}
     dockerImage.addEventListener('change', updateDockerImageInput);
     toggleDockerSettings();
     window.toggleDockerSettings = toggleDockerSettings;

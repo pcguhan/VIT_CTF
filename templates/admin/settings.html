@@ -14,7 +14,7 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label for="ctf_name">Event name</label>
-                        <input type="text" id="ctf_name" name="ctf_name" value="{{ settings.get('ctf_name', 'Capture The Flag') }}" required>
+                        <input type="text" id="ctf_name" name="ctf_name" value="{{ settings.get('ctf_name', config.CTF_NAME) }}" required>
                     </div>
                     <div class="col-md-6">
                         <label for="event_subtitle">Event subtitle</label>
@@ -24,7 +24,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="ctf_description">Description</label>
-                    <textarea id="ctf_description" name="ctf_description" rows="3">{{ settings.get('ctf_description', 'Welcome to our CTF platform!') }}</textarea>
+                    <textarea id="ctf_description" name="ctf_description" rows="3">{{ settings.get('ctf_description', config.CTF_DESCRIPTION) }}</textarea>
                 </div>
                 <label for="ctf_logo">Event logo</label>
                 <input type="file" class="form-control" id="ctf_logo" name="ctf_logo" accept="image/*">

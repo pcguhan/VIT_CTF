@@ -147,7 +147,7 @@ Administrators are determined only by the comma-separated `GOOGLE_ADMIN_EMAILS` 
 ## 6. Participant workflow
 
 1. Open the site and sign in with an allowed Google account.
-2. Browse challenges, filtered by category, search or unsolved. Every published, enabled challenge is listed while the event is running.
+2. Participants land on Guide after sign-in, including when they start from a link to a specific lab. In Challenges, choose Web to start a hosted instance or Local to download a VM image. Admins can set either category to Docker or static delivery. Browse challenges by category, search or unsolved. Every published, enabled challenge is listed while the event is running.
 3. Open a challenge for its description, attachments, hints and flag form. If it uses a container, start the personal instance and use the connection details shown. Stop or revert it as needed.
 4. Submit the flag. Flags have the form `VIT{...}`; dynamic flags are unique per user.
 5. View unlocked hints, profile, solve history, score and leaderboard, as the event settings allow. Notifications announce event updates.

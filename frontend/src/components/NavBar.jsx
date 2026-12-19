@@ -88,7 +88,10 @@ export default function NavBar() {
           aria-label="Main navigation"
           data-open={openPanel?.id === navigationId || undefined}
         >
-          <Link to="/challenges/" aria-current={currentPage('/challenges')} onClick={closeNavigation} data-header-focus>
+          <Link to="/guide" aria-current={currentPage('/guide')} onClick={closeNavigation} data-header-focus>
+            Guide
+          </Link>
+          <Link to="/challenges/" aria-current={currentPage('/challenges')} onClick={closeNavigation}>
             Challenges
           </Link>
           {(session?.event?.scoreboard_visible || user.is_admin) && (

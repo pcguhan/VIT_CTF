@@ -11,6 +11,7 @@ with sync_playwright() as p:
     player.on('pageerror', lambda error: errors.append(str(error)))
     admin.on('pageerror', lambda error: errors.append(str(error)))
     login(player, 'preview-player')
+    player.goto(BASE + '/challenges/')
     expect(player.locator('.competition-strip')).to_have_count(0)
     expect(player.locator('link[rel=icon]')).to_have_attribute('href', '/static/images/cyscom-logo.webp')
     player.select_option('#categoryFilter', 'Web')

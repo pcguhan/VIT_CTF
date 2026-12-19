@@ -26,7 +26,6 @@ export default function UserMenu({ user, logout, trigger }) {
       <div id={id} className="ca-header-panel ca-header-menu" role="dialog" aria-label="Account" hidden={!open}>
         <Link to="/profile" className="ca-header-menu-item" data-header-focus>Profile</Link>
         <Link to="/profile/settings" className="ca-header-menu-item">Profile settings</Link>
-        <Link to="/guide" className="ca-header-menu-item">Guide</Link>
         <button type="button" className="ca-header-menu-item" onClick={logout}>Sign out</button>
       </div>
     </div>

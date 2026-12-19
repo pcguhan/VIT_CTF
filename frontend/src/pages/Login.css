@@ -17,7 +17,7 @@
 .ca-card.ca-login-card {
   display: grid;
   gap: 1rem;
-  inline-size: 100%;
+  inline-size: min(100%, 34rem);
   text-align: center;
 }
 

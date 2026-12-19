@@ -89,7 +89,7 @@ def add_sample_data():
     challenges_data = [
         {
             'name': 'Warm Up',
-            'category': 'misc',
+            'category': 'Local',
             'description': 'Welcome to the CTF! Find the flag in the description.\n\nFlag: flag{welcome_to_ctf}',
             'flag': 'flag{welcome_to_ctf}',
             'initial_points': 100,
@@ -98,7 +98,7 @@ def add_sample_data():
         },
         {
             'name': 'Basic XSS',
-            'category': 'web',
+            'category': 'Web',
             'description': 'Find and exploit the XSS vulnerability in this web application.\n\nURL: http://challenge.ctf.local:8001',
             'flag': 'flag{xss_is_dangerous}',
             'initial_points': 300,
@@ -107,7 +107,7 @@ def add_sample_data():
         },
         {
             'name': 'SQL Injection 101',
-            'category': 'web',
+            'category': 'Web',
             'description': 'Bypass the login using SQL injection.\n\nURL: http://challenge.ctf.local:8002',
             'flag': 'flag{sqli_master}',
             'initial_points': 400,
@@ -116,7 +116,7 @@ def add_sample_data():
         },
         {
             'name': 'Caesar Cipher',
-            'category': 'crypto',
+            'category': 'Local',
             'description': 'Decrypt this message: uynl{prfne_vf_gbb_rnfl}',
             'flag': 'flag{caesar_is_too_easy}',
             'initial_points': 200,
@@ -125,7 +125,7 @@ def add_sample_data():
         },
         {
             'name': 'RSA Beginner',
-            'category': 'crypto',
+            'category': 'Local',
             'description': 'Break this RSA encryption with small primes.\n\nn = 143\ne = 7\nc = 28',
             'flag': 'flag{weak_rsa_keys}',
             'initial_points': 500,
@@ -134,7 +134,7 @@ def add_sample_data():
         },
         {
             'name': 'Buffer Overflow',
-            'category': 'pwn',
+            'category': 'Local',
             'description': 'Exploit the buffer overflow vulnerability.\n\nDownload: vuln.c',
             'flag': 'flag{stack_smashing_detected}',
             'initial_points': 600,
@@ -143,7 +143,7 @@ def add_sample_data():
         },
         {
             'name': 'Hidden Flag',
-            'category': 'forensics',
+            'category': 'Local',
             'description': 'Find the hidden flag in this image.\n\nDownload: image.png',
             'flag': 'flag{steganography_fun}',
             'initial_points': 350,
@@ -152,7 +152,7 @@ def add_sample_data():
         },
         {
             'name': 'Reverse Me',
-            'category': 'reverse',
+            'category': 'Local',
             'description': 'Reverse engineer this binary to find the flag.\n\nDownload: crackme',
             'flag': 'flag{reverse_engineering_rocks}',
             'initial_points': 450,

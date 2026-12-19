@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}CTF {{ 'Paused' if status == 'paused' else 'Ended' }} - {{ ctf_name }}{% endblock %}
+{% block title %}Lab session {{ 'Paused' if status == 'paused' else 'Ended' }} - {{ ctf_name }}{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -13,8 +13,8 @@
                         <i class="bi bi-pause-circle" style="font-size: 4rem; color: #ffc107;"></i>
                     </div>
                     
-                    <h2 class="mb-3 text-warning">CTF is Paused</h2>
-                    <p class="text-muted mb-4">The CTF is currently paused by administrators. Challenges are not available during this time.</p>
+                    <h2 class="mb-3 text-warning">Lab access is paused</h2>
+                    <p class="text-muted mb-4">Administrators have paused this lab session.</p>
                     
                     <div class="alert alert-warning">
                         <i class="bi bi-info-circle"></i> 
@@ -26,8 +26,8 @@
                         <i class="bi bi-stop-circle" style="font-size: 4rem; color: #dc3545;"></i>
                     </div>
                     
-                    <h2 class="mb-3 text-danger">CTF has Ended</h2>
-                    <p class="text-muted mb-4">The CTF has concluded. Thank you for participating!</p>
+                    <h2 class="mb-3 text-danger">Lab session has ended</h2>
+                    <p class="text-muted mb-4">This lab session has concluded.</p>
                     
                     <div class="alert alert-danger">
                         <i class="bi bi-info-circle"></i> 

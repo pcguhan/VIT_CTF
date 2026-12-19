@@ -1,7 +1,7 @@
 .challenges-page {
   display: grid;
   gap: 1.5rem;
-  inline-size: calc(100% - 2 * var(--ca-page-gutter));
+  inline-size: var(--ca-page-width);
   margin-inline: auto;
   padding-block: 2.25rem 3rem;
   color: var(--ca-text);

@@ -153,7 +153,7 @@ class DockerUploadRoutesTests(unittest.TestCase):
             'csrf_token': token,
             'name': 'Uploaded challenge',
             'solve_pdf': (io.BytesIO(b'%PDF-1.4\n%%EOF'), 'solution.pdf'),
-            'category': 'Web',
+            'category': 'Local',
             'description': 'Read the headers.',
             'docker_enabled': 'false',
             'docker_image': 'other:latest',
@@ -169,6 +169,7 @@ class DockerUploadRoutesTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         with app.app_context():
             challenge = Challenge.query.filter_by(name='Uploaded challenge').one()
+            self.assertEqual(challenge.category, 'Local')
             self.assertEqual(challenge.solve_pdf.content, b'%PDF-1.4\n%%EOF')
             self.assertTrue(challenge.docker_enabled)
             self.assertEqual(challenge.docker_image, job['image'])

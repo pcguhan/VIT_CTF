@@ -1,25 +1,25 @@
 {% extends "base.html" %}
-{% block title %}{{ ctf_name }} - Capture the flag{% endblock %}
+{% block title %}{{ ctf_name }} - Pentesting labs at VIT Chennai{% endblock %}
 {% block content %}
 <section class="home-hero" aria-labelledby="home-title">
     <div class="home-introduction">
         <p class="eyebrow">{{ ctf_name }}</p>
-        <h1 id="home-title">Find the flaw.<br><span>Capture the flag.</span></h1>
+        <h1 id="home-title">Pentesting labs<br><span>at VIT Chennai.</span></h1>
         <p class="home-description">{{ ctf_description or 'Investigate the challenge. Test your approach. Submit the flag.' }}</p>
         <div class="home-actions">
             {% if current_user.is_authenticated %}
             <a href="{{ url_for('challenges.list_challenges') }}" class="btn btn-primary">Open challenges <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             {% else %}
-            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign in to compete <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign in to the labs <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             {% endif %}
             <a href="{{ url_for('guide', _anchor='how-to-play') }}" class="home-guide-link">How to play <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
     <aside class="competition-desk" aria-labelledby="competition-desk-title">
-        <div class="desk-header"><span class="eyebrow mb-0">Competition desk</span></div>
+        <div class="desk-header"><span class="eyebrow mb-0">Lab access</span></div>
         <div class="desk-identity">
             <img src="{{ url_for('serve_logo', filename=ctf_logo) if ctf_logo else url_for('static', filename='images/cyscom-logo.webp') }}" alt="{{ ctf_name }}" width="64" height="64">
-            <div><h2 id="competition-desk-title">{{ ctf_name }}</h2><p>Capture the flag</p></div>
+            <div><h2 id="competition-desk-title">{{ ctf_name }}</h2><p>VIT Chennai pentesting labs</p></div>
         </div>
         {% if current_user.is_authenticated %}
         <div class="desk-player"><span class="text-muted">Signed in as</span><strong>{{ current_user.public_name }}</strong>{% if current_user.reg_no %}<small>{{ current_user.reg_no }}</small>{% endif %}</div>

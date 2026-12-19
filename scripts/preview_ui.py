@@ -2,9 +2,9 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tests.ui_fixture import seed
+from tests.ui_fixture import register_test_session, seed
 from services.websocket import socketio
-from flask import abort, redirect, request, url_for
+from flask import abort, redirect, request, session, url_for
 from flask_login import login_user
 from models.user import User
 
@@ -24,7 +24,8 @@ if __name__ == '__main__':
         if not app.testing or username not in ('preview-admin', 'preview-player'):
             abort(404)
         login_user(User.query.filter_by(username=username).first_or_404())
-        endpoint = 'admin.dashboard' if username == 'preview-admin' else 'challenges.list_challenges'
+        register_test_session(session)
+        endpoint = 'admin.dashboard' if username == 'preview-admin' else 'guide'
         nxt = request.args.get('next', '')
         if nxt.startswith('/') and not nxt.startswith('//'):
             return redirect(nxt)

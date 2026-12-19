@@ -24,7 +24,7 @@ services:
       - DOCKER_UPLOAD_MAX_MB=${DOCKER_UPLOAD_MAX_MB:-10240}
       - BACKUP_FOLDER=/var/backups/cyberarena
       - CTF_NAME=${CTF_NAME:-CyberArena}
-      - CTF_DESCRIPTION=${CTF_DESCRIPTION:-Individual capture the flag competition}
+      - CTF_DESCRIPTION=${CTF_DESCRIPTION:-Practice penetration testing in Web and Local labs at VIT Chennai.}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-}

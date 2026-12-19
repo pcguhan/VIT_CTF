@@ -37,7 +37,7 @@ def import_roman_challenge():
     challenge = Challenge(
         name=NAME,
         description='Recover the original message from a Roman archive fragment.',
-        category='Crypto',
+        category='Web',
         difficulty='easy',
         author='CyberArena',
         initial_points=50,

@@ -2,7 +2,7 @@
 Idempotent startup schema helpers for use in a Flask application context.
 """
 import logging
-from sqlalchemy import BigInteger, inspect, text
+from sqlalchemy import BigInteger, LargeBinary, case, cast, func, inspect, select, text, update
 from sqlalchemy.schema import CreateColumn
 from models import db
 from models.settings import DockerSettings
@@ -22,6 +22,33 @@ def ensure_user_profile_schema():
                 conn.execute(text(f'ALTER TABLE users ADD COLUMN {definition}'))
         index = next(index for index in table.indexes if index.columns.keys() == ['display_name'])
         index.create(conn, checkfirst=True)
+
+
+def normalize_challenge_categories(conn):
+    """Convert legacy topic labels while preserving explicit Web/Local choices."""
+    from models.challenge import Challenge
+    from models.file import ChallengeFile
+
+    challenges = Challenge.__table__
+    category = challenges.c.category
+    files = ChallengeFile.__table__
+    name = func.lower(files.c.original_filename)
+    vm_file = select(files.c.id).where(
+        files.c.challenge_id == challenges.c.id,
+        name.endswith('.iso') | name.endswith('.ova'),
+    ).exists()
+    label = func.lower(func.trim(category))
+    new_category = case(
+        (label == 'local', 'Local'),
+        (challenges.c.docker_enabled.is_(True), 'Web'),
+        (vm_file, 'Local'),
+        (label == 'web', 'Web'),
+        else_='Local',
+    )
+    # MariaDB's default collation considers 'web' and 'Web' equal.
+    conn.execute(update(challenges).where(
+        cast(category, LargeBinary).notin_([b'Web', b'Local'])
+    ).values(category=new_category, updated_at=challenges.c.updated_at))
 
 
 def ensure_docker_schema():
@@ -45,6 +72,8 @@ def ensure_docker_schema():
     ]
     
     db.create_all()
+    with db.engine.begin() as conn:
+        normalize_challenge_categories(conn)
     # Existing MariaDB installations used a signed 32-bit byte count.
     if db.engine.dialect.name in ('mysql', 'mariadb'):
         with db.engine.begin() as conn:

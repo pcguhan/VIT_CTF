@@ -14,6 +14,7 @@ class SolvePDF(db.Model):
 class Challenge(db.Model):
     """Challenge model for CTF problems"""
     __tablename__ = 'challenges'
+    CATEGORIES = ('Web', 'Local')
     solve_pdf = db.relationship(SolvePDF, uselist=False, cascade='all, delete-orphan')
     
     id = db.Column(db.Integer, primary_key=True)

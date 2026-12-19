@@ -39,7 +39,7 @@ def _png():
 class AdminFunctionsTriage(unittest.TestCase):
     challenge_form = {
         'name': 'Triage challenge',
-        'category': 'Crypto',
+        'category': 'Local',
         'description': 'A local fixture.',
         'difficulty': 'easy',
         'flag': 'VIT{triage}',
@@ -112,15 +112,15 @@ class AdminFunctionsTriage(unittest.TestCase):
             self.assertEqual(challenge.flag, self.challenge_form['flag'])
         created = self.client.get('/scoreboard/api/stats').json
         self.assertEqual(created['total_challenges'], prior['total_challenges'] + 1)
-        self.assertEqual(created['challenges_by_category']['Crypto'], 1)
+        self.assertEqual(created['challenges_by_category']['Local'], 1)
 
-        self.edit(challenge_id, name='Edited challenge', category='Forensics', initial_points='250')
+        self.edit(challenge_id, name='Edited challenge', category='Web', initial_points='250')
         with app.app_context():
             challenge = db.session.get(Challenge, challenge_id)
             self.assertEqual((challenge.name, challenge.category, challenge.initial_points),
-                             ('Edited challenge', 'Forensics', 250))
+                             ('Edited challenge', 'Web', 250))
         self.assertEqual(self.client.get('/scoreboard/api/stats').json['challenges_by_category'],
-                         {'Web': 1, 'Forensics': 1})
+                         {'Web': 2})
 
         with TemporaryDirectory(dir='.') as folder, patch.object(file_storage, 'upload_folder', folder):
             self.mutate(f'/admin/challenges/{challenge_id}/delete', invalidates={
@@ -130,6 +130,67 @@ class AdminFunctionsTriage(unittest.TestCase):
         with app.app_context():
             self.assertIsNone(db.session.get(Challenge, challenge_id))
         self.assertEqual(self.client.get('/scoreboard/api/stats').json, prior)
+
+    def test_web_and_local_support_both_delivery_modes(self):
+        with TemporaryDirectory() as folder, patch.object(file_storage, 'upload_folder', folder), \
+                patch.dict(app.config, UPLOAD_FOLDER=folder):
+            for category in Challenge.CATEGORIES:
+                for docker in (False, True):
+                    with self.subTest(category=category, docker=docker):
+                        name = f'{category}-{docker}'
+                        form = dict(self.challenge_form, name=name, category=category.lower(),
+                                    docker_enabled=str(docker).lower(), docker_image='fixture:latest')
+                        if category == 'Local':
+                            form['files'] = (BytesIO(b'ISO download fixture'), 'event.ISO')
+                        self.mutate('/admin/challenges/create', status=302, data=form)
+                        catalog = self.player.get('/challenges/api/catalog').json['challenges']
+                        item = next(row for row in catalog if row['name'] == name)
+                        self.assertEqual((item['category'], item['docker_enabled']), (category, docker))
+                        detail = self.player.get(f"/challenges/{item['id']}/api").json
+                        if category == 'Local':
+                            with self.player.get(detail['files'][0]['download_url']) as result:
+                                self.assertEqual(result.data, b'ISO download fixture')
+                        self.edit(item['id'], category=category, docker_enabled=str(not docker).lower(),
+                                  docker_image='fixture:latest')
+                        with app.app_context():
+                            saved = db.session.get(Challenge, item['id'])
+                            self.assertEqual((saved.category, saved.docker_enabled), (category, not docker))
+
+    def test_invalid_category_leaves_existing_challenge_untouched(self):
+        for url in ('/admin/challenges/create', '/admin/challenges/1/edit'):
+            result = self.client.post(url, headers=self.headers, data=dict(self.challenge_form, category='Other'))
+            self.assertIn('Choose Web or Local', result.text)
+        with app.app_context():
+            self.assertEqual(Challenge.query.count(), 1)
+            self.assertEqual(db.session.get(Challenge, 1).name, 'Inspect the request')
+
+    def test_legacy_category_conversion_is_repeatable(self):
+        from scripts.db_schema import normalize_challenge_categories
+
+        cases = [
+            ('web', False, 'vm.ISO', 'Local'), ('web', False, 'vm.ova', 'Local'),
+            ('web', False, None, 'Web'), ('Forensics', True, None, 'Web'),
+            ('Misc', False, None, 'Local'), ('LOCAL', True, None, 'Local'),
+            ('Web', False, 'vm.iso', 'Web'), ('Local', True, None, 'Local'),
+        ]
+        with app.app_context():
+            ids = []
+            for label, docker, filename, _ in cases:
+                row = Challenge(name='Legacy', category=label, description='', flag='fixture', docker_enabled=docker)
+                db.session.add(row)
+                db.session.flush()
+                ids.append(row.id)
+                if filename:
+                    db.session.add(ChallengeFile(challenge_id=row.id, original_filename=filename,
+                                                 stored_filename=filename, filepath=filename, relative_path=filename))
+            db.session.commit()
+            for _ in range(2):
+                with db.engine.begin() as conn:
+                    normalize_challenge_categories(conn)
+                db.session.expire_all()
+                for row_id, (_, docker, _, expected) in zip(ids, cases):
+                    row = db.session.get(Challenge, row_id)
+                    self.assertEqual((row.category, row.docker_enabled), (expected, docker))
 
     def test_upload_and_delete_files_and_images(self):
         with TemporaryDirectory(dir='.') as folder:

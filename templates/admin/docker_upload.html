@@ -71,12 +71,16 @@
                   data-test="{{ url_for('admin.test_docker_upload', job_id='__job__') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <section class="row g-3">
-                    {% for name, label, limit in (('name', 'Name', 100), ('category', 'Category', 50)) %}
                     <div class="col-md-6">
-                        <label for="{{ name }}">{{ label }}</label>
-                        <input id="{{ name }}" name="{{ name }}" maxlength="{{ limit }}" required>
+                        <label for="name">Name</label>
+                        <input id="name" name="name" maxlength="100" required>
                     </div>
-                    {% endfor %}
+                    <div class="col-md-6">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            {% for category in categories %}<option>{{ category }}</option>{% endfor %}
+                        </select>
+                    </div>
                     <div class="col-12">
                         <label for="description">Description (optional)</label>
                         <textarea id="description" name="description" rows="4"></textarea>
@@ -245,8 +249,10 @@
 
         if (details.dataset.test) {
             const manifest = job.manifest;
+            // Older manifests used topic names. Docker uploads default to Web.
+            details.elements.category.value = String(manifest.category || '').trim().toLowerCase() === 'local' ? 'Local' : 'Web';
             const mapping = {
-                name: 'name', category: 'category', description: 'description', author: 'author',
+                name: 'name', description: 'description', author: 'author',
                 difficulty: 'difficulty', points: 'initial_points', min_points: 'minimum_points',
                 decay: 'decay_solves', flag_mode: 'flag_mode', flag_prefix: 'flag_prefix',
                 flag_path: 'docker_flag_path', flag: 'flag'

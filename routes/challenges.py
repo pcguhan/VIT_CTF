@@ -260,20 +260,20 @@ def submit_flag(challenge_id):
         start_time = Settings.get('ctf_start_time')
         return jsonify({
             'success': False, 
-            'message': f'CTF has not started yet. Starts at: {start_time.strftime("%Y-%m-%d %H:%M UTC") if start_time else "TBD"}'
+            'message': f'The lab session has not started yet. Starts at: {start_time.strftime("%Y-%m-%d %H:%M UTC") if start_time else "TBD"}'
         }), 403
     
     if ctf_status == 'ended':
         end_time = Settings.get('ctf_end_time')
         return jsonify({
             'success': False, 
-            'message': f'CTF has ended. Ended at: {end_time.strftime("%Y-%m-%d %H:%M UTC") if end_time else "Unknown"}'
+            'message': f'The lab session has ended. Ended at: {end_time.strftime("%Y-%m-%d %H:%M UTC") if end_time else "Unknown"}'
         }), 403
     
     if ctf_status == 'paused':
         return jsonify({
             'success': False, 
-            'message': 'CTF is currently paused by administrators. Please wait for it to resume.'
+            'message': 'The lab session is currently paused by administrators. Please wait for it to resume.'
         }), 403
     
     challenge = Challenge.query.get_or_404(challenge_id)

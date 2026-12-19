@@ -142,8 +142,7 @@ export default function Challenges() {
           {subtitle && <p className="challenges-eyebrow">{subtitle.toUpperCase()}</p>}
           <h1>Welcome back{firstName ? `, ${firstName}` : ''}</h1>
           <p className="challenges-description">
-            Pick a challenge, work through it at your own pace, and submit the flag when you find it.
-            New to CTFs? The guide walks you through your first solve.
+            Choose a Web or Local lab and read its brief. The guide covers setup and how to record your first solve.
           </p>
           <Button to="/guide" variant="outline">
             Read the beginner's guide

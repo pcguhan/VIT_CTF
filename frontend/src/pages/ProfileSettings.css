@@ -1,7 +1,7 @@
 .profile-settings-page {
   display: grid;
   gap: 1rem;
-  inline-size: calc(100% - 2 * var(--ca-page-gutter));
+  inline-size: var(--ca-page-width);
   margin-inline: auto;
   padding-block: 2rem 3rem;
   overflow-wrap: anywhere;

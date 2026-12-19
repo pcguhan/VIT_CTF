@@ -9,7 +9,7 @@ BASE = os.environ.get('UI_BASE_URL', 'http://127.0.0.1:5050')
 
 def login(page, name):
     page.goto(BASE + '/_preview/as/' + name)
-    page.wait_for_url(BASE + ('/admin/' if name == 'preview-admin' else '/challenges/'))
+    page.wait_for_url(BASE + ('/admin/' if name == 'preview-admin' else '/guide'))
 
 
 def run():

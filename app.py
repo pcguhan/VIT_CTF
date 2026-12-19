@@ -166,6 +166,8 @@ def create_app(config_name=None):
     @app.route('/')
     def index():
         """Homepage"""
+        if current_user.is_authenticated and not current_user.is_admin:
+            return redirect(url_for('guide'))
         return arena_page() or render_template('index.html')
 
     @app.get('/leaderboard')

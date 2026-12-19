@@ -4,7 +4,7 @@
 }
 
 .ca-not-found {
-  inline-size: calc(100% - 2 * var(--ca-page-gutter));
+  inline-size: var(--ca-page-width);
   margin-inline: auto;
   padding-block: clamp(2rem, 10vw, 6rem);
   text-align: center;

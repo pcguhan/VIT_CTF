@@ -129,8 +129,8 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
         with patch.object(container_orchestrator, 'start_container', return_value={'success': True}) as start:
             for status, starts, ends, paused, banner, refusal in (
                 ('not_started', future, None, False, 'Event Starts In:', 'has not started'),
-                ('paused', past, None, True, 'CTF is Paused', 'is currently paused'),
-                ('ended', past, past, False, 'CTF has Ended', 'has ended'),
+                ('paused', past, None, True, 'Lab access is paused', 'is currently paused'),
+                ('ended', past, past, False, 'Lab session has ended', 'has ended'),
             ):
                 with self.subTest(status=status):
                     with app.app_context():

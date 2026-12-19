@@ -37,7 +37,7 @@ def seed():
         db.session.add(Hint(challenge_id=challenge.id, content='Inspect the response headers.', cost=0, order=0))
         db.session.commit()
         Settings.set('ctf_name', 'CyberArena')
-        Settings.set('ctf_description', 'Capture the flag. Solve challenges, compare techniques, and follow the standings.')
+        Settings.set('ctf_description', 'Practice penetration testing in Web and Local labs at VIT Chennai.')
         Settings.set('scoreboard_visible', True, 'bool')
     return app
 

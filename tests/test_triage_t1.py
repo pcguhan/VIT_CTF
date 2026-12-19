@@ -48,7 +48,7 @@ class AuthAndSecurityTriage(unittest.TestCase):
         _, path = rule.build(values, append_unknown=False)
         return path
 
-    def test_sign_in_preserves_only_local_next(self):
+    def test_participant_sign_in_always_opens_guide(self):
         protected = '/challenges/1?tab=hints&sort=cost'
         anonymous = app.test_client()
         response = anonymous.get(protected)
@@ -65,17 +65,13 @@ class AuthAndSecurityTriage(unittest.TestCase):
         with patch.dict(app.config, config), \
                 patch.object(google, 'authorize_redirect', return_value=redirect('/mock-google')), \
                 patch.object(google, 'authorize_access_token', return_value={'userinfo': claims}):
-            for next_page, expected in (
-                (protected, protected),
-                ('//evil.com', '/challenges/'),
-                ('https://evil.com/', '/challenges/'),
-            ):
+            for next_page in (protected, '/profile', '//evil.com', 'https://evil.com/'):
                 with self.subTest(next_page=next_page):
                     client = app.test_client()
                     start = client.get('/auth/google', query_string={'next': next_page})
                     self.assertEqual(start.location, '/mock-google')
                     callback = client.get('/auth/google/callback')
-                    self.assertEqual(callback.location, expected)
+                    self.assertEqual(callback.location, '/guide')
                     self.assertEqual(client.get('/api/session').json['user']['id'], 2)
 
     def test_existing_session_is_rejected_immediately_after_deactivation(self):
