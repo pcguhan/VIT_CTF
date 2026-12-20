@@ -45,12 +45,12 @@ class GoogleLogin(unittest.TestCase):
 
     def test_guide_is_home_even_when_sign_in_starts_at_a_challenge(self):
         with self.client.session_transaction() as session:
-            session['google_next'] = '/challenges/1'
+            session['google_next'] = '/labs/1'
         self.assertEqual(self.callback().location, '/guide')
         self.assertEqual(self.client.get('/').location, '/guide')
         guide = self.client.get('/guide').text
         self.assertIn('System requirements', guide)
-        self.assertLess(guide.index('>Guide</a>'), guide.index('>Challenges</a>'))
+        self.assertLess(guide.index('>Guide</a>'), guide.index('>Labs</a>'))
 
     def test_logout_revokes_copied_cookie_without_signing_out_another_session(self):
         self.callback()
@@ -123,9 +123,9 @@ class GoogleLogin(unittest.TestCase):
 
     def test_admin_can_return_to_a_requested_admin_page(self):
         with self.client.session_transaction() as session:
-            session['google_next'] = '/admin/challenges'
+            session['google_next'] = '/admin/labs'
         result = self.callback(sub='fixture-admin', email='admin@vitstudent.ac.in')
-        self.assertEqual(result.location, '/admin/challenges')
+        self.assertEqual(result.location, '/admin/labs')
 
     def test_unbound_session_disabled_user_and_missing_oauth_state_cannot_authenticate(self):
         with self.client.session_transaction() as session:

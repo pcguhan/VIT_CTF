@@ -84,7 +84,7 @@ class AdminFunctionsTriage(unittest.TestCase):
 
     def edit(self, challenge_id=1, **fields):
         return self.mutate(
-            f'/admin/challenges/{challenge_id}/edit', status=302,
+            f'/admin/labs/{challenge_id}/edit', status=302,
             data={**self.challenge_form, **fields},
             invalidates={
                 'invalidate_challenge': [(challenge_id,)], 'invalidate_all_challenges': [()],
@@ -104,7 +104,7 @@ class AdminFunctionsTriage(unittest.TestCase):
 
     def test_create_edit_and_delete_challenge_refresh_platform_stats(self):
         prior = self.client.get('/scoreboard/api/stats').json
-        self.mutate('/admin/challenges/create', status=302, data=self.challenge_form,
+        self.mutate('/admin/labs/create', status=302, data=self.challenge_form,
                     invalidates={'invalidate_all_challenges': [()], 'invalidate_stats': [()]})
         with app.app_context():
             challenge = Challenge.query.filter_by(name=self.challenge_form['name']).one()
@@ -123,7 +123,7 @@ class AdminFunctionsTriage(unittest.TestCase):
                          {'Web': 2})
 
         with TemporaryDirectory(dir='.') as folder, patch.object(file_storage, 'upload_folder', folder):
-            self.mutate(f'/admin/challenges/{challenge_id}/delete', invalidates={
+            self.mutate(f'/admin/labs/{challenge_id}/delete', invalidates={
                 'invalidate_challenge': [(challenge_id,)], 'invalidate_all_challenges': [()],
                 'invalidate_scoreboard': [()], 'invalidate_stats': [()],
             })
@@ -142,11 +142,11 @@ class AdminFunctionsTriage(unittest.TestCase):
                                     docker_enabled=str(docker).lower(), docker_image='fixture:latest')
                         if category == 'Local':
                             form['files'] = (BytesIO(b'ISO download fixture'), 'event.ISO')
-                        self.mutate('/admin/challenges/create', status=302, data=form)
-                        catalog = self.player.get('/challenges/api/catalog').json['challenges']
+                        self.mutate('/admin/labs/create', status=302, data=form)
+                        catalog = self.player.get('/labs/api/catalog').json['challenges']
                         item = next(row for row in catalog if row['name'] == name)
                         self.assertEqual((item['category'], item['docker_enabled']), (category, docker))
-                        detail = self.player.get(f"/challenges/{item['id']}/api").json
+                        detail = self.player.get(f"/labs/{item['id']}/api").json
                         if category == 'Local':
                             with self.player.get(detail['files'][0]['download_url']) as result:
                                 self.assertEqual(result.data, b'ISO download fixture')
@@ -157,7 +157,7 @@ class AdminFunctionsTriage(unittest.TestCase):
                             self.assertEqual((saved.category, saved.docker_enabled), (category, not docker))
 
     def test_invalid_category_leaves_existing_challenge_untouched(self):
-        for url in ('/admin/challenges/create', '/admin/challenges/1/edit'):
+        for url in ('/admin/labs/create', '/admin/labs/1/edit'):
             result = self.client.post(url, headers=self.headers, data=dict(self.challenge_form, category='Other'))
             self.assertIn('Choose Web or Local', result.text)
         with app.app_context():
@@ -207,7 +207,7 @@ class AdminFunctionsTriage(unittest.TestCase):
                     with self.subTest(kind=kind):
                         with self.player.get(url) as download:
                             self.assertEqual((download.status_code, download.data), (200, contents))
-                        self.mutate(f'/admin/challenges/{kind}/{file_id}/delete',
+                        self.mutate(f'/admin/labs/{kind}/{file_id}/delete',
                                     invalidates={'invalidate_challenge': [(1,)]})
                         with app.app_context():
                             self.assertIsNone(db.session.get(ChallengeFile, file_id))
@@ -226,7 +226,7 @@ class AdminFunctionsTriage(unittest.TestCase):
             db.session.add(solve)
             db.session.commit()
             solve_id = solve.id
-        self.mutate(f'/admin/challenges/flags/{flag_id}/delete', invalidates={
+        self.mutate(f'/admin/labs/flags/{flag_id}/delete', invalidates={
             'invalidate_challenge': [(1,)], 'invalidate_all_challenges': [()],
         })
         with app.app_context():
@@ -272,7 +272,7 @@ class AdminFunctionsTriage(unittest.TestCase):
             with self.subTest(enabled=enabled):
                 self.assertEqual(self.client.get('/scoreboard/api/stats').json['total_challenges'],
                                  int(not enabled))
-                self.mutate('/admin/challenges/1/toggle-enabled', invalidates={
+                self.mutate('/admin/labs/1/toggle-enabled', invalidates={
                     'invalidate_challenge': [(1,)], 'invalidate_all_challenges': [()],
                     'invalidate_stats': [()],
                 })

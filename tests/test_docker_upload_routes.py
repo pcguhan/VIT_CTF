@@ -140,7 +140,7 @@ class DockerUploadRoutesTests(unittest.TestCase):
         token = self.token()
         with mock.patch.dict(app.config, {'DEFAULT_MAX_CONTENT_LENGTH': 128}):
             self.assertEqual(self.post_archive(self.archive(), token).status_code, 202)
-            response = self.client.post('/admin/challenges/create', data={
+            response = self.client.post('/admin/labs/create', data={
                 'csrf_token': token, 'description': 'x' * 256,
             })
             self.assertEqual(response.status_code, 413)
@@ -178,7 +178,7 @@ class DockerUploadRoutesTests(unittest.TestCase):
             self.assertIsNone(challenge.check_flag('VIT{placeholder}', user_id=2))
             self.assertIsNone(challenge.check_flag('VIT{extra}', user_id=2))
             self.assertEqual(Hint.query.filter_by(challenge_id=challenge.id).one().cost, 5)
-            self.assertTrue(response.location.endswith(f'/challenges/{challenge.id}/edit'))
+            self.assertTrue(response.location.endswith(f'/labs/{challenge.id}/edit'))
 
     def test_failed_build_cannot_create_a_challenge(self):
         self.docker.api.build.return_value = [{'error': 'Example build error'}]

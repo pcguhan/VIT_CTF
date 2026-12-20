@@ -26,15 +26,15 @@ class SolvePDFTests(unittest.TestCase):
     def test_admin_preview_requires_correct_test_and_does_not_score(self):
         from models.submission import Solve
         pdf = b'%PDF-1.4\nexample\n%%EOF'
-        self.admin.post('/admin/challenges/create', data={
+        self.admin.post('/admin/labs/create', data={
             **self.form, 'solve_pdf': (io.BytesIO(pdf), 'example.pdf')})
-        url = '/challenges/2/solution.pdf'
+        url = '/labs/2/solution.pdf'
         for flag, correct in [('wrong', False), ('VIT{example}', True)]:
-            response = self.admin.post('/challenges/2/submit', data={
+            response = self.admin.post('/labs/2/submit', data={
                 'csrf_token': self.form['csrf_token'], 'flag': flag})
             self.assertTrue(response.json['test'])
             self.assertEqual(response.json['success'], correct)
-            detail = self.admin.get('/challenges/2/api').json['challenge']
+            detail = self.admin.get('/labs/2/api').json['challenge']
             self.assertFalse(detail['solved'])
             self.assertEqual(detail.get('solution_url'), url if correct else None)
             self.assertEqual(self.admin.get(url).status_code, 200 if correct else 404)
@@ -46,20 +46,20 @@ class SolvePDFTests(unittest.TestCase):
 
     def test_private_attachment(self):
         pdf = b'%PDF-1.4\nexample\n%%EOF'
-        created = self.admin.post('/admin/challenges/create', data={
+        created = self.admin.post('/admin/labs/create', data={
             **self.form, 'solve_pdf': (io.BytesIO(pdf), 'example.pdf')})
         self.assertEqual(created.status_code, 302)
-        url = '/challenges/2/solution.pdf'
+        url = '/labs/2/solution.pdf'
         self.assertNotEqual(app.test_client().get(url).status_code, 200)
-        detail = self.player.get('/challenges/2/api').json
+        detail = self.player.get('/labs/2/api').json
         self.assertNotIn('solution_url', detail['challenge'])
         self.assertEqual(detail['files'], [])
         token = self.player.get('/api/session').json['csrf_token']
         for flag, correct in [('wrong', False), ('VIT{example}', True)]:
-            result = self.player.post('/challenges/2/submit', data={'csrf_token': token, 'flag': flag})
+            result = self.player.post('/labs/2/submit', data={'csrf_token': token, 'flag': flag})
             self.assertEqual(result.json['success'], correct, result.text)
             self.assertEqual(self.player.get(url).status_code, 200 if correct else 404)
-        self.assertEqual(self.player.get('/challenges/2/api').json['challenge']['solution_url'], url)
+        self.assertEqual(self.player.get('/labs/2/api').json['challenge']['solution_url'], url)
         for suffix, disposition in [('', 'inline'), ('?download=1', 'attachment')]:
             response = self.player.get(url + suffix)
             self.assertEqual(response.data, pdf)
@@ -69,7 +69,7 @@ class SolvePDFTests(unittest.TestCase):
             db.session.add(User(username='other', email='other@vitstudent.ac.in', google_sub='other'))
             db.session.commit()
         self.assertEqual(self.login('3:other').get(url + '?download=1').status_code, 404)
-        edit = '/admin/challenges/2/edit'
+        edit = '/admin/labs/2/edit'
         self.assertIn('Remove current PDF', self.admin.get(edit).text)
         self.admin.post(edit, data={**self.form, 'solve_pdf': (io.BytesIO(b'bad'), 'bad.pdf')})
         self.assertEqual(self.player.get(url).data, pdf)

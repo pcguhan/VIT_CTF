@@ -86,7 +86,7 @@ class ContainerTriage(unittest.TestCase):
         return response.json['container']
 
     def submit(self, flag):
-        return self.client.post('/challenges/1/submit', headers=self.headers, data={'flag': flag})
+        return self.client.post('/labs/1/submit', headers=self.headers, data={'flag': flag})
 
     def set_docker_settings(self, **values):
         with app.app_context():

@@ -160,7 +160,7 @@ def create_app(config_name=None):
 
     @app.before_request
     def redirect_legacy_lab_pages():
-        if request.method == 'GET' and (request.path in ('/challenges', '/challenges/') or request.path.removeprefix('/challenges/').isdigit()):
+        if request.method == 'GET' and (request.path in ('/challenges', '/challenges/') or (request.path.startswith('/challenges/') and request.path.removeprefix('/challenges/').isdigit())):
             target = '/labs' + request.path[len('/challenges'):]
             if request.query_string:
                 target += '?' + request.query_string.decode('utf-8')

@@ -34,7 +34,7 @@ class ChallengeAndAdminCorrectness(unittest.TestCase):
         return self.client.post(path, headers=self.headers, **kwargs)
 
     def test_per_participant_docker_flags_ignore_static_input(self):
-        response = self.post('/admin/challenges/create', data={
+        response = self.post('/admin/labs/create', data={
             'name': 'Docker challenge',
             'category': 'Web',
             'description': 'Find the injected flag.',
@@ -53,7 +53,7 @@ class ChallengeAndAdminCorrectness(unittest.TestCase):
             self.assertRegex(seed_flag, r'^CUSTOM\{[0-9a-f]{48}\}$')
             self.assertEqual(ChallengeFlag.query.filter_by(challenge_id=challenge_id).count(), 0)
 
-        page = self.client.get(f'/admin/challenges/{challenge_id}/edit')
+        page = self.client.get(f'/admin/labs/{challenge_id}/edit')
         self.assertEqual(page.status_code, 200)
         self.assertIn('value="CUSTOM"', page.text)
         self.assertNotIn(seed_flag, page.text)
@@ -61,19 +61,19 @@ class ChallengeAndAdminCorrectness(unittest.TestCase):
         self.login(admin=False)
         for flag in ('flag{test}', 'flag{extra}', seed_flag):
             with self.subTest(flag=flag):
-                response = self.post(f'/challenges/{challenge_id}/submit', data={'flag': flag})
+                response = self.post(f'/labs/{challenge_id}/submit', data={'flag': flag})
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(response.json['message'], 'Incorrect flag')
 
     def test_solve_message_mentions_no_unlocks(self):
         self.login(admin=False)
-        response = self.post('/challenges/1/submit', data={'flag': 'VIT{local_preview}'})
+        response = self.post('/labs/1/submit', data={'flag': 'VIT{local_preview}'})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['message'], 'Correct flag! Challenge solved!')
         self.assertNotIn('unlocked_challenges', response.json)
 
     def test_challenge_description_can_be_omitted_and_cleared(self):
-        response = self.post('/admin/challenges/create', data={
+        response = self.post('/admin/labs/create', data={
             'name': 'No description', 'category': 'Web', 'flag': 'flag{test}',
         })
         self.assertEqual(response.status_code, 302)
@@ -83,7 +83,7 @@ class ChallengeAndAdminCorrectness(unittest.TestCase):
             challenge_id = challenge.id
             challenge.description = 'Existing description'
             db.session.commit()
-        response = self.post(f'/admin/challenges/{challenge_id}/edit', data={
+        response = self.post(f'/admin/labs/{challenge_id}/edit', data={
             'name': 'No description', 'category': 'Web', 'flag': 'flag{test}',
         })
         self.assertEqual(response.status_code, 302)
@@ -170,11 +170,11 @@ class ChallengeAndAdminCorrectness(unittest.TestCase):
 
     def test_invalid_challenge_numbers_rerender_without_saving(self):
         for path, values, error in (
-            ('/admin/challenges/create', {'initial_points': ''}, 'Initial points must be an integer'),
-            ('/admin/challenges/create', {
+            ('/admin/labs/create', {'initial_points': ''}, 'Initial points must be an integer'),
+            ('/admin/labs/create', {
                 'hint_content[]': 'New hint', 'hint_order[]': 'bad',
             }, 'Hint order must be an integer'),
-            ('/admin/challenges/1/edit', {
+            ('/admin/labs/1/edit', {
                 'existing_hint_content_1': 'Edited hint', 'existing_hint_cost_1': 'bad',
             }, 'Existing hint cost 1 must be an integer'),
         ):

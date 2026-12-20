@@ -56,7 +56,7 @@ class AdminParticipationTests(unittest.TestCase):
                 ('incorrect', False, 400, 'Incorrect flag (admin test)'),
             ):
                 with self.subTest(correct=correct):
-                    response = self.client.post('/challenges/1/submit', data={'flag': flag}, headers=headers)
+                    response = self.client.post('/labs/1/submit', data={'flag': flag}, headers=headers)
                     self.assertEqual(response.status_code, status)
                     self.assertEqual(response.json, {'success': correct, 'message': message, 'test': True})
                     self.assertFalse(cache_service.redis_client.exists('solve_lock:1:1'))
@@ -75,7 +75,7 @@ class AdminParticipationTests(unittest.TestCase):
     def test_explore_endpoint_is_gone(self):
         self.login(admin=True)
         headers = {'X-CSRF-Token': self.token('/profile')}
-        self.assertEqual(self.client.post('/challenges/1/explore', data={'flag': FLAG}, headers=headers).status_code, 404)
+        self.assertEqual(self.client.post('/labs/1/explore', data={'flag': FLAG}, headers=headers).status_code, 404)
 
     def test_standings_use_current_admin_roles_and_require_a_google_identity(self):
         with app.app_context():
@@ -105,8 +105,8 @@ class AdminParticipationTests(unittest.TestCase):
             db.session.commit()
 
         self.login()
-        response = self.client.post('/challenges/1/submit', data={'flag': FLAG},
-                                    headers={'X-CSRF-Token': self.token('/challenges/1')})
+        response = self.client.post('/labs/1/submit', data={'flag': FLAG},
+                                    headers={'X-CSRF-Token': self.token('/labs/1')})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json['first_blood'])
         self.assertEqual(response.json['points'], 125)

@@ -25,7 +25,7 @@ class AdminChallengeSolveCounts(unittest.TestCase):
             db.session.add_all([Solve(user_id=2, challenge_id=challenge_id, points_earned=100),
                                 Solve(user_id=1, challenge_id=challenge_id, points_earned=100)])
             db.session.commit()
-        html = self.client.get('/admin/challenges').get_data(as_text=True)
+        html = self.client.get('/admin/labs').get_data(as_text=True)
         row = html[html.index(name):]
         row = row[:row.index('</tr>')]
         cells = re.findall(r'<td>([^<]*)</td>', row)

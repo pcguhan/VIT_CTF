@@ -46,7 +46,7 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
           )}
         </div>
         <Button to={`/labs/${challenge.id}`} variant="primary">
-          Open challenge
+          Open lab
         </Button>
       </footer>
     </Card>

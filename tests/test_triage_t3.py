@@ -44,7 +44,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
         return client.post(path, headers=self.headers, **kwargs)
 
     def catalog(self, client):
-        response = client.get('/challenges/api/catalog')
+        response = client.get('/labs/api/catalog')
         self.assertEqual(response.status_code, 200)
         return response.json
 
@@ -69,7 +69,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
 
     def assert_player_cannot_access_challenge(self, challenge_id, hint_id, filename):
         for path in (
-            f'/challenges/{challenge_id}/api', f'/hints/challenge/{challenge_id}',
+            f'/labs/{challenge_id}/api', f'/hints/challenge/{challenge_id}',
             f'/files/{filename}', f'/container/status?challenge_id={challenge_id}',
         ):
             with self.subTest(path=path):
@@ -101,7 +101,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
         for challenge_id, hint_id, filename in targets:
             with self.subTest(challenge_id=challenge_id):
                 self.assert_player_cannot_access_challenge(challenge_id, hint_id, filename)
-                self.assertEqual(self.admin.get(f'/challenges/{challenge_id}/api').status_code, 200)
+                self.assertEqual(self.admin.get(f'/labs/{challenge_id}/api').status_code, 200)
                 self.assertEqual(self.admin.get(f'/hints/challenge/{challenge_id}').status_code, 200)
                 with self.admin.get(f'/files/{filename}') as attachment:
                     self.assertEqual(attachment.data, b'Private attachment')
@@ -117,9 +117,9 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
         catalog = self.catalog(self.player)
         self.assertNotIn('act_system', catalog)
         self.assertEqual(self.catalog_ids(self.player), {1, second_id})
-        self.assertIn('Second challenge', self.player.get('/challenges/').text)
-        self.assertEqual(self.player.get(f'/challenges/{second_id}/api').status_code, 200)
-        response = self.post(self.player, f'/challenges/{second_id}/submit', data={'flag': 'wrong'})
+        self.assertIn('Second challenge', self.player.get('/labs/').text)
+        self.assertEqual(self.player.get(f'/labs/{second_id}/api').status_code, 200)
+        response = self.post(self.player, f'/labs/{second_id}/submit', data={'flag': 'wrong'})
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json['message'], 'Incorrect flag')
 
@@ -140,12 +140,12 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
                     catalog = self.catalog(self.player)
                     self.assertEqual(catalog['status'], status)
                     self.assertEqual(catalog['challenges'], [])
-                    page = self.player.get('/challenges/')
+                    page = self.player.get('/labs/')
                     self.assertIn(banner, page.text)
                     self.assertNotIn('Inspect the request', page.text)
-                    self.assertEqual(self.player.get('/challenges/1').status_code, 302)
-                    self.assertEqual(self.player.get('/challenges/1/api').status_code, 403)
-                    denied = self.post(self.player, '/challenges/1/submit', data={'flag': FLAG})
+                    self.assertEqual(self.player.get('/labs/1').status_code, 302)
+                    self.assertEqual(self.player.get('/labs/1/api').status_code, 403)
+                    denied = self.post(self.player, '/labs/1/submit', data={'flag': FLAG})
                     self.assertEqual(denied.status_code, 403)
                     self.assertIn(refusal, denied.json['message'])
                     self.assertEqual(self.player.get('/hints/challenge/1').status_code, 404)
@@ -154,9 +154,9 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
                     start.assert_not_called()
 
                     self.assertEqual(self.catalog_ids(self.admin), {1})
-                    self.assertIn('Inspect the request', self.admin.get('/challenges/').text)
+                    self.assertIn('Inspect the request', self.admin.get('/labs/').text)
                     self.assertIn('content', self.admin.get('/hints/challenge/1').json['hints'][0])
-                    self.assertTrue(self.post(self.admin, '/challenges/1/submit', data={'flag': FLAG}).json['test'])
+                    self.assertTrue(self.post(self.admin, '/labs/1/submit', data={'flag': FLAG}).json['test'])
                     self.assertEqual(self.post(self.admin, '/container/start', json={'challenge_id': 1}).status_code, 200)
                     self.assertEqual(start.call_args.kwargs['user_id'], 1)
                     start.reset_mock()
@@ -182,14 +182,14 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
         self.assertEqual(self.player.get('/api/profile').json['total_score'], -5)
 
     def test_free_hint_content_is_returned_only_after_player_unlock(self):
-        for path in ('/hints/challenge/1', '/challenges/1/api'):
+        for path in ('/hints/challenge/1', '/labs/1/api'):
             self.assertNotIn('content', self.player.get(path).json['hints'][0])
             self.assertIn('content', self.admin.get(path).json['hints'][0])
         self.assertEqual(self.post(self.admin, '/hints/1/unlock').status_code, 400)
         response = self.post(self.player, '/hints/1/unlock')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['new_score'], 0)
-        for path in ('/hints/challenge/1', '/challenges/1/api'):
+        for path in ('/hints/challenge/1', '/labs/1/api'):
             hint = self.player.get(path).json['hints'][0]
             self.assertTrue(hint['unlocked'])
             self.assertEqual(hint['content'], response.json['content'])
@@ -229,7 +229,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
         self.emit.assert_any_call('scoreboard_freeze', {'frozen': True},
                                   namespace='/live', to='scoreboard_authenticated')
 
-        solved = self.post(self.player, '/challenges/1/submit', data={'flag': FLAG})
+        solved = self.post(self.player, '/labs/1/submit', data={'flag': FLAG})
         self.assertEqual(solved.status_code, 200)
         live = self.standings(self.admin)
         self.assertEqual(live['rows'][0]['score'], solved.json['points'])
@@ -256,7 +256,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
         self.assertEqual(standings['me']['id'], 2)
 
     def test_admin_flag_test_does_not_add_a_solve_or_a_standings_entry(self):
-        result = self.post(self.admin, '/challenges/1/submit', data={'flag': FLAG})
+        result = self.post(self.admin, '/labs/1/submit', data={'flag': FLAG})
         self.assertEqual(result.status_code, 200)
         self.assertTrue(result.json['test'])
         self.emit.assert_not_called()

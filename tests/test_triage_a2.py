@@ -23,8 +23,8 @@ class AdminCSRFTests(unittest.TestCase):
 
     def test_toggle_challenge_requires_csrf_token(self):
         self.login(admin=True)
-        path = '/admin/challenges/1/toggle-enabled'
-        token = self.token('/admin/challenges')
+        path = '/admin/labs/1/toggle-enabled'
+        token = self.token('/admin/labs')
 
         response = self.client.post(path)
         self.assertEqual(response.status_code, 403)
@@ -42,8 +42,8 @@ class AdminCSRFTests(unittest.TestCase):
 
     def test_csrf_error_format(self):
         self.login(admin=True)
-        self.token('/admin/challenges')
-        path = '/admin/challenges/1/toggle-enabled'
+        self.token('/admin/labs')
+        path = '/admin/labs/1/toggle-enabled'
         requests = (
             {'json': {}},
             {'headers': {'X-Requested-With': 'XMLHttpRequest'}},
@@ -62,7 +62,7 @@ class AdminCSRFTests(unittest.TestCase):
 
     def test_mutating_routes_reject_missing_csrf_token(self):
         self.login(admin=True)
-        self.token('/admin/challenges')
+        self.token('/admin/labs')
         for rule in app.url_map.iter_rules():
             if not (
                 rule.rule.startswith(('/admin/', '/hints/admin/'))

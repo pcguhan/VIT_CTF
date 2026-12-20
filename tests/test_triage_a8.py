@@ -63,7 +63,7 @@ class ContainerLimits(unittest.TestCase):
     def post_instance(self, action='start', challenge_id=1):
         return self.client.post(
             f'/container/{action}', json={'challenge_id': challenge_id},
-            headers={'X-CSRF-Token': self.token(f'/challenges/{challenge_id}')},
+            headers={'X-CSRF-Token': self.token(f'/labs/{challenge_id}')},
         )
 
     def test_docker_receives_resource_limits(self):

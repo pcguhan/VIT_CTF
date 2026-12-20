@@ -1,3 +1,17 @@
+## Labs regression fixes, 20 December 2026
+
+Participant routes use `/labs/` and `/labs/<id>`. Admin lab routes use `/admin/labs`.
+Legacy challenge page URLs redirect. `app.py` now requires the legacy prefix before
+recognizing numeric detail paths. `ChallengeCard.jsx` uses Open lab.
+Unit expectations and browser selectors follow Labs terminology. Browser UI coverage
+uses current components at 1440, 768, 390 and 320 pixels in both modes. Competition
+coverage exercises search, reset, sorting, unsolved filtering, legacy navigation and
+standings refresh. Browser arena covers hints, solve, freeze, profile upload and admin pages.
+Verification passed 229 backend tests in Linux with no skips, 229 on Windows with two
+backup shell tests skipped, all three browser suites, frontend lint and Vite build.
+Local app rebuilt and homepage returned HTTP 200. Tests used isolated fixture data.
+Logs are under artifacts with fixed in their names.
+
 # CyberArena agent handoff
 
 ## Four-blue site palette

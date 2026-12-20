@@ -49,7 +49,7 @@ class DynamicDockerFlagSubmissions(unittest.TestCase):
 
     def submit(self, challenge_id, flag):
         return self.client.post(
-            f'/challenges/{challenge_id}/submit',
+            f'/labs/{challenge_id}/submit',
             data={'flag': flag},
             headers={'X-CSRF-Token': self.csrf_token},
         )

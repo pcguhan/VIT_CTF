@@ -71,7 +71,7 @@ class ExclusiveAccessTests(unittest.TestCase):
         session = self.client.get('/api/session?messages=1').json
         self.assertIsNone(session['user'])
         self.assertIn(['error', BLOCKED_MESSAGE], session['messages'])
-        api = self.client.get('/challenges/api/catalog', headers={'Accept': 'application/json'})
+        api = self.client.get('/labs/api/catalog', headers={'Accept': 'application/json'})
         self.assertEqual(api.status_code, 403)
         self.assertEqual(api.json['message'], BLOCKED_MESSAGE)
         self.assertEqual(self.client.get('/profile/settings').status_code, 302)

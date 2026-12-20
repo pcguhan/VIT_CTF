@@ -182,7 +182,7 @@ class BackendFieldTests(unittest.TestCase):
             db.session.commit()
 
         self.login()
-        catalog = self.get_json('/challenges/api/catalog')['challenges']
+        catalog = self.get_json('/labs/api/catalog')['challenges']
         self.assertEqual({item['name'] for item in catalog}, {'Inspect the request', 'Second'})
         points = sum(item['points'] for item in catalog)
         self.assertLess(points, 140)
@@ -206,13 +206,13 @@ class BackendFieldTests(unittest.TestCase):
 
     def test_challenge_files_and_earliest_participant_first_blood(self):
         self.login()
-        detail = self.get_json('/challenges/1/api')['challenge']
+        detail = self.get_json('/labs/1/api')['challenge']
         self.assertNotIn('flag', detail)
         self.assertIsNone(detail['first_blood'])
         self.assertIs(detail['has_files'], False)
         self.assertIs(detail['flag_case_sensitive'], True)
         self.assertEqual(detail['flag_prefix'], 'VIT')
-        self.assertIs(self.get_json('/challenges/api/catalog')['challenges'][0]['has_files'], False)
+        self.assertIs(self.get_json('/labs/api/catalog')['challenges'][0]['has_files'], False)
 
         with app.app_context():
             db.session.get(Challenge, 1).flag_case_sensitive = False
@@ -231,7 +231,7 @@ class BackendFieldTests(unittest.TestCase):
             ])
             db.session.commit()
 
-        detail = self.get_json('/challenges/1/api')['challenge']
+        detail = self.get_json('/labs/1/api')['challenge']
         self.assertEqual(detail['first_blood'], {'name': DISPLAY_NAME, 'reg_no': '24BYB1004'})
         self.assertIs(detail['has_files'], True)
         self.assertIs(detail['flag_case_sensitive'], False)
@@ -245,7 +245,7 @@ class BackendFieldTests(unittest.TestCase):
 
             event.listen(db.engine, 'before_cursor_execute', record_file_query)
             try:
-                catalog = self.get_json('/challenges/api/catalog')['challenges']
+                catalog = self.get_json('/labs/api/catalog')['challenges']
             finally:
                 event.remove(db.engine, 'before_cursor_execute', record_file_query)
         self.assertEqual(len(file_queries), 1)
@@ -260,7 +260,7 @@ class BackendFieldTests(unittest.TestCase):
         with app.app_context():
             db.session.get(Challenge, 1).flag = unbraced
             db.session.commit()
-        response = self.client.get('/challenges/1/api')
+        response = self.client.get('/labs/1/api')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['challenge']['flag_prefix'], 'flag')
         self.assertNotIn(unbraced, response.text)
@@ -270,9 +270,9 @@ class BackendFieldTests(unittest.TestCase):
             challenge.flag = FLAG
             challenge.docker_enabled = True
             db.session.commit()
-        self.assertEqual(self.get_json('/challenges/1/api')['challenge']['flag_prefix'], 'VIT')
+        self.assertEqual(self.get_json('/labs/1/api')['challenge']['flag_prefix'], 'VIT')
         with patch('services.container_manager.dynamic_flag_prefix', return_value='DockerPrefix') as prefix:
-            self.assertEqual(self.get_json('/challenges/1/api')['challenge']['flag_prefix'], 'DockerPrefix')
+            self.assertEqual(self.get_json('/labs/1/api')['challenge']['flag_prefix'], 'DockerPrefix')
             prefix.assert_called_once()
             self.assertEqual(prefix.call_args.args[0].id, 1)
 
@@ -294,7 +294,7 @@ class FlagPrefixHint(unittest.TestCase):
             challenge = db.session.get(Challenge, 1)
             challenge.flag = flag
             db.session.commit()
-        return self.client.get('/challenges/1/api').json['challenge']['flag_prefix']
+        return self.client.get('/labs/1/api').json['challenge']['flag_prefix']
 
     def test_only_conventional_prefixes_are_exposed(self):
         self.assertEqual(self.prefix_for('VIT{x}'), 'VIT')

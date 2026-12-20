@@ -60,7 +60,7 @@ class SubmissionAndScoringChecks(unittest.TestCase):
 
     def submit(self, flag=FLAG, *, client=None, challenge=1, action='submit'):
         return (client or self.player).post(
-            f'/challenges/{challenge}/{action}', data={'flag': flag}, headers=self.headers,
+            f'/labs/{challenge}/{action}', data={'flag': flag}, headers=self.headers,
         )
 
     def get_json(self, client, path):
@@ -179,7 +179,7 @@ class SubmissionAndScoringChecks(unittest.TestCase):
                 ChallengeFlag(challenge_id=1, flag_value='alt-two'),
             ])
             db.session.commit()
-        self.assertEqual(self.player.get(f'/challenges/{other}/api').status_code, 200)
+        self.assertEqual(self.player.get(f'/labs/{other}/api').status_code, 200)
         response = self.submit('alt-one')
         self.assertEqual(response.status_code, 200, response.json)
         self.assertNotIn('unlocked_challenges', response.json)
@@ -212,7 +212,7 @@ class SubmissionAndScoringChecks(unittest.TestCase):
                 with self.subTest(decay=decay, challenge=challenge, solves=solve_count):
                     response = self.submit(client=client, challenge=challenge)
                     self.assertEqual(response.status_code, 200, response.json)
-                    catalog = self.get_json(client, '/challenges/api/catalog')['challenges']
+                    catalog = self.get_json(client, '/labs/api/catalog')['challenges']
                     self.assertEqual(next(row['points'] for row in catalog if row['id'] == challenge), value)
                     # Each player scores the current value of each challenge they solved.
                     self.assertEqual(
@@ -321,7 +321,7 @@ class SubmissionAndScoringChecks(unittest.TestCase):
         self.assertTrue(cache_service.redis_client.exists('scoreboard:individual'))
 
         with patch('routes.admin.file_storage.delete_challenge_files'):
-            response = self.admin.post('/admin/challenges/1/delete', headers=self.headers)
+            response = self.admin.post('/admin/labs/1/delete', headers=self.headers)
         self.assertEqual(response.status_code, 200, response.json)
         self.assertTrue(response.json['success'])
         self.assertFalse(cache_service.redis_client.exists('scoreboard:individual'))

@@ -49,7 +49,7 @@ class AuthAndSecurityTriage(unittest.TestCase):
         return path
 
     def test_participant_sign_in_always_opens_guide(self):
-        protected = '/challenges/1?tab=hints&sort=cost'
+        protected = '/labs/1?tab=hints&sort=cost'
         anonymous = app.test_client()
         response = anonymous.get(protected)
         parsed = urlsplit(response.location)
@@ -85,7 +85,7 @@ class AuthAndSecurityTriage(unittest.TestCase):
 
     def test_logout_clears_session_and_protected_responses_are_not_stored(self):
         for client, paths in (
-            (self.player, ('/challenges/1', '/profile', '/api/profile')),
+            (self.player, ('/labs/1', '/profile', '/api/profile')),
             (self.admin, ('/admin/', '/admin/users/2/solves')),
         ):
             for path in paths:
@@ -156,11 +156,11 @@ class AuthAndSecurityTriage(unittest.TestCase):
             db.session.commit()
 
         for client in (self.player, self.admin):
-            response = client.get('/challenges/1')
+            response = client.get('/labs/1')
             self.assertEqual(response.status_code, 200)
             self.assertIn(escape(description), response.text)
             self.assertNotIn(description, response.text)
-            self.assertEqual(client.get('/challenges/1/api').json['challenge']['description'], description)
+            self.assertEqual(client.get('/labs/1/api').json['challenge']['description'], description)
             self.assertEqual(client.get('/api/notifications').json['notifications'][0]['body'], body)
         response = self.admin.get('/admin/notifications')
         self.assertEqual(response.status_code, 200)

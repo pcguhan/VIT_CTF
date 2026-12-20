@@ -53,7 +53,7 @@ class SubmissionAndScoringTriage(unittest.TestCase):
         return solver_ids
 
     def catalog_points(self):
-        response = self.client.get('/challenges/api/catalog')
+        response = self.client.get('/labs/api/catalog')
         self.assertEqual(response.status_code, 200, response.text)
         return next(challenge['points'] for challenge in response.json['challenges']
                     if challenge['id'] == 1)
@@ -66,10 +66,10 @@ class SubmissionAndScoringTriage(unittest.TestCase):
 
     def test_two_wrong_submissions_both_return_incorrect_flag(self):
         self.login()
-        headers = {'X-CSRF-Token': self.token('/challenges/1')}
+        headers = {'X-CSRF-Token': self.token('/labs/1')}
         for flag in ('incorrect', 'still incorrect'):
             with self.subTest(flag=flag):
-                response = self.client.post('/challenges/1/submit', data={'flag': flag},
+                response = self.client.post('/labs/1/submit', data={'flag': flag},
                                             headers=headers)
                 self.assertEqual(response.status_code, 400, response.json)
                 self.assertEqual(response.json['message'], 'Incorrect flag')

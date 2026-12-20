@@ -63,7 +63,7 @@ class UIFlows(unittest.TestCase):
 
     def test_player_pages(self):
         self.login()
-        for path in ['/', '/guide', '/challenges/', '/challenges/1', '/profile', '/challenges/api/catalog', '/challenges/1/api', '/scoreboard/', '/api/notifications']:
+        for path in ['/', '/guide', '/labs/', '/labs/1', '/profile', '/labs/api/catalog', '/labs/1/api', '/scoreboard/', '/api/notifications']:
             with self.subTest(path=path):
                 response = self.client.get(path, follow_redirects=True)
                 self.assertEqual(response.status_code, 200, response.text[:200])
@@ -86,13 +86,13 @@ class UIFlows(unittest.TestCase):
 
     def test_flag_and_hint_requests_accept_csrf(self):
         self.login()
-        token = self.token('/challenges/1')
+        token = self.token('/labs/1')
         headers = {'X-CSRF-Token': token}
         response = self.client.post('/hints/1/unlock', headers=headers)
         self.assertTrue(response.json['success'], response.json)
-        response = self.client.post('/challenges/1/submit', data={'flag': 'incorrect'}, headers=headers)
+        response = self.client.post('/labs/1/submit', data={'flag': 'incorrect'}, headers=headers)
         self.assertFalse(response.json['success'])
-        response = self.client.post('/challenges/1/submit', data={'flag': 'VIT{local_preview}'}, headers=headers)
+        response = self.client.post('/labs/1/submit', data={'flag': 'VIT{local_preview}'}, headers=headers)
         self.assertTrue(response.json['success'], response.json)
         self.assertEqual(self.client.get('/scoreboard/api/data').json[0]['score'], 100)
 

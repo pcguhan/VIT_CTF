@@ -40,9 +40,9 @@ def run():
         player.reload()
         expect(player.locator('html')).to_have_attribute('data-mode', 'dark')
         player.get_by_role('button', name='Main navigation').click()
-        player.get_by_role('link', name='Challenges', exact=True).click()
+        player.get_by_role('link', name='Labs', exact=True).click()
         expect(player.get_by_role('link', name='Admin')).to_have_count(0)
-        player.get_by_role('link', name='Open challenge').click()
+        player.get_by_role('link', name='Open lab').click()
         expect(player.get_by_role('heading', name='Inspect the request')).to_be_visible()
         player.get_by_role('button', name='Unlock Hint', exact=False).click()
         player.get_by_role('dialog').get_by_role('button', name='Unlock', exact=True).click()
@@ -72,7 +72,7 @@ def run():
         admin.get_by_role('button', name='Save scoreboard settings').click()
         expect(player.get_by_text('Standings frozen since', exact=False)).to_be_visible(timeout=35000)
 
-        for path in ('challenges', 'challenges/create', 'challenges/1/edit', 'users', 'users/2/activity',
+        for path in ('labs', 'labs/create', 'labs/1/edit', 'users', 'users/2/activity',
                      'notifications', 'hint-logs', 'backups', 'submissions',
                      'ctf-control', 'docker/status', 'docker/settings', 'dynamic-flags'):
             response = admin.goto(BASE + '/admin/' + path)
