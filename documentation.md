@@ -6,6 +6,14 @@ For a new production system with an IT-provided domain, use the detailed
 [production deployment runbook](docs/production-deployment.md). Its configuration
 notes distinguish the current Compose setup from the historical test-server setup below.
 
+## Participant guide layout
+
+The React `/guide` layout lives in `frontend/src/pages/Guide.jsx` and `Guide.css`.
+It uses one reading surface, sticky numbered section navigation and optional
+walkthrough examples opened with native disclosure controls. Existing anchors,
+download links and theme/font tokens are retained. Rebuild the frontend/app image
+when updating it. The retained Jinja fallback is `templates/about.html`.
+
 ## Optional solution PDF
 
 To preview an attached PDF as an admin, submit the correct flag on the challenge page. The **Solution preview** panel offers viewing and downloading without awarding points or recording a solve. The current login session remembers the last 32 successful previews. Admins can test unpublished challenges outside event hours.

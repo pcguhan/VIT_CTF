@@ -1,5 +1,21 @@
 # CyberArena agent handoff
 
+## Guide layout refresh, 20 December 2026
+
+User requested a less cluttered guide while preserving theme, fonts and links.
+`frontend/src/pages/Guide.jsx` and `Guide.css` now use one reading surface with
+spaced sections, numbered sticky contents, a readable intro surface and native
+expandable walkthrough examples. Existing section IDs, links, download URLs,
+conditional leaderboard access and theme controls remain. Repeated CTA reference
+text was removed. Sticky offsets now find the actual app header; page resize is
+observed so expanded examples update section tracking. Frontend build and ESLint
+passed. Browser checks cover guest/player, dark/light, 1440/768/390/320px widths,
+anchors, sticky offsets, keyboard expansion and overflow using mocked read-only
+session data. Screenshots are under `artifacts/ui/guide-redesign-*`. The local
+Docker app was rebuilt and became healthy; `/guide` returned HTTP 200 through
+HTTPS and the served bundle matched the new build. No live participant data was
+used for browser interaction checks.
+
 ## Production deployment runbook, 20 December 2026
 
 User requested extensive Markdown instructions for deploying on a production

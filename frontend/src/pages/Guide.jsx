@@ -26,7 +26,7 @@ function useGuideNavigation(pageRef, headerReady, signedIn) {
     const page = pageRef.current;
     const cards = [...page.querySelectorAll('.guide-section')];
     const anchor = cards.find((card) => `#${card.id}` === hash);
-    const shellHeader = signedIn ? page.previousElementSibling : null;
+    const shellHeader = signedIn ? document.querySelector('.ca-header') : null;
     let anchorScrollTop;
     let sectionObserver;
     let activationLine;
@@ -65,6 +65,7 @@ function useGuideNavigation(pageRef, headerReady, signedIn) {
     window.addEventListener('resize', observeSections);
     const headerObserver = new ResizeObserver(observeSections);
     if (shellHeader) headerObserver.observe(shellHeader);
+    headerObserver.observe(page);
     const endObserver = new IntersectionObserver(updateActiveSection, { threshold: 1 });
     endObserver.observe(page.querySelector('.guide-end'));
 
@@ -105,9 +106,12 @@ function GuideContents({ activeSection }) {
     <Card as="nav" className="guide-toc" aria-label="On this page">
       <p className="guide-toc-title" aria-hidden="true">On this page</p>
       <ul ref={listRef}>
-        {sections.map(({ id, title }) => (
+        {sections.map(({ id, title }, index) => (
           <li key={id}>
-            <Link to={`#${id}`} aria-current={id === activeSection ? 'location' : undefined}>{title}</Link>
+            <Link to={`#${id}`} aria-current={id === activeSection ? 'location' : undefined}>
+              <span className="guide-toc-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <span>{title}</span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -140,7 +144,10 @@ function PreviewStep({ title, description, children }) {
     <li>
       <h3>{title}</h3>
       <p>{description}</p>
-      <Card as="div" className="guide-preview">{children}</Card>
+      <details className="guide-step-example">
+        <summary>View example<span className="sr-only">: {title}</span></summary>
+        <Card as="div" className="guide-preview">{children}</Card>
+      </details>
     </li>
   );
 }
@@ -210,11 +217,6 @@ function GuideCallToAction({ user }) {
     <Card accent className="guide-cta" aria-labelledby="guide-cta-title">
       <h2 id="guide-cta-title">Ready to connect?</h2>
       <p>Start with the brief. Take notes. Check the response to each submission.</p>
-      <dl>
-        <div><dt>Challenge files</dt><dd>Download from the challenge page.</dd></div>
-        <div><dt>Containers</dt><dd>Start an instance where available.</dd></div>
-        <div><dt>Paid hints</dt><dd>The cost is shown before you unlock.</dd></div>
-      </dl>
       <div className="guide-cta-actions">
         <Button to={user ? '/challenges/' : '/login'}>
           {user ? 'Open challenges' : 'Sign in to the labs'}
