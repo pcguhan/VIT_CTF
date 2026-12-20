@@ -2,6 +2,10 @@
 
 This document describes the code and deployment as of 17 December 2026 (branch `main`). It is intended for the next developer or event operator. The source code and the active deployment configuration remain the authority when they differ from this document. See [README.md](README.md) for the quick start and [AGENT.md](AGENT.md) for a compact code map and project history.
 
+For a new production system with an IT-provided domain, use the detailed
+[production deployment runbook](docs/production-deployment.md). Its configuration
+notes distinguish the current Compose setup from the historical test-server setup below.
+
 ## Optional solution PDF
 
 To preview an attached PDF as an admin, submit the correct flag on the challenge page. The **Solution preview** panel offers viewing and downloading without awarding points or recording a solve. The current login session remembers the last 32 successful previews. Admins can test unpublished challenges outside event hours.

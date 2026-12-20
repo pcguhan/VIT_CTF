@@ -181,6 +181,10 @@ npm --prefix frontend run build
 
 ## Deployment
 
+For an IT-provided domain and production server, follow the detailed
+[production deployment runbook](docs/production-deployment.md). It covers DNS,
+certificate ownership, Google sign-in, challenge networking, backups and launch checks.
+
 For a real event:
 
 - Serve the site over HTTPS on a stable hostname, with `FLASK_ENV=production`.

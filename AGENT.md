@@ -1,5 +1,19 @@
 # CyberArena agent handoff
 
+## Production deployment runbook, 20 December 2026
+
+User requested extensive Markdown instructions for deploying on a production
+system with an IT-provided domain. `docs/production-deployment.md` covers server
+and DNS preparation, three TLS ownership models, actual Compose environment
+behavior, Google login/workbook policy, challenge ports/HSTS/isolation, startup,
+acceptance, backups/restore limitations and operational handover. README and
+documentation link to it. No production deployment was performed. The earlier
+Windows startup blocker was repaired by reattaching Docker Desktop's WSL D: mount;
+that system repair is not a production application-code requirement. Both documented
+Compose override examples passed `docker compose config --quiet` when merged with
+the base file; production DNS, certificates and IT proxy behavior still require
+deployment acceptance checks.
+
 ## Optional solution PDF, 17 December 2026
 
 Admin tests use `_test_admin_flag` and `_can_view_solution` to grant a session preview for the last 32 correct tests with attachments. Admin tests remain unscored. The expanded run including tests.test_admin_challenge_solves passed all 13 tests.
