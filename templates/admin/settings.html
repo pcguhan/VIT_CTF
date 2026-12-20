@@ -47,7 +47,7 @@
                         <label for="first_blood_bonus">First-blood bonus points</label>
                         <input type="number" id="first_blood_bonus" name="first_blood_bonus"
                                value="{{ settings.get('first_blood_bonus', 0) }}" min="0" max="500">
-                        <p class="form-text mb-0">Awarded to the first solver of each challenge. Set to zero to disable.</p>
+                        <p class="form-text mb-0">Awarded to the first solver of each lab. Set to zero to disable.</p>
                     </div>
                     <div class="col-md-6">
                         <label for="decay_function">Dynamic scoring decay</label>
@@ -56,7 +56,7 @@
                             <option value="logarithmic" {% if decay == 'logarithmic' %}selected{% endif %}>Logarithmic</option>
                             <option value="parabolic" {% if decay == 'parabolic' %}selected{% endif %}>Parabolic</option>
                         </select>
-                        <p class="form-text mb-0">Challenge points fall as solves accumulate. Logarithmic decay is gradual. Parabolic decay drops faster at first and then levels off.</p>
+                        <p class="form-text mb-0">Lab points fall as solves accumulate. Logarithmic decay is gradual. Parabolic decay drops faster at first and then levels off.</p>
                     </div>
                 </div>
                 <button class="ca-btn ca-btn--primary mt-3" type="submit">Save scoring settings</button>

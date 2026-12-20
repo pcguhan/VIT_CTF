@@ -11,7 +11,7 @@ import { useInstances } from '../context/InstancesContext';
 import { useProgress } from '../context/ProgressContext';
 import './ChallengeDetail.css';
 
-const challengesCrumb = { label: 'Challenges', to: '/challenges/' };
+const challengesCrumb = { label: 'Labs', to: '/labs/' };
 
 function ChallengeHeader({ challenge, files, images }) {
   const { name, category, difficulty, points, description, author, connection_info: connection } = challenge;
@@ -21,7 +21,7 @@ function ChallengeHeader({ challenge, files, images }) {
       <div className="challenge-chips">
         {category && <Chip>{category}</Chip>}
         {difficulty && <Chip>{difficulty.toUpperCase()}</Chip>}
-        <span className="challenge-muted">{points} points</span>
+        <span className="challenge-muted challenge-points">{points} points</span>
       </div>
       <h1>{name}</h1>
       {description && <p className="challenge-description">{description}</p>}
@@ -98,7 +98,7 @@ function ChallengeDetailContent({ id }) {
   const [loadError, setLoadError] = useState('');
   const [solveResult, setSolveResult] = useState(null);
   const detailRequest = useRef(0);
-  const challengeUrl = `/challenges/${id}`;
+  const challengeUrl = `/labs/${id}`;
   const challengeName = detail?.challenge.name;
 
   const fetchDetail = useCallback(async (signal) => {
@@ -217,7 +217,7 @@ function ChallengeDetailContent({ id }) {
             <ChallengeStats challenge={challenge} />
             {hints.length > 0 && <HintsCard hints={hints} isAdmin={isAdmin} onUnlock={unlockHint} />}
             <Card title="Stuck?" className="challenge-guide">
-              <p>The guide walks through how challenges work and how to approach your first solve.</p>
+              <p>The guide walks through how labs work and how to approach your first solve.</p>
               <a href="/guide">Open the guide</a>
             </Card>
           </aside>

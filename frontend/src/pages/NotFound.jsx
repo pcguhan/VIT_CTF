@@ -11,7 +11,7 @@ export default function NotFound() {
     <main className="ca-not-found">
       <Card as="div">
         <h1>Page not found</h1>
-        <Button to="/challenges/">Back to challenges</Button>
+        <Button to="/labs/">Back to labs</Button>
       </Card>
     </main>
   );

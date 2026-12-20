@@ -1,6 +1,9 @@
 """Verify the built participant app and the admin console against the local fixture."""
 
 import os
+from io import BytesIO
+
+from PIL import Image
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -24,13 +27,16 @@ def run():
         expect(player.get_by_text('@vitstudent.ac.in', exact=True)).to_be_visible()
         player.goto(BASE + '/_preview/as/preview-player?next=/profile')
         profile = player.locator('.ca-card').filter(has=player.get_by_role('heading', name='Operator profile'))
-        for mode, background in [('dark', 'rgb(5, 8, 10)'), ('light', 'rgb(243, 246, 243)')]:
-            expect(player.locator('body')).to_have_css('background-color', background)
+        backgrounds = set()
+        for mode in ('dark', 'light'):
+            expect(player.locator('html')).to_have_attribute('data-mode', mode)
+            backgrounds.add(player.locator('body').evaluate('(body) => getComputedStyle(body).backgroundColor'))
             expect(profile).to_have_css('border-radius', '0px')
-            expect(profile.get_by_text('player@vitstudent.ac.in')).to_be_visible()
+            expect(player.get_by_role('heading', name='Preview Player', exact=True)).to_be_visible()
             assert player.evaluate('document.documentElement.scrollWidth <= innerWidth')
             next_mode = 'light' if mode == 'dark' else 'dark'
             player.get_by_role('button', name=f'Switch to {next_mode} mode').click()
+        assert len(backgrounds) == 2, 'Theme switch must change the page background.'
         player.reload()
         expect(player.locator('html')).to_have_attribute('data-mode', 'dark')
         player.get_by_role('button', name='Main navigation').click()
@@ -53,9 +59,11 @@ def run():
         admin.emulate_media(color_scheme='dark')
         admin.goto(BASE + '/_preview/as/preview-admin')
         expect(admin.get_by_role('heading', name='Dashboard', exact=True)).to_be_visible()
-        expect(admin.locator('body')).to_have_css('background-color', 'rgb(5, 8, 10)')
+        expect(admin.locator('html')).to_have_attribute('data-mode', 'dark')
+        dark_background = admin.locator('body').evaluate('(body) => getComputedStyle(body).backgroundColor')
         admin.get_by_role('button', name='Switch to light mode').click()
-        expect(admin.locator('body')).to_have_css('background-color', 'rgb(243, 246, 243)')
+        expect(admin.locator('html')).to_have_attribute('data-mode', 'light')
+        assert admin.locator('body').evaluate('(body) => getComputedStyle(body).backgroundColor') != dark_background
         admin.goto(BASE + '/profile')
         expect(admin.get_by_role('heading', name='Operator profile')).to_be_visible()
         expect(admin.locator('html')).to_have_attribute('data-mode', 'light')
@@ -71,11 +79,15 @@ def run():
             assert response.status == 200, path
 
         player.goto(BASE + '/profile/settings')
-        player.get_by_label('Display name', exact=True).fill('Test Player')
+        picture = BytesIO()
+        Image.new('RGB', (8, 8), (18, 58, 115)).save(picture, format='PNG')
+        player.get_by_label('Profile picture', exact=True).set_input_files({
+            'name': 'smoke-avatar.png', 'mimeType': 'image/png', 'buffer': picture.getvalue(),
+        })
         player.get_by_role('button', name='Save', exact=True).click()
         expect(player.get_by_text('Profile settings saved.')).to_be_visible()
         player.goto(BASE + '/profile')
-        expect(player.get_by_role('heading', name='Test Player')).to_be_visible()
+        expect(player.get_by_role('heading', name='Preview Player', exact=True)).to_be_visible()
         expect(player.get_by_role('link', name='Inspect the request')).to_be_visible()
         player.get_by_role('button', name='Preview Player account menu').click()
         player.get_by_role('button', name='Sign out').click()

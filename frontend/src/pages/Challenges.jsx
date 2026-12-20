@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import ChallengeCard from '../components/ChallengeCard';
 import StopButton from '../components/StopButton';
-import { Banner, Button, Card, EmptyState, ProgressBar, SearchInput } from '../components/ui';
+import FieldHeader from '../components/FieldHeader';
+import { Banner, Button, Card, EmptyState, ProgressBar, SearchInput, Select } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useInstances } from '../context/InstancesContext';
 import { useProgress } from '../context/ProgressContext';
@@ -23,7 +24,7 @@ function ProgressSummary({ solved, total, points, pointsAvailable, rank }) {
       title="Your progress"
       actions={<small>{pct}% complete</small>}
     >
-      <ProgressBar value={pct} label="Challenges completed" />
+      <ProgressBar value={pct} label="Labs completed" />
       <dl className="challenges-progress-stats">
         <div>
           <dt>Solved</dt>
@@ -35,7 +36,7 @@ function ProgressSummary({ solved, total, points, pointsAvailable, rank }) {
         </div>
         <div>
           <dt>Rank</dt>
-          <dd><strong>{rank == null ? 'â€”' : `#${rank}`}</strong></dd>
+          <dd><strong>{rank == null ? '—' : `#${rank}`}</strong></dd>
         </div>
       </dl>
     </Card>
@@ -43,7 +44,7 @@ function ProgressSummary({ solved, total, points, pointsAvailable, rank }) {
 }
 
 export default function Challenges() {
-  const { session, user } = useAuth();
+  const { user } = useAuth();
   const { instances, stop } = useInstances();
   const {
     challenges, points, rank, totalPointsAvailable, isAdmin, loading, error, status, start,
@@ -51,16 +52,16 @@ export default function Challenges() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState(null);
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
+  const [sort, setSort] = useState('default');
   const [bulkProcessing, setBulkProcessing] = useState(false);
   const [stoppingIds, setStoppingIds] = useState(() => new Set());
   const [actionError, setActionError] = useState('');
   const searchRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'CyberArena | Challenges';
+    document.title = 'CyberArena | Labs';
   }, []);
 
-  const subtitle = session?.event?.subtitle?.trim();
   const firstName = user?.first_name;
   const query = search.trim().toLowerCase();
   const filtersActive = search !== '' || category !== null || unsolvedOnly;
@@ -83,7 +84,7 @@ export default function Challenges() {
     if (query && !challenge.name.toLowerCase().includes(query)
       && !challenge.description?.toLowerCase().includes(query)) continue;
 
-    const groupName = 'Challenges';
+    const groupName = 'Labs';
     if (!groups.has(groupName)) groups.set(groupName, { items: [], availablePoints: 0 });
     const group = groups.get(groupName);
     group.items.push(challenge);
@@ -135,19 +136,23 @@ export default function Challenges() {
     <Button variant="ghost" size="sm" onClick={clearFilters}>Clear filters</Button>
   );
 
+  const nextLab = !isAdmin && showResults && !error
+    ? challenges.find(challenge => !challenge.solved && challenge.difficulty?.toLowerCase() === 'easy')
+      ?? challenges.find(challenge => !challenge.solved)
+    : null;
+  const sorts = {
+    points: (a, b) => a.points - b.points,
+    popular: (a, b) => (b.solves ?? 0) - (a.solves ?? 0),
+    name: (a, b) => a.name.localeCompare(b.name),
+  };
+
   return (
     <main className="challenges-page">
       <div className="challenges-hero">
-        <header className="challenges-intro">
-          {subtitle && <p className="challenges-eyebrow">{subtitle.toUpperCase()}</p>}
-          <h1>Welcome back{firstName ? `, ${firstName}` : ''}</h1>
-          <p className="challenges-description">
-            Choose a Web or Local lab and read its brief. The guide covers setup and how to record your first solve.
-          </p>
-          <Button to="/guide" variant="outline">
-            Read the beginner's guide
-          </Button>
-        </header>
+        <FieldHeader className="challenges-intro" index="01" label="Lab directory" title={`Welcome back${firstName ? `, ${firstName}` : ''}`}>
+          <p>Choose a Web or Local lab and read its brief. The guide covers setup and your first solve.</p>
+          <Button to="/guide" variant="outline">Read the beginner's guide</Button>
+        </FieldHeader>
 
         {isAdmin ? (
           <Banner className="challenges-admin-notice">
@@ -167,16 +172,27 @@ export default function Challenges() {
       {error && <Banner tone="danger">{error}</Banner>}
       {actionError && <Banner tone="danger">{actionError}</Banner>}
 
+      {nextLab && (
+        <aside className="challenges-next" aria-labelledby="next-lab-title">
+          <div>
+            <p className="field-label">Your next investigation</p>
+            <h2 id="next-lab-title">{nextLab.name}</h2>
+            <p>{nextLab.category} / {nextLab.points} pts / Unsolved</p>
+          </div>
+          <Button to={`/labs/${nextLab.id}`} variant="outline">Explore this lab</Button>
+        </aside>
+      )}
+
       <Card as="div" className="challenges-filters">
         <SearchInput
           ref={searchRef}
           className="challenges-search"
-          label="Search challenges"
-          placeholder="Search challenges"
+          label="Search labs"
+          placeholder="Search labs"
           value={search}
           onChange={event => setSearch(event.target.value)}
         />
-        <div className="challenges-categories" role="group" aria-label="Challenge category">
+        <div className="challenges-categories" role="group" aria-label="Lab category">
           {[[null, challenges.length], ...categories].map(([name, count]) => (
             <Button
               key={name ?? ''}
@@ -197,6 +213,9 @@ export default function Challenges() {
           />
           Unsolved only
         </label>
+        <Select label="Sort by" hideLabel value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="default">Original order</option><option value="points">Points: low to high</option><option value="popular">Most solved</option><option value="name">Name: A to Z</option>
+        </Select>
         {filtersActive && clearFiltersButton}
       </Card>
 
@@ -205,10 +224,10 @@ export default function Challenges() {
         role="status"
         aria-live="polite"
       >
-        {announceResults && `${resultCount} of ${challenges.length} challenges`}
+        {announceResults && `${resultCount} of ${challenges.length} labs`}
       </div>
 
-      {loading && <Banner>Loading challengesâ€¦</Banner>}
+      {loading && <Banner>Loading labs…</Banner>}
       {eventMessage && (
         <Banner>
           {eventMessage}
@@ -218,7 +237,7 @@ export default function Challenges() {
       {announceResults && resultCount === 0 && (
         <Card as="div">
           <EmptyState
-            title={filtersActive ? 'No challenges match your filters.' : 'No challenges yet.'}
+            title={filtersActive ? 'No labs match your filters.' : 'No labs yet.'}
             actions={filtersActive ? clearFiltersButton : undefined}
           />
         </Card>
@@ -227,10 +246,10 @@ export default function Challenges() {
         <section className="challenges-group" key={name}>
           <header className="challenges-group-header">
             <h2>{name}</h2>
-            <p>{items.length} {items.length === 1 ? 'challenge' : 'challenges'} Â· {availablePoints} pts available</p>
+            <p>{items.length} {items.length === 1 ? 'lab' : 'labs'} · {availablePoints} pts available</p>
           </header>
           <div className="challenges-grid">
-            {items.map(challenge => (
+            {(sorts[sort] ? [...items].sort(sorts[sort]) : items).map(challenge => (
               <ChallengeCard
                 key={challenge.id}
                 challenge={challenge}
@@ -240,8 +259,8 @@ export default function Challenges() {
               />
             ))}
             {index === groups.size - 1 && (
-              <EmptyState className="challenges-placeholder" title="More challenges on the way" dashed>
-                New challenges show up here as soon as they're published. You'll get a notification too.
+              <EmptyState className="challenges-placeholder" title="More labs on the way" dashed>
+                New labs show up here as soon as they're published. You'll get a notification too.
               </EmptyState>
             )}
           </div>

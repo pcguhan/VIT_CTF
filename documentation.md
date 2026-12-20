@@ -8,6 +8,10 @@ notes distinguish the current Compose setup from the historical test-server setu
 
 ## Participant guide layout
 
+The public React landing page presents Web and Local labs on a full-page interactive contour map.
+Selecting a station changes the highlighted terrain, route direction and contextual guide link.
+The homepage supports reduced motion and manual pause. Signed-in participants land on the guide.
+
 The React `/guide` layout lives in `frontend/src/pages/Guide.jsx` and `Guide.css`.
 It uses one reading surface, sticky numbered section navigation and optional
 walkthrough examples opened with native disclosure controls. Existing anchors,
@@ -199,7 +203,7 @@ Access `/admin/` after signing in as an administrator.
 - **Hints, notifications, submissions, dynamic flags:** manage hints and their costs, review hint logs, send notices, inspect or export submissions, and diagnose dynamic flags.
 - **Settings:**
   - **Event** (name, subtitle, description, logo) and **Scoring** (first-blood bonus, decay function) each have their own Save button.
-  - **Appearance:** colour palette **Navy** (default) or **Neon**, and a font chosen from Inter, Times New Roman, sans-serif, Comic Sans, Georgia, Verdana, Trebuchet MS or Courier New. Both apply site-wide to every visitor. Palettes and fonts are defined in [static/css/terminal.css](static/css/terminal.css). The custom background CSS feature was removed.
+  - **Appearance:** four-blue palette with **Navy** (default) or **Neon** framing. Dark mode sets midnight panels (#0F2854) on a deeper canvas (#060F20), with ocean actions (#1C4D8D), blue accents (#4988C4) and ice text (#BDE8F5). Light mode reverses those roles. Choose a frame style, and a font chosen from Inter, Times New Roman, sans-serif, Comic Sans, Georgia, Verdana, Trebuchet MS or Courier New. Both apply site-wide to every visitor. Palettes and fonts are defined in [static/css/terminal.css](static/css/terminal.css). The custom background CSS feature was removed.
   - **System:** timezone and backup frequency.
 - **Security → Technology versions:**
   - A popup that reads versions live from the deployment: Python, OpenSSL, the app container's OS, MariaDB, Redis, Docker, and each service container and challenge image.

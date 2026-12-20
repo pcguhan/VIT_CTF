@@ -9,6 +9,16 @@
   overflow-wrap: anywhere;
 }
 
+.challenges-intro .ca-button { margin-block-start: 1.25rem; }
+.challenges-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem; padding: 1.5rem 2rem; border: 1px solid var(--ca-border); border-inline-start: 3px solid var(--ca-primary); background: var(--ca-reading-panel); }
+.challenges-next .field-label { margin-block-end: .5rem; }
+.challenges-next h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.challenges-next p:last-child { margin: 0; color: var(--ca-muted); font: 12px/1.6 var(--ca-terminal-font); }
+.challenges-filters .ca-select-label { font-size: 12px; }
+.challenges-page .challenges-progress,
+.challenges-page .challenges-filters,
+.challenges-page .ca-challenge-card { background: var(--ca-reading-panel); }
+
 .challenges-hero {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -199,3 +209,6 @@
     flex-basis: 100%;
   }
 }
+
+.challenges-intro .field-header-description { max-inline-size: 100%; }
+.challenges-intro .field-header-description > p { font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

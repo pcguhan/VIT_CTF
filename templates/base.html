@@ -3,7 +3,7 @@
 {% set admin_page = request.path == '/admin' or request.path.startswith('/admin/') %}
 <html lang="en" data-mode="light" data-bs-theme="light" data-palette="{{ site_palette }}" data-font="{{ site_font }}">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <script>
         (() => {
             let preference;
@@ -46,7 +46,7 @@
             <nav class="collapse navbar-collapse ca-header-links" id="navbarNav" aria-label="Main navigation">
                 {% if current_user.is_authenticated %}
                 <a class="nav-link" href="{{ url_for('guide') }}"{% if request.endpoint == 'guide' %} aria-current="page"{% endif %}>Guide</a>
-                <a class="nav-link" href="{{ url_for('challenges.list_challenges') }}"{% if request.blueprint == 'challenges' %} aria-current="page"{% endif %}>Challenges</a>
+                <a class="nav-link" href="{{ url_for('challenges.list_challenges') }}"{% if request.blueprint == 'challenges' %} aria-current="page"{% endif %}>Labs</a>
                 {% if scoreboard_visible or current_user.is_admin %}
                 <a class="nav-link" href="{{ url_for('scoreboard.view_scoreboard') }}"{% if request.blueprint == 'scoreboard' %} aria-current="page"{% endif %}>Leaderboard</a>
                 {% endif %}

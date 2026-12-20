@@ -79,7 +79,7 @@ export default function UiKit() {
 
           <Card title="Filters and confirmation">
             <div className="ca-ui-kit-stack">
-              <SearchInput label="Search challenges" placeholder="Search challenges" />
+              <SearchInput label="Search labs" placeholder="Search labs" />
               <Select label="Show" defaultValue="top">
                 <option value="top">Top 100</option>
                 <option value="near">Near my rank</option>
@@ -113,8 +113,8 @@ export default function UiKit() {
           </Card>
         </div>
 
-        <EmptyState title="More challenges on the way" dashed>
-          New challenges show up here as soon as they’re published.
+        <EmptyState title="More labs on the way" dashed>
+          New labs show up here as soon as they’re published.
         </EmptyState>
       </div>
     </main>

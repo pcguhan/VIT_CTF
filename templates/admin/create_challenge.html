@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from 'admin/_macros.html' import page_header %}
 
-{% block title %}New challenge - Admin - {{ ctf_name }}{% endblock %}
+{% block title %}New lab - Admin - {{ ctf_name }}{% endblock %}
 
 {% block content %}
 <div class="ca-shell">
     {% include 'admin/_sidebar.html' %}
     <div class="ca-dashboard">
-        {{ page_header('New challenge') }}
+        {{ page_header('New lab') }}
         {% include 'admin/_challenge_form.html' %}
     </div>
 </div>

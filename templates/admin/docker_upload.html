@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from 'admin/_macros.html' import banner, page_header, status %}
 
-{% block title %}{{ 'Replace Docker image' if target else 'Upload Docker challenge' }} - {{ ctf_name }}{% endblock %}
+{% block title %}{{ 'Replace Docker image' if target else 'Upload Docker lab' }} - {{ ctf_name }}{% endblock %}
 
 {% block content %}
 <div class="ca-shell">
     {% include 'admin/_sidebar.html' %}
     <main class="ca-dashboard">
-        {% call page_header('Replace Docker image' if target else 'Upload Docker challenge', target.name if target else '') %}
+        {% call page_header('Replace Docker image' if target else 'Upload Docker lab', target.name if target else '') %}
         <a class="ca-btn ca-btn--ghost" href="{{ url_for('admin.edit_challenge', challenge_id=target.id) if target else url_for('admin.manage_challenges') }}">Cancel</a>
         {% endcall %}
         <noscript>{{ banner('Enable JavaScript to upload an archive and follow the build.', 'error') }}</noscript>
@@ -27,7 +27,7 @@
             <details class="ca-card mt-3">
                 <summary>What should the archive contain?</summary>
                 <p class="mt-2">Put a <code>Dockerfile</code> at the archive root or inside one top-level folder. Include <code>EXPOSE &lt;port&gt;</code> so the service can publish its port. You can also upload the <code>.tar</code> produced by <code>docker save</code>.</p>
-                <p>The challenge app must read the <code>FLAG</code> environment variable or the file at the optional <code>flag_path</code>. Include <code>challenge.yml</code> alongside the Dockerfile to prefill the details.</p>
+                <p>The lab app must read the <code>FLAG</code> environment variable or the file at the optional <code>flag_path</code>. Include <code>challenge.yml</code> alongside the Dockerfile to prefill the details.</p>
                 <a class="ca-btn ca-btn--outline" href="{{ url_for('static', filename='docker/challenge.yml.example') }}" download="challenge.yml">Download template</a>
             </details>
         </section>
@@ -157,17 +157,17 @@
                 </section>
                 <section class="row g-3">
                     <div class="col-md-6">
-                        <label for="challenge-files">Challenge files</label>
+                        <label for="challenge-files">Lab files</label>
                         <input class="form-control" type="file" id="challenge-files" name="files" multiple>
                     </div>
                     <div class="col-md-6">
-                        <label for="challenge-images">Challenge images</label>
+                        <label for="challenge-images">Lab images</label>
                         <input class="form-control" type="file" id="challenge-images" name="images" accept="image/*" multiple>
                     </div>
                     {% include 'admin/_solve_pdf.html' %}
                 </section>
                 <div class="ca-toolbar mt-3">
-                    <button class="ca-btn ca-btn--primary" type="submit">Create challenge</button>
+                    <button class="ca-btn ca-btn--primary" type="submit">Create lab</button>
                     <button class="ca-btn ca-btn--outline" type="button" id="test-instance">Test instance</button>
                 </div>
                 <output class="d-block mt-2" id="test-result"></output>

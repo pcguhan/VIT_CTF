@@ -5,6 +5,7 @@ import { apiClient } from '../api/client';
 import { live } from '../api/live';
 import { Avatar, Banner, Button, Card, Chip, Select } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import FieldHeader from '../components/FieldHeader';
 import './Leaderboard.css';
 
 const refreshEvents = ['scoreboard_update', 'scoreboard_freeze', 'scoreboard_visibility', 'connect'];
@@ -83,6 +84,27 @@ function StandingsTable({ rows, userId }) {
   );
 }
 
+function LeadingParticipants({ rows }) {
+  const leadingScore = rows[0]?.score ?? 0;
+  return (
+    <section className="leaderboard-leaders" aria-label="Leading participants">
+      {rows.slice(0, 3).map(row => (
+        <article key={row.id}>
+          <span className="field-label">Rank {row.rank}</span>
+          <strong>{row.public_name}</strong>
+          <div>
+            <span>{row.score} pts</span>
+            <small>{row.solves} {row.solves === 1 ? 'solve' : 'solves'}</small>
+          </div>
+          <div className="leaderboard-score-track" aria-hidden="true">
+            <span style={{ inlineSize: `${Math.max(0, Math.min(100, leadingScore > 0 ? row.score / leadingScore * 100 : 0))}%` }} />
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 export default function Leaderboard() {
   const { user } = useAuth();
   const [standings, setStandings] = useState(null);
@@ -141,12 +163,7 @@ export default function Leaderboard() {
 
   return (
     <main className="leaderboard-page">
-      <header className="leaderboard-header">
-        <div>
-          <h1>Leaderboard</h1>
-          <p>See how you compare with everyone taking part.</p>
-        </div>
-        <div className="leaderboard-controls">
+      <FieldHeader index="03" label="The standings" title="Leaderboard" actions={<div className="leaderboard-controls">
           <Select label="Show" value={view} onChange={event => setView(event.target.value)}>
             <option value="top">Top 100</option>
             <option value="nearby">Near my rank</option>
@@ -155,8 +172,9 @@ export default function Leaderboard() {
             <RefreshCw size={16} strokeWidth={1.5} className={loading ? 'leaderboard-refreshing' : undefined} aria-hidden="true" />
             Refresh
           </Button>
-        </div>
-      </header>
+        </div>}><p>Every solve moves the field. See where your investigations take you.</p></FieldHeader>
+
+      {canShowStandings && standings.rows?.length > 0 && <LeadingParticipants rows={standings.rows} />}
 
       {canShowStandings && !user.is_admin && me && <YourStanding row={me} />}
 
@@ -186,7 +204,7 @@ export default function Leaderboard() {
         {rows.length > 0 && rows.every(row => row.score === 0) && (
           <footer className="leaderboard-zero-scores">
             <strong>Everyone starts at zero</strong>
-            <p>Solve a challenge to climb the board. <Link to="/challenges/">Browse challenges</Link></p>
+            <p>Solve a lab to climb the board. <Link to="/labs/">Browse labs</Link></p>
           </footer>
         )}
       </Card>

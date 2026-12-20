@@ -99,8 +99,8 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/guide" element={<Guide />} />
-          <Route path="/challenges" element={<ProtectedRoute><Challenges /></ProtectedRoute>} />
-          <Route path="/challenges/:id" element={<ProtectedRoute><ChallengeDetail /></ProtectedRoute>} />
+          <Route path="/labs" element={<ProtectedRoute><Challenges /></ProtectedRoute>} />
+          <Route path="/labs/:id" element={<ProtectedRoute><ChallengeDetail /></ProtectedRoute>} />
           <Route path="/scoreboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
           <Route path="/leaderboard" element={<Navigate replace to="/scoreboard/" />} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />

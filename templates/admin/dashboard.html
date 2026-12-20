@@ -11,11 +11,23 @@
 <div class="ca-shell">
     {% include 'admin/_sidebar.html' %}
     <div class="ca-dashboard">
-        {{ page_header('Dashboard') }}
+        <section class="ca-control-header">
+            <p class="ca-control-label">CyberArena / Operations desk</p>
+            {% call page_header('Dashboard', 'Set the scope. Prepare the labs. Keep the arena moving.') %}
+                <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.dashboard') }}">Refresh dashboard</a>
+            {% endcall %}
+            <div class="ca-control-state"><span>{{ tag(event_labels[competition_state], 'primary' if competition_state == 'running' else 'neutral') }}</span><span>{{ stats.running_instances }} running instances</span><span>Snapshot at page load</span></div>
+        </section>
+
+        <nav class="ca-control-routes" aria-label="Operations shortcuts">
+            <a href="{{ url_for('admin.create_challenge') }}"><span>01 / Prepare</span><strong>Build the lab set</strong><small>Create a lab and define its scope. <span aria-hidden="true">&rarr;</span></small></a>
+            <a href="{{ url_for('admin.ctf_control') }}"><span>02 / Coordinate</span><strong>Run the event</strong><small>Review access, timing and visibility. <span aria-hidden="true">&rarr;</span></small></a>
+            <a href="{{ url_for('admin.docker_status') }}"><span>03 / Observe</span><strong>Check the lab fleet</strong><small>Review Docker and instance status. <span aria-hidden="true">&rarr;</span></small></a>
+        </nav>
 
         <dl class="ca-dashboard-stats">
             {{ stat('Participants', stats.participants) }}
-            {{ stat('Challenges', stats.visible_challenges ~ ' / ' ~ stats.challenges, 'Visible / total') }}
+            {{ stat('Labs', stats.visible_challenges ~ ' / ' ~ stats.challenges, 'Visible / total') }}
             {% set submissions_link %}<a href="{{ url_for('admin.submissions') }}">{{ stats.submissions }}</a>{% endset %}
             {{ stat('Submissions', submissions_link) }}
             {{ stat('Solves', stats.solves) }}
@@ -35,7 +47,7 @@
                     <thead>
                         <tr>
                             <th scope="col">User</th>
-                            <th scope="col">Challenge</th>
+                            <th scope="col">Lab</th>
                             <th scope="col" class="text-end">Points</th>
                             <th scope="col">Time</th>
                         </tr>
@@ -46,7 +58,7 @@
                         <tr>
                             <td><span class="ca-solve-user">{{ avatar(user_name) }} <span>{{ user_name }}{% if solve.user and solve.user.reg_no %}<small class="d-block">{{ solve.user.reg_no }}</small>{% endif %}</span></span></td>
                             <td>
-                                {{ solve.challenge.name if solve.challenge else 'Unknown challenge' }}
+                                {{ solve.challenge.name if solve.challenge else 'Unknown lab' }}
                                 {% if solve.is_first_blood %}
                                 <span class="ca-solve-first-blood">{{ tag('First blood', 'primary') }}</span>
                                 {% endif %}
@@ -73,8 +85,8 @@
         <section class="ca-card" aria-labelledby="quick-actions-heading">
             <h2 id="quick-actions-heading">Quick actions</h2>
             <div class="ca-toolbar">
-                <a class="ca-btn ca-btn--primary" href="{{ url_for('admin.create_challenge') }}">New challenge</a>
-                <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.docker_upload') }}">Upload Docker challenge</a>
+                <a class="ca-btn ca-btn--primary" href="{{ url_for('admin.create_challenge') }}">New lab</a>
+                <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.docker_upload') }}">Upload Docker lab</a>
                 <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.manage_notifications') }}">Send notification</a>
                 <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.ctf_control') }}">{{ 'Resume event' if settings.is_ctf_paused() else 'Pause event' }}</a>
             </div>

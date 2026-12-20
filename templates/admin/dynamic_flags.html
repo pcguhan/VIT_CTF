@@ -23,7 +23,7 @@
 
         <section class="ca-card ca-card--accent" aria-labelledby="flag-verify-heading">
             <h2 id="flag-verify-heading">Verify a flag</h2>
-            <p>Docker flags are derived from <code>FLAG_HMAC_SECRET</code> for each user and challenge.</p>
+            <p>Docker flags are derived from <code>FLAG_HMAC_SECRET</code> for each user and lab.</p>
             <form id="flag-verification" class="ca-form" onsubmit="verifySelection(event)">
                 <div class="ca-toolbar">
                     <div>
@@ -36,9 +36,9 @@
                         </select>
                     </div>
                     <div>
-                        <label for="verify-challenge">Challenge</label>
+                        <label for="verify-challenge">Lab</label>
                         <select id="verify-challenge" name="challenge_id" required>
-                            <option value="">Select a Docker challenge</option>
+                            <option value="">Select a Docker lab</option>
                             {% for challenge in challenges %}
                             <option value="{{ challenge.id }}">{{ challenge.name }}</option>
                             {% endfor %}
@@ -54,12 +54,12 @@
             </form>
         </section>
 
-        <section class="ca-card" aria-labelledby="docker-challenges-heading">
-            <h2 id="docker-challenges-heading">Docker challenges</h2>
+        <section class="ca-card" aria-labelledby="docker-labs-heading">
+            <h2 id="docker-labs-heading">Docker labs</h2>
             {% if challenges %}
             <div class="table-responsive">
                 <table class="ca-table">
-                    <thead><tr><th scope="col">Challenge</th><th scope="col">Flag prefix</th><th scope="col" class="text-end">Running instances</th></tr></thead>
+                    <thead><tr><th scope="col">Lab</th><th scope="col">Flag prefix</th><th scope="col" class="text-end">Running instances</th></tr></thead>
                     <tbody>
                         {% for challenge in challenges %}
                         <tr><td>{{ challenge.name }}</td><td><code>{{ flag_prefix(challenge) }}</code></td><td class="text-end">{{ running_counts.get(challenge.id, 0) }}</td></tr>
@@ -67,7 +67,7 @@
                     </tbody>
                 </table>
             </div>
-            {% else %}{{ empty_state('No Docker challenges') }}{% endif %}
+            {% else %}{{ empty_state('No Docker labs') }}{% endif %}
         </section>
 
         <section class="ca-card ca-form" aria-labelledby="container-flags-heading">
@@ -76,7 +76,7 @@
             <div class="table-responsive">
                 <table class="ca-table">
                     <thead><tr>
-                        <th scope="col">ID</th><th scope="col">Challenge</th><th scope="col">User</th><th scope="col">Status</th>
+                        <th scope="col">ID</th><th scope="col">Lab</th><th scope="col">User</th><th scope="col">Status</th>
                         <th scope="col">Dynamic flag</th><th scope="col">Flag sources</th><th scope="col">Remaining</th><th scope="col">Actions</th>
                     </tr></thead>
                     <tbody>

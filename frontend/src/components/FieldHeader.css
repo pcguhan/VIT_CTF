@@ -1,0 +1,11 @@
+.field-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; padding: clamp(1.5rem, 3vw, 2.5rem); border: 1px solid var(--ca-border); border-block-start: 3px solid var(--ca-primary); border-top: 0; background: var(--ca-reading-panel); position: relative; }
+.field-header-copy { min-inline-size: 0; flex: 1 1 22rem; }
+.field-label { display: flex; gap: .75rem; margin: 0 0 1rem; color: var(--ca-link); font: 12px/1.5 var(--ca-terminal-font); letter-spacing: .08em; text-transform: uppercase; }
+.field-label span { color: var(--ca-muted); }
+.field-header h1 { margin: 0; letter-spacing: -.025em; text-wrap: balance; }
+.field-header-description { max-inline-size: 60ch; margin-block-start: .875rem; color: var(--ca-text-secondary); line-height: 1.7; }
+.field-header-description p { margin: 0; }
+.field-header-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+@media(max-width: 37rem) { .field-header { padding: 1.25rem; } }
+
+.field-header::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--ca-spectrum); pointer-events: none; }

@@ -31,8 +31,8 @@
 .ca-button[data-variant="amber-soft"],
 .ca-button[data-variant="danger-outline"] {
   --ca-button-bg: var(--ca-surface);
-  --ca-button-ink: var(--ca-link);
-  --ca-button-border: var(--ca-link);
+  --ca-button-ink: var(--ca-secondary-button-ink);
+  --ca-button-border: var(--ca-secondary-button-border);
   --ca-button-hover: var(--ca-primary-soft);
 }
 
@@ -72,7 +72,7 @@
   padding: var(--ca-panel-inset);
   border: 1px solid var(--ca-frame);
   border-radius: var(--ca-radius);
-  background: color-mix(in srgb, var(--ca-surface) 20%, transparent);
+  background: var(--ca-panel-fill);
   color: var(--ca-text);
 }
 
@@ -96,7 +96,9 @@
   --ca-button-ink: var(--ca-danger);
   --ca-button-hover: var(--ca-danger-soft);
 }
-.ca-banner[data-tone="danger"] { border-inline-start-color: var(--ca-danger); }
+.ca-banner[data-tone="danger"] { border-inline-start-color: var(--ca-danger); background: var(--ca-error-bg); }
+[data-mode="dark"] .ca-banner[data-tone="danger"] { color: var(--ca-error-text); }
+[data-mode="dark"] .ca-banner[data-tone="danger"] .ca-banner-icon { color: var(--ca-danger); }
 
 .ca-card-actions { margin-inline-start: auto; }
 
@@ -113,8 +115,9 @@
 }
 
 .ca-chip {
+  color: var(--ca-chip-text);
   padding: 0.1875rem 0.5rem;
-  border: 1px solid var(--ca-border);
+  border: 1px solid var(--ca-chip-border);
   border-radius: var(--ca-radius);
   font-size: 0.8125rem;
   letter-spacing: .08em;
@@ -123,8 +126,11 @@
 
 .ca-chip[data-tone="primary"] {
   color: var(--ca-primary);
-  border-color: currentColor;
+  border-color: var(--ca-primary-tag-border, currentColor);
 }
+[data-mode="dark"] .ca-chip[data-tone="primary"] { color: var(--ca-chip-text); }
+
+.ca-status { color: var(--ca-status-text); }
 
 .ca-status:is([data-tone="primary"], [data-tone="success"], [data-tone="info"]) {
   color: var(--ca-primary);
@@ -179,7 +185,7 @@
   border: 1px solid var(--ca-border);
   border-inline-start: 3px solid var(--ca-primary);
   border-radius: var(--ca-radius);
-  background: var(--ca-surface);
+  background: var(--ca-info-bg);
   color: var(--ca-text);
   overflow-wrap: anywhere;
 }
@@ -209,7 +215,7 @@
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--ca-control-border);
   border-radius: var(--ca-radius);
-  background: var(--ca-surface);
+  background: var(--ca-input-bg);
   color: var(--ca-text);
   font: 400 var(--ca-font-size-body) / 1.25 var(--ca-font);
 }

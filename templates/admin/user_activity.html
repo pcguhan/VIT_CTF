@@ -27,7 +27,7 @@
 
         <dl class="ca-dashboard-stats">
             {% if not user.is_admin %}{{ stat('Score', total_score) }}{% endif %}
-            {{ stat('Challenges solved', total_solves) }}
+            {{ stat('Labs solved', total_solves) }}
             {{ stat('Submissions', total_submissions) }}
             {{ stat('Hints unlocked', total_hints) }}
         </dl>
@@ -38,7 +38,7 @@
             <div class="table-responsive">
                 <table class="ca-table">
                     <thead><tr>
-                        <th scope="col">Challenge</th><th scope="col">Category</th>
+                        <th scope="col">Lab</th><th scope="col">Category</th>
                         <th scope="col" class="text-end">Points earned</th><th scope="col">Time</th>
                     </tr></thead>
                     <tbody>
@@ -77,12 +77,12 @@
             <div class="table-responsive">
                 <table class="ca-table">
                     <thead><tr>
-                        <th scope="col">Challenge</th><th scope="col">Hint #</th><th scope="col">Cost</th><th scope="col">Time</th>
+                        <th scope="col">Lab</th><th scope="col">Hint #</th><th scope="col">Cost</th><th scope="col">Time</th>
                     </tr></thead>
                     <tbody>
                         {% for unlock in hints_unlocked %}
                         <tr>
-                            <td>{{ unlock.hint.challenge.name if unlock.hint and unlock.hint.challenge else 'Unknown challenge' }}</td>
+                            <td>{{ unlock.hint.challenge.name if unlock.hint and unlock.hint.challenge else 'Unknown lab' }}</td>
                             <td>{{ unlock.hint.order if unlock.hint else '—' }}</td>
                             <td>{{ unlock.cost_paid }}</td>
                             <td>{{ unlock.unlocked_at|format_datetime('%Y-%m-%d %H:%M:%S') }}</td>
@@ -100,13 +100,13 @@
             <div class="table-responsive">
                 <table class="ca-table">
                     <thead><tr>
-                        <th scope="col">Time</th><th scope="col">Challenge</th><th scope="col">Flag submitted</th><th scope="col">Result</th>
+                        <th scope="col">Time</th><th scope="col">Lab</th><th scope="col">Flag submitted</th><th scope="col">Result</th>
                     </tr></thead>
                     <tbody>
                         {% for submission in recent_submissions %}
                         <tr>
                             <td>{{ submission.submitted_at|format_datetime('%Y-%m-%d %H:%M:%S') }}</td>
-                            <td>{{ submission.challenge.name if submission.challenge else 'Unknown challenge' }}</td>
+                            <td>{{ submission.challenge.name if submission.challenge else 'Unknown lab' }}</td>
                             <td><code class="text-break">{{ submission.submitted_flag }}</code></td>
                             <td>{{ tag('Correct' if submission.is_correct else 'Incorrect', 'primary' if submission.is_correct else 'neutral') }}</td>
                         </tr>

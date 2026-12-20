@@ -24,7 +24,7 @@
                 <table class="ca-table" id="containers-table">
                     <thead>
                         <tr>
-                            {% for title in ['ID', 'User', 'Challenge', 'Container ID', 'Port', 'Status', 'Started'] %}
+                            {% for title in ['ID', 'User', 'Lab', 'Container ID', 'Port', 'Status', 'Started'] %}
                             <th scope="col"><button type="button" class="ca-btn ca-btn--ghost" onclick="sortTable({{ loop.index0 }})">{{ title }}</button></th>
                             {% endfor %}
                             <th scope="col">Expires</th>

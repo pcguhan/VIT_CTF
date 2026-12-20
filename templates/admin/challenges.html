@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% from 'admin/_macros.html' import page_header, tag, empty_state %}
 
-{% block title %}Challenges - Admin - {{ ctf_name }}{% endblock %}
+{% block title %}Labs - Admin - {{ ctf_name }}{% endblock %}
 
 {% block content %}
 {% set upload_path = '/admin/docker/uploads/new' %}
 <div class="ca-shell">
     {% include 'admin/_sidebar.html' %}
     <div class="ca-dashboard">
-        {% call page_header('Challenges') %}
+        {% call page_header('Labs') %}
         <div class="btn-group">
-            <a href="{{ url_for('admin.create_challenge') }}" class="ca-btn ca-btn--primary">New challenge</a>
+            <a href="{{ url_for('admin.create_challenge') }}" class="ca-btn ca-btn--primary">New lab</a>
             {% if request.url_rule.map.bind_to_environ(request.environ).test(upload_path, method='GET') %}
             <button type="button" class="ca-btn ca-btn--outline dropdown-toggle dropdown-toggle-split"
-                    data-bs-toggle="dropdown" aria-label="More challenge actions" aria-expanded="false"></button>
+                    data-bs-toggle="dropdown" aria-label="More lab actions" aria-expanded="false"></button>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{{ upload_path }}">Upload Docker challenge</a></li>
+                <li><a class="dropdown-item" href="{{ upload_path }}">Upload Docker lab</a></li>
             </ul>
             {% endif %}
         </div>
@@ -75,7 +75,7 @@
                                 <button type="button" class="ca-btn ca-btn--{{ 'primary' if challenge.is_enabled else 'outline' }} ca-challenge-toggle"
                                         onclick="toggleEnabled(this)"
                                         data-url="{{ url_for('admin.toggle_challenge_enabled', challenge_id=challenge.id) }}"
-                                        title="{{ 'Disable challenge' if challenge.is_enabled else 'Enable challenge' }}">
+                                        title="{{ 'Disable lab' if challenge.is_enabled else 'Enable lab' }}">
                                     <i class="bi bi-power" aria-hidden="true"></i>
                                     <span data-challenge-state>{{ 'Enabled' if challenge.is_enabled else 'Disabled' }}</span>
                                     <span class="visually-hidden">{{ challenge.name }}</span>
@@ -84,8 +84,8 @@
                             <td>
                                 <div class="ca-toolbar ca-challenge-actions">
                                     <a href="{{ url_for('admin.edit_challenge', challenge_id=challenge.id) }}" class="ca-btn ca-btn--outline ca-btn--icon"
-                                       title="Edit challenge" aria-label="Edit challenge"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                                    <button type="button" class="ca-btn ca-btn--outline ca-btn--icon" title="Delete challenge" aria-label="Delete challenge"
+                                       title="Edit lab" aria-label="Edit lab"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    <button type="button" class="ca-btn ca-btn--outline ca-btn--icon" title="Delete lab" aria-label="Delete lab"
                                             onclick='deleteChallenge({{ challenge.id }}, {{ challenge.name|tojson }})'><i class="bi bi-trash" aria-hidden="true"></i></button>
                                 </div>
                             </td>
@@ -95,9 +95,9 @@
                 </table>
             </div>
             {% if not challenges %}
-            {{ empty_state('No challenges yet') }}
+            {{ empty_state('No labs yet') }}
             {% else %}
-            <div id="challengeResultsEmpty" hidden>{{ empty_state('No matching challenges') }}</div>
+            <div id="challengeResultsEmpty" hidden>{{ empty_state('No matching labs') }}</div>
             {% endif %}
         </div>
     </div>
@@ -113,17 +113,17 @@ async function toggleEnabled(button) {
         const response = await fetchWithCSRF(button.dataset.url, { method: 'POST' });
         const data = await response.json();
         if (!response.ok || !data.success) {
-            showFlash(data.message || 'Error toggling challenge', 'danger');
+            showFlash(data.message || 'Error toggling lab', 'danger');
             return;
         }
         const enabled = data.is_enabled;
         button.classList.toggle('ca-btn--primary', enabled);
         button.classList.toggle('ca-btn--outline', !enabled);
         button.querySelector('[data-challenge-state]').textContent = enabled ? 'Enabled' : 'Disabled';
-        button.title = enabled ? 'Disable challenge' : 'Enable challenge';
+        button.title = enabled ? 'Disable lab' : 'Enable lab';
         showFlash(data.message, 'success');
     } catch {
-        showFlash('Error toggling challenge', 'danger');
+        showFlash('Error toggling lab', 'danger');
     } finally {
         button.removeAttribute('aria-disabled');
     }
@@ -134,7 +134,7 @@ function deleteChallenge(id, name) {
         return;
     }
     
-    fetchWithCSRF(`/admin/challenges/${id}/delete`, {
+    fetchWithCSRF(`/admin/labs/${id}/delete`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -145,14 +145,14 @@ function deleteChallenge(id, name) {
         if (data.success) {
             document.getElementById(`challenge-${id}`).remove();
             filterChallenges();
-            showFlash('Challenge deleted successfully', 'success');
+            showFlash('Lab deleted successfully', 'success');
         } else {
-            showFlash(data.message || 'Error deleting challenge', 'danger');
+            showFlash(data.message || 'Error deleting lab', 'danger');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        showFlash('Error deleting challenge', 'danger');
+        showFlash('Error deleting lab', 'danger');
     });
 }
 

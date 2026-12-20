@@ -5,7 +5,6 @@
     <div class="home-introduction">
         <p class="eyebrow">{{ ctf_name }}</p>
         <h1 id="home-title">Pentesting labs<br><span>at VIT Chennai.</span></h1>
-        <p class="home-description">{{ ctf_description or 'Investigate the challenge. Test your approach. Submit the flag.' }}</p>
         <div class="home-actions">
             {% if current_user.is_authenticated %}
             <a href="{{ url_for('challenges.list_challenges') }}" class="btn btn-primary">Open challenges <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>

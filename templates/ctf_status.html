@@ -10,7 +10,7 @@
                 <div class="card-body text-center p-5">
                     {% if status == 'paused' %}
                     <div class="mb-4">
-                        <i class="bi bi-pause-circle" style="font-size: 4rem; color: #ffc107;"></i>
+                        <i class="bi bi-pause-circle" style="font-size: 4rem; color: var(--ca-warning);"></i>
                     </div>
                     
                     <h2 class="mb-3 text-warning">Lab access is paused</h2>
@@ -23,7 +23,7 @@
                     
                     {% else %}
                     <div class="mb-4">
-                        <i class="bi bi-stop-circle" style="font-size: 4rem; color: #dc3545;"></i>
+                        <i class="bi bi-stop-circle" style="font-size: 4rem; color: var(--ca-danger);"></i>
                     </div>
                     
                     <h2 class="mb-3 text-danger">Lab session has ended</h2>

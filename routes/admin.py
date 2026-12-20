@@ -88,6 +88,7 @@ def dashboard():
 
 # Challenge Management
 @admin_bp.route('/challenges')
+@admin_bp.route('/labs')
 @login_required
 @admin_required
 def manage_challenges():
@@ -355,6 +356,7 @@ def _create_challenge_from_form(data, files):
 
 
 @admin_bp.route('/challenges/create', methods=['GET', 'POST'])
+@admin_bp.route('/labs/create', methods=['GET', 'POST'])
 @login_required
 @admin_required
 def create_challenge():
@@ -559,6 +561,7 @@ def test_docker_upload(job_id):
 
 
 @admin_bp.route('/challenges/<int:challenge_id>/edit', methods=['GET', 'POST'])
+@admin_bp.route('/labs/<int:challenge_id>/edit', methods=['GET', 'POST'])
 @login_required
 @admin_required
 def edit_challenge(challenge_id):
@@ -823,6 +826,7 @@ def _render_edit_challenge(challenge):
 
 
 @admin_bp.route('/challenges/<int:challenge_id>/delete', methods=['POST'])
+@admin_bp.route('/labs/<int:challenge_id>/delete', methods=['POST'])
 @login_required
 @admin_required
 def delete_challenge(challenge_id):
@@ -898,6 +902,7 @@ def delete_challenge(challenge_id):
 
 
 @admin_bp.route('/challenges/<int:challenge_id>/toggle-enabled', methods=['POST'])
+@admin_bp.route('/labs/<int:challenge_id>/toggle-enabled', methods=['POST'])
 @login_required
 @admin_required
 def toggle_challenge_enabled(challenge_id):
@@ -942,6 +947,7 @@ def _delete_attachment(attachment, field):
 
 
 @admin_bp.route('/challenges/files/<int:file_id>/delete', methods=['POST'])
+@admin_bp.route('/labs/files/<int:file_id>/delete', methods=['POST'])
 @login_required
 @admin_required
 def delete_challenge_file(file_id):
@@ -952,6 +958,7 @@ def delete_challenge_file(file_id):
 
 
 @admin_bp.route('/challenges/images/<int:image_id>/delete', methods=['POST'])
+@admin_bp.route('/labs/images/<int:image_id>/delete', methods=['POST'])
 @login_required
 @admin_required
 def delete_challenge_image(image_id):
@@ -969,6 +976,7 @@ def _delete_flag_and_references(flag):
 
 
 @admin_bp.route('/challenges/flags/<int:flag_id>/delete', methods=['POST'])
+@admin_bp.route('/labs/flags/<int:flag_id>/delete', methods=['POST'])
 @login_required
 @admin_required
 def delete_challenge_flag(flag_id):

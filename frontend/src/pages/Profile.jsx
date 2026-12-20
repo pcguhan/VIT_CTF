@@ -49,7 +49,7 @@ export default function Profile() {
         {error && <Banner tone="danger">{error}</Banner>}
         {loading && <Banner>Loading solve history…</Banner>}
         {!loading && !error && solves.length === 0 && (
-          <p className="operator-empty">No challenges solved yet.</p>
+          <p className="operator-empty">No labs solved yet.</p>
         )}
         {solves.length > 0 && (
           <table>
@@ -67,7 +67,7 @@ export default function Profile() {
                 <tr key={solve.challenge_id}>
                   <th scope="row">
                     <div className="ca-profile-challenge">
-                      <Link className="ca-link" to={'/challenges/' + solve.challenge_id}>{solve.challenge_name}</Link>
+                      <Link className="ca-link" to={'/labs/' + solve.challenge_id}>{solve.challenge_name}</Link>
                       {solve.is_first_blood && <Chip>First blood</Chip>}
                     </div>
                   </th>

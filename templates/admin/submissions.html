@@ -12,8 +12,8 @@
     <section class="ca-card" aria-label="Submission log">
     <form method="GET" class="ca-toolbar ca-form mb-4">
         <div>
-            <label for="filter-challenge_id" class="form-label">Challenge</label><select id="filter-challenge_id" name="challenge_id" class="form-select">
-                <option value="">All challenges</option>
+            <label for="filter-challenge_id" class="form-label">Lab</label><select id="filter-challenge_id" name="challenge_id" class="form-select">
+                <option value="">All labs</option>
                 {% for c in challenges %}
                 <option value="{{ c.id }}" {% if request.args.get('challenge_id')|int == c.id %}selected{% endif %}>
                     {{ c.name }}
@@ -38,7 +38,7 @@
                 <option value="0" {% if request.args.get('correct_only') == '0' %}selected{% endif %}>Incorrect</option>
             </select>
         </div>
-        <div><label for="challenge-type-filter" class="form-label">Challenge type</label><select id="challenge-type-filter" name="challenge_type" class="form-select"><option value="">All challenge types</option><option value="dynamic" {% if request.args.get('challenge_type') == 'dynamic' %}selected{% endif %}>Dynamic</option><option value="static" {% if request.args.get('challenge_type') == 'static' %}selected{% endif %}>Static</option></select></div>
+        <div><label for="challenge-type-filter" class="form-label">Lab type</label><select id="challenge-type-filter" name="challenge_type" class="form-select"><option value="">All lab types</option><option value="dynamic" {% if request.args.get('challenge_type') == 'dynamic' %}selected{% endif %}>Dynamic</option><option value="static" {% if request.args.get('challenge_type') == 'static' %}selected{% endif %}>Static</option></select></div>
         <div class="align-self-end ca-toolbar">
             <button type="submit" class="ca-btn ca-btn--primary">Filter</button>
             <a href="{{ url_for('admin.submissions') }}" class="ca-btn ca-btn--ghost">Reset</a>
@@ -53,7 +53,7 @@
                     <th>#</th>
                     <th>Time</th>
                     <th>User</th>
-                    <th>Challenge</th>
+                    <th>Lab</th>
                     <th>Type</th>
                     <th>Flag submitted</th>
                     <th>IP address</th>

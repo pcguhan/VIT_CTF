@@ -7,7 +7,7 @@
     <div class="ca-dashboard">
         {% call page_header('Docker config') %}
             {{ status('Connected' if docker_connected else 'Disconnected', docker_connected) }}
-            <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.docker_upload') }}">Upload Docker challenge</a>
+            <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.docker_upload') }}">Upload Docker lab</a>
         {% endcall %}
         <form method="post" enctype="multipart/form-data" class="ca-dashboard">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

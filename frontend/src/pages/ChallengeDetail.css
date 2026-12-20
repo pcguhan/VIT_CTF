@@ -68,6 +68,8 @@
   font-size: var(--ca-font-size-small);
 }
 
+.challenge-points { color: var(--ca-link); }
+
 .challenge-rows,
 .challenge-list {
   display: grid;
@@ -161,7 +163,7 @@
   min-block-size: 2.5rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--ca-control-border);
-  background: var(--ca-surface);
+  background: var(--ca-input-bg);
   color: var(--ca-text);
   font: var(--ca-font-size-body) / 1.25 var(--ca-font-mono);
 }

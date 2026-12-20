@@ -3,15 +3,16 @@ import { Link, useLocation } from 'react-router-dom';
 import { Check, Copy, Play } from 'lucide-react';
 import { Banner, Button, Card, Chip, ColorModeToggle, Logo, StatusDot } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import FieldHeader from '../components/FieldHeader';
 import './Guide.css';
 
 const sections = [
-  { id: 'overview', title: 'The challenge format', description: 'Briefs, files, and challenge targets' },
-  { id: 'categories', title: 'Challenge categories', description: 'How to open Web and Local challenges' },
-  { id: 'system-requirements', title: 'System requirements', description: 'What to install before starting a Local challenge' },
+  { id: 'overview', title: 'The lab format', description: 'Briefs, files, and lab targets' },
+  { id: 'categories', title: 'Lab categories', description: 'How to open Web and Local labs' },
+  { id: 'system-requirements', title: 'System requirements', description: 'What to install before starting a Local lab' },
   { id: 'how-to-play', title: 'How to play', description: 'From account access to a successful submission' },
-  { id: 'first-solve', title: 'Your first solve', description: 'A walkthrough for a Docker challenge' },
-  { id: 'scoring', title: 'Scores & standings', description: 'Challenge values, hint costs, and rankings' },
+  { id: 'first-solve', title: 'Your first solve', description: 'A walkthrough for a Docker lab' },
+  { id: 'scoring', title: 'Scores & standings', description: 'Lab values, hint costs, and rankings' },
   { id: 'rules', title: 'Rules of engagement', description: 'Work within the scope of each lab' },
   { id: 'contact', title: 'Need a hand?', description: 'Reporting a problem during the event' },
 ];
@@ -155,9 +156,9 @@ function PreviewStep({ title, description, children }) {
 function FirstSolve() {
   return (
     <>
-      <p>Follow this example with Welcome Web, a fictional 50-point Docker challenge.</p>
+      <p>Follow this example with Welcome Web, a fictional 50-point Docker lab.</p>
       <ol className="guide-walkthrough">
-        <PreviewStep title="Open the challenge" description="In Challenges, choose Welcome Web and read its brief.">
+        <PreviewStep title="Open the lab" description="In Labs, choose Welcome Web and read its brief.">
           <div className="guide-preview-row">
             <Chip>Web</Chip>
             <span>50 pts</span>
@@ -165,12 +166,12 @@ function FirstSolve() {
           <strong>Welcome Web</strong>
           <div className="guide-preview-row">
             <span className="guide-preview-meta">Live instance</span>
-            <Button disabled>Open challenge</Button>
+            <Button disabled>Open lab</Button>
           </div>
         </PreviewStep>
-        <PreviewStep title="Start your instance" description="In Challenge instance, select Start instance to launch your private copy.">
+        <PreviewStep title="Start your instance" description="In Lab instance, select Start instance to launch your private copy.">
           <div className="guide-preview-row">
-            <strong>Challenge instance</strong>
+            <strong>Lab instance</strong>
             <StatusDot>Stopped</StatusDot>
           </div>
           <div className="guide-preview-well">
@@ -178,9 +179,9 @@ function FirstSolve() {
             <Button disabled><Play size={16} strokeWidth={1.5} aria-hidden="true" /> Start instance</Button>
           </div>
         </PreviewStep>
-        <PreviewStep title="Open the connection" description="When the instance is Running, open the connection link shown on the challenge page.">
+        <PreviewStep title="Open the connection" description="When the instance is Running, open the connection link shown on the lab page.">
           <div className="guide-preview-row">
-            <strong>Challenge instance</strong>
+            <strong>Lab instance</strong>
             <StatusDot tone="primary">Running</StatusDot>
           </div>
           <div className="guide-preview-well">
@@ -194,7 +195,7 @@ function FirstSolve() {
             <code>{exampleFlag}</code>
           </div>
         </PreviewStep>
-        <PreviewStep title="Paste and submit" description="Return to the challenge page, paste the flag into the Flag field, and select Submit flag.">
+        <PreviewStep title="Paste and submit" description="Return to the lab page, paste the flag into the Flag field, and select Submit flag.">
           <strong>Submit your flag</strong>
           <div className="guide-preview-row guide-flag-row">
             <label>
@@ -204,7 +205,7 @@ function FirstSolve() {
             <Button disabled>Submit flag</Button>
           </div>
         </PreviewStep>
-        <PreviewStep title="See your points" description="A successful submission marks the challenge as solved and shows the points you earned.">
+        <PreviewStep title="See your points" description="A successful submission marks the lab as solved and shows the points you earned.">
           <Banner tone="success" icon={Check} title="Solved" role="note">Flag accepted. You earned 50 points.</Banner>
         </PreviewStep>
       </ol>
@@ -218,8 +219,8 @@ function GuideCallToAction({ user }) {
       <h2 id="guide-cta-title">Ready to connect?</h2>
       <p>Start with the brief. Take notes. Check the response to each submission.</p>
       <div className="guide-cta-actions">
-        <Button to={user ? '/challenges/' : '/login'}>
-          {user ? 'Open challenges' : 'Sign in to the labs'}
+        <Button to={user ? '/labs/' : '/login'}>
+          {user ? 'Open labs' : 'Sign in to the labs'}
         </Button>
         {(!user || user.is_admin) && <Button variant="outline" to="/">Back to home</Button>}
       </div>
@@ -259,56 +260,55 @@ export default function Guide() {
         </header>
       )}
       <main className="guide-container guide-main">
-        <header className="guide-intro">
-          <p className="guide-eyebrow">CyberArena / Field guide</p>
-          <h1>VIT Chennai pentesting guide</h1>
-          <p>Set up your lab environment, check the scope of a challenge and learn how to record a solve.</p>
-        </header>
+        <FieldHeader className="guide-intro" index="00" label="Field guide" title="VIT Chennai pentesting guide"
+          actions={signedIn && <Button to="/labs/">Browse labs</Button>}>
+          <p>Set up your lab environment, check the scope of a lab and learn how to record a solve.</p>
+        </FieldHeader>
         <div className="guide-layout">
           <GuideContents activeSection={activeSection} />
           <div className="guide-sections">
             <GuideSection index={0}>
-              <p>Each challenge gives you a problem to investigate. Your goal is to find a flag and submit it on the challenge page.</p>
-              <p>Some challenges include downloadable files. Others provide a website, network service, or an isolated container. Read the challenge brief for connection details and any limits.</p>
-              <GuideLink to="/challenges/">Explore the challenges</GuideLink>
+              <p>Each lab gives you a problem to investigate. Your goal is to find a flag and submit it on the lab page.</p>
+              <p>Some labs include downloadable files. Others provide a website, network service, or an isolated container. Read the lab brief for connection details and any limits.</p>
+              {!signedIn && <GuideLink to="/labs/">Explore the labs</GuideLink>}
             </GuideSection>
             <GuideSection index={1}>
               <dl className="guide-categories">
-                <div><dt>Web</dt><dd>Select <strong>Start instance</strong> on the challenge page. When your Docker instance is running, open its connection link. For a static Web challenge, use the link or files in the brief.</dd></div>
-                <div><dt>Local</dt><dd>Download the ISO from the challenge files and boot it in VMware. If the file is an OVA, import it into VMware. If the brief also calls for a Docker instance, start it from the challenge page.</dd></div>
+                <div><dt>Web</dt><dd>Select <strong>Start instance</strong> on the lab page. When your Docker instance is running, open its connection link. For a static Web lab, use the link or files in the brief.</dd></div>
+                <div><dt>Local</dt><dd>Download the ISO from the lab files and boot it in VMware. If the file is an OVA, import it into VMware. If the brief also calls for a Docker instance, start it from the lab page.</dd></div>
               </dl>
             </GuideSection>
             <GuideSection index={2}>
-              <p>For Web challenges, use a browser with an internet connection. The arena hosts the Docker instance.</p>
-              <p>Local challenges require VMware. Install <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Workstation+Pro">VMware Workstation Pro</a> for Windows or Linux, or <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Fusion">VMware Fusion</a> for a compatible Mac. Sign in to Broadcom to download the installer.</p>
+              <p>For Web labs, use a browser with an internet connection. The arena hosts the Docker instance.</p>
+              <p>Local labs require VMware. Install <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Workstation+Pro">VMware Workstation Pro</a> for Windows or Linux, or <a href="https://support.broadcom.com/group/ecx/productdownloads?freeDownloads=true&amp;subfamily=VMware+Fusion">VMware Fusion</a> for a compatible Mac. Sign in to Broadcom to download the installer.</p>
               <p>Check the brief for the required CPU architecture, memory and disk space before downloading the image.</p>
             </GuideSection>
             <GuideSection index={3}>
               <ol className="guide-checklist" role="list">
                 <li><strong>Set up your account.</strong><p>Sign in with your VIT Google Workspace account.</p></li>
-                <li><strong>Read the brief.</strong><p>Choose a challenge, download its files or open its connection, and investigate locally.</p></li>
-                <li><strong>Submit the flag.</strong><p>Paste the flag into the challenge submission form. The result confirms whether it was accepted and shows any points earned.</p></li>
+                <li><strong>Read the brief.</strong><p>Choose a lab, download its files or open its connection, and investigate locally.</p></li>
+                <li><strong>Submit the flag.</strong><p>Paste the flag into the lab submission form. The result confirms whether it was accepted and shows any points earned.</p></li>
               </ol>
               <GuideLink to="#rules">Read the event rules</GuideLink>
             </GuideSection>
             <GuideSection index={4}><FirstSolve /></GuideSection>
             <GuideSection index={5}>
-              <p>Challenge values appear on each challenge. Static challenges keep their value. Dynamic challenges can decrease in value as more participants solve them.</p>
-              <p>For dynamic challenges, your total reflects the current value of previous solves. Unlocking a paid hint deducts its displayed cost. Check the cost before confirming.</p>
-              {firstBloodBonus > 0 && <p>The first participant to solve a challenge earns <strong>{firstBloodBonus} bonus {firstBloodBonus === 1 ? 'point' : 'points'}</strong> for first blood.</p>}
+              <p>Lab values appear on each lab. Static labs keep their value. Dynamic labs can decrease in value as more participants solve them.</p>
+              <p>For dynamic labs, your total reflects the current value of previous solves. Unlocking a paid hint deducts its displayed cost. Check the cost before confirming.</p>
+              {firstBloodBonus > 0 && <p>The first participant to solve a lab earns <strong>{firstBloodBonus} bonus {firstBloodBonus === 1 ? 'point' : 'points'}</strong> for first blood.</p>}
               <p>The leaderboard ranks participants and excludes administrators.</p>
               {user && (event?.scoreboard_visible || user.is_admin) && <GuideLink to="/scoreboard/">Open the leaderboard</GuideLink>}
             </GuideSection>
             <GuideSection index={6}>
               <ul className="guide-rules">
-                <li><strong>Stay in scope.</strong> Attack only the targets explicitly provided by a challenge. Do not attack the event infrastructure.</li>
+                <li><strong>Stay in scope.</strong> Attack only the targets explicitly provided by a lab. Do not attack the event infrastructure.</li>
                 <li><strong>Submit your own flags.</strong> Play individually and submit flags you find.</li>
-                <li><strong>Respect submission limits.</strong> Do not automate spam submissions. Challenge limits and rate limits apply.</li>
+                <li><strong>Respect submission limits.</strong> Do not automate spam submissions. Lab limits and rate limits apply.</li>
                 <li><strong>Follow organiser decisions.</strong> Rule violations can lead to penalties or disqualification. The organisers&apos; decisions are final.</li>
               </ul>
             </GuideSection>
             <GuideSection index={7}>
-              <p>Contact the organisers through the event&apos;s official communication channel. Include the challenge name, what happened, and the time of the issue so they can investigate.</p>
+              <p>Contact the organisers through the event&apos;s official communication channel. Include the lab name, what happened, and the time of the issue so they can investigate.</p>
               <p>Event announcements appear in the notification menu when you are signed in.</p>
             </GuideSection>
             <GuideCallToAction user={user} />

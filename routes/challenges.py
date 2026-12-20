@@ -18,7 +18,7 @@ from security_utils import CSRFProtection
 from datetime import datetime
 import re
 
-challenges_bp = Blueprint('challenges', __name__, url_prefix='/challenges')
+challenges_bp = Blueprint('challenges', __name__, url_prefix='/labs')
 
 
 # Blueprint-level exception handler to ensure AJAX calls get JSON errors
@@ -53,7 +53,7 @@ def list_challenges(as_json=False):
         start_time = Settings.get('ctf_start_time', type='datetime')
         return render_template('countdown.html', 
                              start_time=start_time,
-                             page_title='Challenges',
+                             page_title='Labs',
                              return_url=url_for('challenges.list_challenges'))
     
     # If CTF is paused or ended, show status page instead of challenges

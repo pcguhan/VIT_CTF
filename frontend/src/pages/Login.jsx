@@ -13,7 +13,7 @@ export default function Login() {
     document.title = 'CyberArena | Sign in';
   }, []);
 
-  if (user) return <Navigate replace to={user.is_admin ? '/challenges/' : '/guide'} />;
+  if (user) return <Navigate replace to={user.is_admin ? '/labs/' : '/guide'} />;
 
   return (
     <main className="ca-login">

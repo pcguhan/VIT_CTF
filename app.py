@@ -156,6 +156,16 @@ def create_app(config_name=None):
     app.register_blueprint(arena_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(challenges_bp)
+    app.register_blueprint(challenges_bp, url_prefix='/challenges', name='legacy_challenges')
+
+    @app.before_request
+    def redirect_legacy_lab_pages():
+        if request.method == 'GET' and (request.path in ('/challenges', '/challenges/') or request.path.removeprefix('/challenges/').isdigit()):
+            target = '/labs' + request.path[len('/challenges'):]
+            if request.query_string:
+                target += '?' + request.query_string.decode('utf-8')
+            return redirect(target, code=302)
+
     app.register_blueprint(scoreboard_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(notifications_bp)

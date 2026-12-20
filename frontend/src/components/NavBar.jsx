@@ -91,8 +91,8 @@ export default function NavBar() {
           <Link to="/guide" aria-current={currentPage('/guide')} onClick={closeNavigation} data-header-focus>
             Guide
           </Link>
-          <Link to="/challenges/" aria-current={currentPage('/challenges')} onClick={closeNavigation}>
-            Challenges
+          <Link to="/labs/" aria-current={currentPage('/labs')} onClick={closeNavigation}>
+            Labs
           </Link>
           {(session?.event?.scoreboard_visible || user.is_admin) && (
             <Link to="/scoreboard/" aria-current={currentPage('/scoreboard')} onClick={closeNavigation}>

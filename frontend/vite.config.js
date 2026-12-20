@@ -18,7 +18,7 @@ export default defineConfig({
       '/avatars': backend,
       '/admin': backend,
       '/about': backend,
-      '^/challenges/(api/|\\d+/(api|submit|explore))': backend,
+      '^/labs/(api/|\\d+/(api|submit|explore))': backend,
       '/scoreboard/api': backend,
       '/socket.io': { target: backend, ws: true },
     },

@@ -1,5 +1,79 @@
 # CyberArena agent handoff
 
+## Four-blue site palette
+
+Both renderers share the four reference swatches in static/css/terminal.css. Mode
+changes reverse their roles. The optional Neon appearance uses blue framing
+and glow. The standalone Nginx fallback follows the system color preference.
+
+## Interactive lab atlas
+
+The homepage now connects the Web and Local lab choices to a full-bleed contour map
+and contextual guide link. This supersedes the separate knot artwork and cycling verbs.
+Browser tests for the previous homepage need revisiting when testing resumes.
+
+## Kinetic homepage artwork
+
+The React homepage now renders a rotating trefoil sculpture with blue ribbon strands,
+traveling highlights and pointer-responsive perspective. On narrow screens the
+sculpture has a dedicated area below the entry actions. The rotating verbs reveal
+letter by letter. Both effects use the existing pause and reduced-motion controls.
+
+## Animated homepage correction, 20 December 2026
+
+User clarified that the front page should focus on a dynamic background and text,
+with instructional content remaining on the separate guide. Removed the sample
+walkthrough, method/environment cards and extra CTA sections from Landing, and
+deleted unused LabPreview component/styles. `components/SignalField.jsx` renders
+a rotating blue network sphere with moving signals and pointer parallax behind
+the original Pentesting labs headline. Drawing is capped at 30 fps/DPR 2, pauses
+when the page is hidden, responds to theme changes and cleans up observers/RAF.
+Landing has rotating Explore/Investigate/Discover text, a pause/resume control,
+automatic reduced-motion support and direct guide/format links. Existing fonts,
+palette tokens and participant landing redirects are preserved. Other page changes
+from the preceding iteration remain; this correction is scoped to the homepage.
+
+Frontend build and ESLint passed. `artifacts/verify_signal_home.py` checks eight
+viewport/theme combinations with mocked public session data, canvas/text changes,
+pause/resume, reduced-motion stillness, theme switching, links and text fit.
+Screenshots are `artifacts/ui/signal-home-*`. The field-station browser script now
+checks the revised homepage rather than the removed walkthrough.
+The local Docker app was rebuilt and became healthy; the homepage returned HTTP
+200 over HTTPS and served the matching rebuilt bundle. Temporary Vite preview stopped.
+
+## Interactive field-station redesign, 20 December 2026
+
+User requested a creative React front-page redesign and permitted extending it
+to other pages, preserving the blue pentesting-lab identity and existing fonts.
+`Landing.jsx`/`Landing.css` now feature an interactive Web/Local lab walkthrough,
+an SVG topology and a sample console in `components/LabPreview.jsx`/`.css`, plus
+environment and method sections. The preview uses local React state only, labels
+all output as illustrative and makes no lab/engine requests. Existing participant
+post-login/home redirects to `/guide` remain.
+
+`components/FieldHeader.jsx`/`.css` supplies consistent numbered headers for Guide,
+Challenges and Leaderboard. Challenges recommends an unsolved easy lab (falling
+back to another unsolved lab) only when results are available, and offers sorting
+by points, solves or name without mutating shared catalog state. Leaderboard
+summarizes its first three API rows with score bars under the existing visibility
+and event-start gates. Admin `dashboard.html` and scoped `cyberarena.css` styles
+add an operations header, real event-state snapshot and three shortcuts. Admin
+refresh is explicit; no fabricated live telemetry was added. Select controls have
+explicit accessible names. Existing palette/font tokens and theme controls stay.
+
+Verification: frontend build/ESLint, existing public/player/admin route checks and
+participant login-destination regression. `artifacts/verify_field_station.py`
+checks eight viewport/theme combinations on a disposable SQLite/fake-Redis preview
+on port 5054, with sample catalog/scoreboard responses, keyboard interaction,
+sorting/search, hidden standings and admin shortcuts. Screenshots are under
+`artifacts/ui/field-station-*`. No production event data is used in those tests.
+The broader `tests/browser_arena.py` smoke test also passed: mobile participant
+navigation, hints/flag submission, live frozen standings, avatar save, admin pages
+and logout. Its stale headline/theme/profile assumptions were updated to the
+current design and avatar-only settings. The local Docker app was rebuilt and
+healthy; homepage and guide HTTPS probes returned 200. Signed-in participants
+still land on `/guide`, so inspect the public homepage in a signed-out context.
+
 ## Guide layout refresh, 20 December 2026
 
 User requested a less cluttered guide while preserving theme, fonts and links.

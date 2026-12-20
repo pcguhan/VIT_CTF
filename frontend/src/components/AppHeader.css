@@ -4,9 +4,6 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 10;
-  border-block-start: 3px solid var(--ca-primary);
-  border-block-end: 1px solid var(--ca-border);
-  background: var(--ca-surface);
   color: var(--ca-text);
   line-height: 1.25;
 }
@@ -17,7 +14,7 @@
   align-items: center;
   gap: 1.5rem;
   inline-size: var(--ca-page-width);
-  block-size: 64px;
+  padding-block: var(--ca-masthead-padding);
   margin-inline: auto;
 }
 
@@ -39,6 +36,7 @@
   display: flex;
   align-items: center;
   padding: 0.5rem 0.75rem;
+  font-size: 14px;
   border-block-start: 2px solid transparent;
   border-block-end: 2px solid transparent;
   color: var(--ca-text);
@@ -49,8 +47,8 @@
 .ca-header-links a:hover { text-decoration: underline; }
 
 .ca-header-links a[aria-current="page"] {
-  border-block-end-color: var(--ca-primary);
-  color: var(--ca-primary);
+  border-block-end-color: var(--ca-link);
+  color: var(--ca-link);
 }
 
 .ca-header-actions {
@@ -71,7 +69,7 @@
 
 .ca-header-points {
   flex: none;
-  color: var(--ca-muted);
+  color: var(--ca-link);
   font-size: var(--ca-font-size-small);
   white-space: nowrap;
 }

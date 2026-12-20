@@ -7,7 +7,7 @@
         <h2>Basics</h2>
         <div class="row g-3">
             <div class="col-md-6">
-                <label for="name">Challenge name</label>
+                <label for="name">Lab name</label>
                 <input type="text" id="name" name="name" value="{{ challenge.name if editing else '' }}" required>
             </div>
             <div class="col-md-6">
@@ -41,7 +41,7 @@
                 <label for="connection_info">Connection details</label>
                 <input type="text" class="ca-code" id="connection_info" name="connection_info"
                        value="{{ (challenge.connection_info or '') if editing else '' }}"
-                       placeholder="nc challenges.example.com 1337">
+                       placeholder="nc labs.example.com 1337">
             </div>
         </div>
     </div>
@@ -332,7 +332,7 @@
             {% if editing and challenge.docker_enabled %}
             <div class="mb-3">
                 <a class="ca-btn ca-btn--outline" href="{{ url_for('admin.docker_upload', challenge_id=challenge.id) }}">Upload new version of the image</a>
-                <div class="form-text">Builds a new image from an archive and replaces this challenge's image after you confirm.</div>
+                <div class="form-text">Builds a new image from an archive and replaces this lab's image after you confirm.</div>
             </div>
             {% endif %}
             <a href="{{ url_for('admin.docker_settings') }}">Docker settings</a>
@@ -359,7 +359,7 @@
 
     <div class="ca-card ca-toolbar sticky-bottom justify-content-end py-2">
         <a href="{{ url_for('admin.manage_challenges') }}" class="ca-btn ca-btn--ghost">Cancel</a>
-        <button type="submit" class="ca-btn ca-btn--primary">Save challenge</button>
+        <button type="submit" class="ca-btn ca-btn--primary">Save lab</button>
     </div>
 </form>
 
@@ -547,7 +547,7 @@ function deleteExistingFlag(flagId) {
         return;
     }
     
-    fetchWithCSRF(`/admin/challenges/flags/${flagId}/delete`, {
+    fetchWithCSRF(`/admin/labs/flags/${flagId}/delete`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -599,7 +599,7 @@ function deleteFile(fileId) {
         return;
     }
     
-    fetchWithCSRF(`/admin/challenges/files/${fileId}/delete`, {
+    fetchWithCSRF(`/admin/labs/files/${fileId}/delete`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -625,7 +625,7 @@ function deleteImage(imageId) {
         return;
     }
     
-    fetchWithCSRF(`/admin/challenges/images/${imageId}/delete`, {
+    fetchWithCSRF(`/admin/labs/images/${imageId}/delete`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'

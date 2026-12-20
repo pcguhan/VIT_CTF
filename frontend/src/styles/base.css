@@ -6,7 +6,7 @@
 .ca-ui-kit {
   margin: 0;
   background-color: var(--ca-bg);
-  background-image: linear-gradient(color-mix(in srgb, var(--ca-bg) 45%, transparent), color-mix(in srgb, var(--ca-bg) 45%, transparent)), url('../assets/challenges-background.png');
+  background-image: var(--ca-page-wash), url('../assets/challenges-background.png');
   background-position: center;
   background-size: cover;
   background-attachment: fixed;

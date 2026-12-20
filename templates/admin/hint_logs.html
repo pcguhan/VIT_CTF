@@ -28,7 +28,7 @@
                     <input type="search" id="filterUser" name="user" value="{{ request.args.get('user', '') }}">
                 </div>
                 <div>
-                    <label for="filterChallenge">Challenge</label>
+                    <label for="filterChallenge">Lab</label>
                     <input type="search" id="filterChallenge" name="challenge" value="{{ request.args.get('challenge', '') }}">
                 </div>
                 <div>
@@ -48,7 +48,7 @@
             <div class="table-responsive">
                 <table class="ca-table">
                     <thead><tr>
-                        <th scope="col">Time</th><th scope="col">User</th><th scope="col">Challenge</th>
+                        <th scope="col">Time</th><th scope="col">User</th><th scope="col">Lab</th>
                         <th scope="col">Hint #</th><th scope="col">Cost</th>
                     </tr></thead>
                     <tbody id="logsTableBody">
@@ -66,7 +66,7 @@
                                 </span>
                                 {% else %}Unknown user{% endif %}
                             </td>
-                            <td>{% if challenge %}<a href="{{ url_for('admin.edit_challenge', challenge_id=challenge.id) }}">{{ challenge.name }}</a>{% else %}Unknown challenge{% endif %}</td>
+                            <td>{% if challenge %}<a href="{{ url_for('admin.edit_challenge', challenge_id=challenge.id) }}">{{ challenge.name }}</a>{% else %}Unknown lab{% endif %}</td>
                             <td>{{ unlock.hint.order if unlock.hint else '—' }}</td>
                             <td>{{ unlock.cost_paid }}</td>
                         </tr>
@@ -109,7 +109,7 @@ function clearFilters() {
 }
 
 function exportLogs() {
-    const lines = ['Time,User,Challenge,Hint #,Cost'];
+    const lines = ['Time,User,Lab,Hint #,Cost'];
     for (const row of document.querySelectorAll('#logsTableBody tr')) {
         if (row.cells.length !== 5) continue;
         const cells = Array.from(row.cells, cell => {

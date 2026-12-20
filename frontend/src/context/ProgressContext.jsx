@@ -16,7 +16,7 @@ export function ProgressProvider({ children }) {
     if (!userId) return;
     try {
       const [nextCatalog, nextProgress] = await Promise.all([
-        apiClient.get('/challenges/api/catalog', { signal }),
+        apiClient.get('/labs/api/catalog', { signal }),
         apiClient.get('/api/profile', { signal }),
       ]);
       setCatalog(nextCatalog);

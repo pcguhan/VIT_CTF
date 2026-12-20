@@ -1,8 +1,8 @@
-export function Select({ label, className = '', children, ...props }) {
+export function Select({ label, hideLabel = false, className = '', children, ...props }) {
   return (
     <label className={`ca-select-label ${className}`.trim()}>
-      <span>{label}</span>
-      <select {...props} className="ca-control ca-select">{children}</select>
+      <span className={hideLabel ? 'sr-only' : undefined}>{label}</span>
+      <select aria-label={label} {...props} className="ca-control ca-select">{children}</select>
     </label>
   );
 }
