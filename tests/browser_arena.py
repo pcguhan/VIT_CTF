@@ -13,7 +13,7 @@ BASE = os.environ.get('UI_BASE_URL', 'http://127.0.0.1:5050')
 
 def run():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel='msedge', headless=True)
+        browser = playwright.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL', 'msedge'), headless=True)
         player = browser.new_page(viewport={'width': 390, 'height': 844})
         admin = browser.new_page(viewport={'width': 1280, 'height': 900})
         errors = []

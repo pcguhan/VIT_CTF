@@ -1,9 +1,10 @@
 """Verify lab filtering and standings without modifying event state."""
+import os
 from playwright.sync_api import sync_playwright, expect
 from browser_ui import BASE, login
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(channel='msedge',headless=True)
+    browser=p.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL', 'msedge'),headless=True)
     page=browser.new_page(viewport={'width':390,'height':844})
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))

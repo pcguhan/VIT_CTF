@@ -15,7 +15,7 @@ def login(page, name):
 def run():
     from playwright.sync_api import expect
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel='msedge', headless=True)
+        browser = p.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL', 'msedge'), headless=True)
         context = browser.new_context(viewport={'width':1440,'height':1000})
         page = context.new_page()
         errors = []
