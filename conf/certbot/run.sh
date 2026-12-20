@@ -8,6 +8,14 @@
 set -u
 
 : "${DOMAIN:?DOMAIN must be set}"
+# Local development uses the certificate created by certbot-init. Public CAs
+# cannot issue certificates for localhost; keep this sidecar idle in that case.
+case "$DOMAIN" in
+    localhost|*.localhost)
+        echo "Local domain $DOMAIN: using the bootstrap certificate; ACME issuance disabled."
+        exec sleep infinity
+        ;;
+esac
 LE=/etc/letsencrypt
 LIVE="$LE/live/cyberarena"
 WEBROOT=/var/www/certbot

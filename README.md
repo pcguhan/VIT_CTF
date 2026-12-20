@@ -98,6 +98,28 @@ Routine operations:
 
 > **Never run `docker compose down -v`** for routine maintenance. It deletes the database, uploads and backup volumes. Keep `FLAG_HMAC_SECRET` stable, because changing it changes every dynamic flag. Changing `SECRET_KEY` signs everyone out.
 
+If Docker Desktop on Windows fails to mount this checkout with `mkdir
+/run/desktop/mnt/host/d: file exists`, check the drive inside Docker's WSL
+environment:
+
+```powershell
+wsl -d docker-desktop --cd / -u root -- ls -ld /mnt/host/d
+```
+
+If that reports an I/O error even after restarting Docker Desktop, and no running
+containers are using that drive, reattach the failed mount and retry startup:
+
+```powershell
+wsl -d docker-desktop --cd / -u root -- sh -c 'umount /mnt/host/d && mount -t drvfs D: /mnt/host/d'
+docker compose up -d --wait
+```
+
+These paths are for a checkout on `D:`; use the matching drive for your checkout.
+The backup service builds its own image with cron and Redis tools installed, so
+it can run on the isolated database network. After changing backup scripts, run
+`docker compose up -d --build --wait backup`. With `DOMAIN=localhost`, nginx uses
+the temporary self-signed certificate and certbot skips public certificate requests.
+
 ### Google sign-in setup
 
 1. In Google Cloud, go to **Google Auth Platform → Branding** and set the app name and support email. Under **Audience**, pick **Internal** if the project is inside the VIT Workspace organization, or **External** if it isn't.
