@@ -1,18 +1,29 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import { Button, Card, Chip, StatusDot } from './ui';
 import StopButton from './StopButton';
 import './ChallengeCard.css';
 
-function ChallengeStatus({ challenge, running }) {
+function ChallengeStatus({ challenge }) {
   if (challenge.solved) {
     return <StatusDot tone="primary"><Check size={16} strokeWidth={1.5} aria-hidden="true" /> Solved</StatusDot>;
   }
 
-  if (running) return <StatusDot tone="primary">Running</StatusDot>;
-  return <StatusDot>Not started</StatusDot>;
+  return null;
 }
 
 export default function ChallengeCard({ challenge, running, onStop, stopping }) {
+  const footer = useRef(null);
+  const openLab = useRef(null);
+  useLayoutEffect(() => {
+    const source = openLab.current;
+    const actions = footer.current;
+    const matchWidth = () => actions.style.setProperty('--ca-open-lab-width', `${source.getBoundingClientRect().width}px`);
+    matchWidth();
+    const observer = new ResizeObserver(matchWidth);
+    observer.observe(source);
+    return () => observer.disconnect();
+  }, []);
   const difficulty = (challenge.difficulty || 'easy').toUpperCase();
   const instanceLabel = challenge.docker_enabled ? 'Live instance' : challenge.has_files ? 'Files' : null;
 
@@ -32,9 +43,9 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
         {challenge.points} pts{instanceLabel && ` · ${instanceLabel}`} · {challenge.solves ?? 0} solves
       </p>
 
-      <footer className="ca-challenge-card-footer">
+      <footer className="ca-challenge-card-footer" ref={footer}>
         <div className="ca-challenge-card-status">
-          <ChallengeStatus challenge={challenge} running={running} />
+          <ChallengeStatus challenge={challenge} />
           {running && (
             <StopButton
               size="sm"
@@ -45,7 +56,7 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
             />
           )}
         </div>
-        <Button to={`/labs/${challenge.id}`} variant="primary">
+        <Button ref={openLab} to={`/labs/${challenge.id}`} variant="primary">
           Open lab
         </Button>
       </footer>

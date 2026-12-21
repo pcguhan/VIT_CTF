@@ -1,3 +1,135 @@
+## Single-line hold label and browser/mobile verification, 22 December 2026
+
+The user now explicitly requests browser and mobile testing, superseding the
+earlier request to skip it. terminal.css gives ca-hold-hint white-space: nowrap.
+Mobile navigation exposed a Guide ResizeObserver callback reading detached
+sections and constructing -NaNpx observer margins. useGuideNavigation now skips
+detached/disposed pages and nonfinite margins, and clamps tiny viewport heights;
+the browser suite covers navigation away and transient 1px mobile viewports.
+Mobile screenshot review also exposed positioned admin table controls escaping
+the scroller. #challengeTable now establishes a positioned containing block.
+Overflow checks compare root scrollWidth against clientWidth (mobile innerWidth
+can grow to match overflowing content and conceal the problem).
+tests/browser_hold_stop.py checks real text bounds for single-line, unclipped
+hold and stopping labels at 1440/768/390/320px in both themes, equal idle button
+widths, disabled pending state, no page overflow, and mouse/keyboard/native-touch
+confirmation/cancellation using mocked APIs. tests/browser_ui_current.py checks
+the homepage heading/contours/magnetism, themes, navigation, participant pages,
+and admin Labs table against scripts/preview_ui.py --arena's disposable SQLite/
+fake-Redis data. Screenshots are artifacts/ui/hold-confirm-*, stopping-*, and
+current-*. No real instances or participant data are changed by these tests.
+After verification, rebuild Docker and check the deployed UI assets/health.
+
+## Catalog status and admin lab table refinements, 21 December 2026
+
+ChallengeCard no longer displays Not started or Running; Solved remains. Shared
+Stop controls use max-content minimum width and an unbroken action label so the
+spinner plus Stopping... can expand beyond the idle Open lab width without
+wrapping. The admin Labs table's Points header omits (current / initial), retaining
+its numeric values. Scoped ca-admin-labs-table styles give Name 40% width with an
+18rem minimum and allow long names to wrap. Verify lint/build and template syntax,
+skip browser/mobile tests as requested, and rebuild/update local Docker.
+
+## Match catalog Stop width to Open lab, 21 December 2026
+
+The user wants only Stop's width matched to Open lab on /labs so its hold label
+fits. ChallengeCard.jsx measures the existing Open lab button and observes its
+size, setting --ca-open-lab-width on the footer. ChallengeCard.css applies that
+width only to Stop; original card layout, metadata, status, height, and the Open
+lab button remain as restored. Keep browser/mobile tests skipped and update Docker.
+
+## Restore original lab cards, 21 December 2026
+
+The user explicitly requested undoing all challenge-card changes except the
+Stop instance enhancement. ChallengeCard.jsx, ChallengeCard.css and the legacy
+challenge_card.html are restored to their original HEAD versions: decorative
+header dots, original metadata/status text, flex footer, and compact Stop size.
+The suggested-lab metadata row is restored as well. The shared StopButton still
+provides hold-to-confirm with the requested theme styling and label behavior.
+Other homepage, navigation, and challenge-detail work is outside this rollback.
+Continue skipping browser/mobile tests; verify the build and update Docker.
+
+## Instance button width and remaining lab metadata, 21 December 2026
+
+Stop now matches Restart instance's natural width using an intrinsic max-content
+grid in ChallengeDetail.css. The buttons retain their original height/padding,
+with no fixed expanded row width; narrow layouts stack equal-width controls.
+The user clarified that category/difficulty badges must remain. Individual cards
+already omit the points/solves/live-instance metadata row; the remaining category/
+points/unsolved row in the suggested-lab panel is now removed from Challenges.jsx.
+Keep browser/mobile tests skipped, verify the build, and update Docker.
+
+## Homepage heading clipping fix, 21 December 2026
+
+The gradient-clipped labs heading now uses an inline-block with .12em of end
+padding, compensated by a negative end margin. This gives the last glyph room
+beyond the tight negative letter spacing without changing the heading layout.
+The trailing-space workaround in Landing.jsx is removed. Continue skipping
+browser/mobile tests; verify the build and update Docker.
+
+## Challenge layout correction and full-page contours, 21 December 2026
+
+The user corrected the expanded instance controls: challenge-instance-actions
+again uses its original flex layout and natural button widths. Running is no
+longer shown on instance details. ChallengeDetail.jsx replaces its breadcrumb
+with a borderless ArrowLeft/Back link to /labs/, highlighted on hover. Lab-card
+points now occupy the header position previously used by decorative dots; the
+separate points/solves/live-instance/files metadata row is removed. The legacy
+card also omits solves and instance/file labels. SignalField now belongs to the
+whole .ca-landing rather than the atlas scene, covering header through footer.
+The opaque header/dock and left-side contour masks are removed, with an added
+left terrain origin and larger contour extent for full-page coverage. Keep
+browser/mobile tests skipped; verify lint/build and Docker health/assets.
+
+## Stop sizing and magnetic homepage action, 21 December 2026
+
+Lab-card Stop and Open lab controls now use matching default button sizes and
+equal grid columns in `components/ChallengeCard.css`. The instance-detail Stop
+and Restart instance controls share equal columns in `pages/ChallengeDetail.css`.
+The hold label is positioned over the action so it cannot expand the button.
+Dark-mode Stop now uses the same primary fill and ink tokens as Submit flag;
+light-mode Stop retains its dark fill. Lab cards omit Running, since Stop marks
+the active instance. `components/ui/MagneticButton.jsx` gives the homepage Enter
+the arena action bounded pointer attraction in a stationary hover field, with
+reset on pointer exit/cancel/blur and no motion for touch or reduced motion.
+Continue skipping browser/mobile tests as requested; use lint/build and Docker
+health/served-asset checks, then update the local Docker instance.
+
+## Ribbon and stop-label refinements, 21 December 2026
+
+The user requested no browser or mobile testing for this set of UI refinements.
+The header now uses `static/js/tab-glide.js` for a sliding navigation highlight
+on selection, pointer hover, and keyboard focus, bound in React's `NavBar.jsx`
+and the server-rendered `templates/base.html`. Shared styles live in terminal.css
+and honor reduced motion. StopButton and the legacy container panel show only
+Stop at rest, replacing it with Hold to confirm during the active hold; the
+overlaid labels keep the button width stable. `/labs/` omits Not started and
+only shows stop controls for running instances. Theme controls are borderless,
+and the public homepage ribbon no longer contains Guide or Rules links.
+Verify with frontend lint/build and Docker health/served-asset checks only for
+this change, as requested. Rebuild Docker after completing changes.
+
+## Local Docker update preference, 21 December 2026
+
+The user requests updating the local Docker instance after every set of changes.
+After completing and verifying changes, run `docker compose up -d --build --wait blackbox`
+and verify application health and the served changes. Preserve existing data volumes.
+
+## Participant hold-to-confirm stop controls, 21 December 2026
+
+All participant stop actions, including individual lab cards, lab instance details,
+and Stop all instances, use `frontend/src/components/StopButton.jsx`. It binds
+`attachHoldToConfirm` from `static/js/hold-to-confirm.js`: hold mouse, touch, Space,
+or Enter for 1.2 seconds; release, move outside, cancel, or lose focus to abort.
+Assistive activation without a physical press uses an explicit confirmation.
+Progress respects reduced motion, and pending stops retain their disabled spinner.
+The legacy `templates/components/container_panel.html` binds the same helper.
+Shared styles in `static/css/terminal.css` use light-theme ice (#BDE8F5) in dark
+mode and dark-theme background (#0A1A33) in light mode. Docker's frontend build
+stage copies the shared helper so Vite can bundle it. `tests/browser_hold_stop.py`
+exercises cards, bulk, details, legacy rendering, cancellation, keyboard, touch,
+and both theme colors using mocked APIs without affecting live instances.
+
 ## Labs regression fixes, 20 December 2026
 
 Participant routes use `/labs/` and `/labs/<id>`. Admin lab routes use `/admin/labs`.

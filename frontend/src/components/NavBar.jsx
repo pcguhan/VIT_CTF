@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -7,15 +7,23 @@ import Notifications from './Notifications';
 import UserMenu from './UserMenu';
 import { ColorModeToggle } from './ui';
 import { Logo } from './ui/Logo';
+import { attachTabGlide } from '../../../static/js/tab-glide';
 import './AppHeader.css';
 
 export default function NavBar() {
   const { user, session, logout } = useAuth();
   const { points } = useProgress();
   const location = useLocation();
+  const pathname = location.pathname.replace(/\/+$/, '') || '/';
+  const showNavigation = Boolean(user) && pathname !== '/' && pathname !== '/login';
   const id = useId();
+  const navigation = useRef(null);
   const [panel, setPanel] = useState(null);
   const openPanel = panel?.location === location ? panel : null;
+
+  useEffect(() => {
+    if (showNavigation && navigation.current) return attachTabGlide(navigation.current);
+  }, [showNavigation]);
 
   useEffect(() => {
     if (!openPanel) return;
@@ -60,8 +68,7 @@ export default function NavBar() {
     };
   }
 
-  const pathname = location.pathname.replace(/\/+$/, '') || '/';
-  if (!user || pathname === '/' || pathname === '/login') return null;
+  if (!showNavigation) return null;
 
   const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
   const navigationId = id + '-nav';
@@ -83,6 +90,7 @@ export default function NavBar() {
           <Menu size={16} aria-hidden="true" />
         </button>
         <nav
+          ref={navigation}
           id={navigationId}
           className="ca-header-links"
           aria-label="Main navigation"

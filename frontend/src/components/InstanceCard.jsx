@@ -7,7 +7,6 @@ import { useInstanceState } from '../hooks/useInstanceState';
 const statusLabels = {
   stopped: 'Stopped',
   starting: 'Starting',
-  running: 'Running',
   error: 'Error',
 };
 
@@ -57,9 +56,11 @@ export default function InstanceCard({ challengeId }) {
     <Card>
       <header className="ca-card-header challenge-instance-header">
         <h2 className="ca-card-title">Challenge instance</h2>
-        <Chip className="challenge-instance-status" tone={status === 'running' ? 'primary' : 'neutral'} role="status">
-          {statusLabels[status]}
-        </Chip>
+        {!running && (
+          <Chip className="challenge-instance-status" tone="neutral" role="status">
+            {statusLabels[status]}
+          </Chip>
+        )}
         <p className="challenge-muted">Start your own copy of the challenge. It's private to you.</p>
       </header>
       <div className="challenge-instance-well">

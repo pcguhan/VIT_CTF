@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import StopButton from '../components/StopButton';
 import { Check, Lock, RefreshCw } from 'lucide-react';
 import {
   Avatar, Banner, BrandMark, Breadcrumbs, Button, Card, Chip, ColorModeToggle, ConfirmDialog,
@@ -42,7 +43,7 @@ export default function UiKit() {
               <Button>Submit flag</Button>
               <Button variant="outline" to="/guide">Read the guide</Button>
               <Button variant="ghost" size="sm">View details</Button>
-              <Button variant="outline" size="sm">Stop instance</Button>
+              <StopButton size="sm" />
               <Button variant="icon" aria-label="Refresh"><RefreshCw size={16} aria-hidden="true" /></Button>
               <Button disabled>Unavailable</Button>
             </div>

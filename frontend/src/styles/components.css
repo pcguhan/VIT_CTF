@@ -58,6 +58,22 @@
 
 .ca-button svg { flex: none; }
 
+.ca-magnetic-field {
+  display: inline-flex;
+  max-inline-size: 100%;
+  padding: .75rem;
+  margin: -.75rem;
+  pointer-events: auto;
+}
+.ca-magnetic-field > .ca-button {
+  translate: var(--ca-magnet-x, 0px) var(--ca-magnet-y, 0px);
+  transition: translate 180ms ease-out, background-color var(--ca-dur) var(--ca-ease),
+    color var(--ca-dur) var(--ca-ease), border-color var(--ca-dur) var(--ca-ease);
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .ca-magnetic-field > .ca-button { translate: none; transition: none; }
+}
+
 .ca-button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--ca-button-hover, var(--ca-button-bg));
 }
@@ -312,13 +328,12 @@
   min-inline-size: 0;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--ca-control-border);
+  border: 0;
   border-radius: var(--ca-radius);
-  background: var(--ca-surface);
+  background: transparent;
 }
 
 .ca-mode-option { position: relative; }
-.ca-mode-option + .ca-mode-option { border-inline-start: 1px solid var(--ca-control-border); }
 
 .ca-mode-option span {
   display: flex;

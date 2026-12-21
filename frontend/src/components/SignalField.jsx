@@ -44,15 +44,17 @@ export function SignalField({ selected, paused }) {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       const style = getComputedStyle(canvas);
       ink = style.getPropertyValue('--ca-link').trim();
-      terrainInk = style.getPropertyValue('--ca-edge').trim();
+      terrainInk = style.getPropertyValue('--atlas-contour').trim();
       peaks = labFormats.map(({ id }) => {
-        const pin = canvas.parentElement.querySelector('.atlas-' + id + ' .atlas-pin').getBoundingClientRect();
+        const pin = scene.querySelector('.atlas-' + id + ' .atlas-pin').getBoundingClientRect();
         return { x: pin.left + pin.width / 2 - bounds.left, y: pin.top + pin.height / 2 - bounds.top };
       });
+      // Continue the terrain behind the introduction as well as the lab markers.
+      peaks.push({ x: width * .12, y: height * .52 });
       contours = peaks.map(({ x, y }, station) => Array.from({ length: 49 }, (_, level) => {
         const path = new Path2D();
         const points = new Float32Array(161 * 2);
-        const radius = (.023 + level * .018) * Math.min(width * .8, height);
+        const radius = (.023 + level * .018) * Math.max(width * .65, height * .9);
         for (let step = 0; step <= 160; step++) {
           const a = step / 160 * 2 * Math.PI;
           const twist = a + level * .018 + station;

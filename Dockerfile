@@ -4,6 +4,7 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
 COPY static/css/terminal.css static/css/account-menu.css /build/static/css/
+COPY static/js/hold-to-confirm.js static/js/tab-glide.js /build/static/js/
 RUN npm run build && node -p process.versions.node > /build/arena/node-version.txt
 
 FROM python:3.11-slim-bookworm AS build

@@ -19,7 +19,7 @@ export function ColorModeToggle({ compact = false }) {
     const text = `Switch to ${next} mode`;
 
     return (
-      <Button variant="icon" title={text} aria-label={text} onClick={() => setPreference(next)}>
+      <Button className="ca-mode-switch" variant="icon" title={text} aria-label={text} onClick={(event) => setPreference(next, event.currentTarget)}>
         <Icon size={16} aria-hidden="true" />
       </Button>
     );
@@ -36,7 +36,7 @@ export function ColorModeToggle({ compact = false }) {
             name={name}
             value={value}
             checked={preference === value}
-            onChange={() => setPreference(value)}
+            onChange={(event) => setPreference(value, event.currentTarget.closest('label'))}
           />
           <span><Icon size={16} aria-hidden="true" />{label}</span>
         </label>

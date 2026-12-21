@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Globe, Monitor } from 'lucide-react';
-import { Button, ColorModeToggle, Logo } from '../components/ui';
+import { MagneticButton, ColorModeToggle, Logo } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { SignalField } from '../components/SignalField';
 import { labFormats } from '../components/labFormats';
@@ -13,9 +13,8 @@ const subscribeMotion = callback => {
   return () => motionPreference.removeEventListener('change', callback);
 };
 const readMotion = () => motionPreference.matches;
-function LabAtlas({ selected, onSelect, paused }) {
+function LabAtlas({ selected, onSelect }) {
   return <>
-    <SignalField selected={selected} paused={paused} />
     <div className="atlas-stations" role="group" aria-label="Explore lab environments">
       {labFormats.map(({ id, name }) => {
         const Icon = id === 'web' ? Globe : Monitor;
@@ -43,13 +42,12 @@ export default function Landing() {
 
   return (
     <main className="ca-landing" data-motion={motionPaused ? 'paused' : 'running'}>
+      <SignalField selected={selected} paused={motionPaused} />
       <div className="atlas-scene">
-        <LabAtlas selected={selected} onSelect={setSelected} paused={motionPaused} />
+        <LabAtlas selected={selected} onSelect={setSelected} />
         <header className="landing-masthead">
           <Link to="/" aria-label="CyberArena home"><Logo height="clamp(23px, 3vw, 29px)" /></Link>
-          <nav aria-label="Event navigation">
-            <Link to="/guide">Guide <ArrowUpRight size={14} aria-hidden="true" /></Link>
-            <Link to="/guide#rules">Rules</Link>
+          <nav aria-label="Appearance">
             <ColorModeToggle compact />
           </nav>
         </header>
@@ -57,9 +55,9 @@ export default function Landing() {
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="landing-intro">
             <p className="landing-event">VIT Chennai's</p>
-            <h1 id="landing-title">Pentesting<br /><em>labs.</em></h1>
+            <h1 id="landing-title">Pentesting<br /><em>labs</em></h1>
             <div className="landing-actions">
-              <Button to={user ? '/labs/' : '/login'}>Enter the arena <ArrowRight size={18} aria-hidden="true" /></Button>
+              <MagneticButton paused={motionPaused} to={user ? '/labs/' : '/login'}>Enter the arena <ArrowRight size={18} aria-hidden="true" /></MagneticButton>
               <Link to="/guide">Read the guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
           </div>

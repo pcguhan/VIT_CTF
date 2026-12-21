@@ -121,7 +121,7 @@ export default function Challenges() {
     setActionError('');
     try {
       const results = await Promise.allSettled(
-        Object.keys(instances).filter(id => !stoppingIds.has(id)).map(id => stop(id)),
+        Object.keys(instances).filter(id => instances[id].status === 'running' && !stoppingIds.has(id)).map(id => stop(id)),
       );
       const failed = results.find(result => result.status === 'rejected');
       if (failed) throw failed.reason;
@@ -253,7 +253,7 @@ export default function Challenges() {
               <ChallengeCard
                 key={challenge.id}
                 challenge={challenge}
-                running={Boolean(instances[challenge.id])}
+                running={instances[challenge.id]?.status === 'running'}
                 onStop={handleStopInstance}
                 stopping={bulkProcessing || stoppingIds.has(String(challenge.id))}
               />
@@ -267,7 +267,7 @@ export default function Challenges() {
         </section>
       ))}
 
-      {!loading && Object.keys(instances).length > 0 && (
+      {!loading && Object.values(instances).some(instance => instance.status === 'running') && (
         <div className="challenges-instance-actions">
           <StopButton
             variant="outline"

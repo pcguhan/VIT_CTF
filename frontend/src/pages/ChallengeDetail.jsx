@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Download, TriangleAlert } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { ArrowLeft, Check, Download, TriangleAlert } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import FlagSubmit from '../components/FlagSubmit';
 import HintsCard from '../components/HintsCard';
 import InstanceCard from '../components/InstanceCard';
-import { Banner, Breadcrumbs, Button, Card, Chip, EmptyState } from '../components/ui';
+import { Banner, Button, Card, Chip, EmptyState } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useInstances } from '../context/InstancesContext';
 import { useProgress } from '../context/ProgressContext';
 import './ChallengeDetail.css';
-
-const challengesCrumb = { label: 'Labs', to: '/labs/' };
 
 function ChallengeHeader({ challenge, files, images }) {
   const { name, category, difficulty, points, description, author, connection_info: connection } = challenge;
@@ -156,7 +154,6 @@ function ChallengeDetailContent({ id }) {
   }
 
   const { challenge, files = [], images = [], hints = [] } = detail ?? {};
-  const breadcrumbs = [challengesCrumb, { label: challengeName ?? 'Challenge' }];
   const isAdmin = user.is_admin;
   const solved = !isAdmin && Boolean(challenge?.solved || solveResult);
   const solve = solves.find(entry => entry.challenge_id === challenge?.id);
@@ -164,7 +161,9 @@ function ChallengeDetailContent({ id }) {
 
   return (
     <main className="challenge-detail">
-      <Breadcrumbs items={breadcrumbs} />
+      <Link className="challenge-back" to="/labs/">
+        <ArrowLeft size={16} aria-hidden="true" /> Back
+      </Link>
       {loadError ? (
         <Banner tone="danger" icon={TriangleAlert} title="Could not load challenge">{loadError}</Banner>
       ) : !challenge ? (

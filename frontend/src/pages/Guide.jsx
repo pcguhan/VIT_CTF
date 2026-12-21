@@ -31,8 +31,10 @@ function useGuideNavigation(pageRef, headerReady, signedIn) {
     let anchorScrollTop;
     let sectionObserver;
     let activationLine;
+    let disposed = false;
 
     function updateActiveSection() {
+      if (disposed || !page.isConnected) return;
       // A fragment near the end can land below the activation line when scrolling is capped.
       if (anchor && window.scrollY === anchorScrollTop) {
         setActiveSection(anchor.id);
@@ -45,14 +47,18 @@ function useGuideNavigation(pageRef, headerReady, signedIn) {
     }
 
     function observeSections() {
+      // A queued resize callback can outlive the guide during route changes.
+      if (disposed || !page.isConnected) return;
       const shellPosition = shellHeader && getComputedStyle(shellHeader).position;
       const shellHeight = shellPosition === 'sticky' || shellPosition === 'fixed'
         ? shellHeader.getBoundingClientRect().height
         : 0;
       page.style.setProperty('--guide-shell-offset', `${shellHeight}px`);
       const margin = parseFloat(getComputedStyle(cards[0]).scrollMarginBlockStart);
-      activationLine = Math.min(Math.ceil(margin) + 1, window.innerHeight - 1);
-      const insetBottom = window.innerHeight - activationLine;
+      if (!Number.isFinite(margin)) return;
+      const viewportHeight = Math.max(2, window.innerHeight);
+      activationLine = Math.max(1, Math.min(Math.ceil(margin) + 1, viewportHeight - 1));
+      const insetBottom = viewportHeight - activationLine;
 
       // Watch where each card crosses the reading position below the sticky navigation.
       sectionObserver?.disconnect();
@@ -71,17 +77,18 @@ function useGuideNavigation(pageRef, headerReady, signedIn) {
     endObserver.observe(page.querySelector('.guide-end'));
 
     const frame = requestAnimationFrame(() => {
-      if (!anchor) return;
+      if (disposed || !page.isConnected || !anchor) return;
       anchor.scrollIntoView({ block: 'start' });
       anchorScrollTop = window.scrollY;
       setActiveSection(anchor.id);
     });
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', observeSections);
       headerObserver.disconnect();
-      sectionObserver.disconnect();
+      sectionObserver?.disconnect();
       endObserver.disconnect();
     };
   }, [pageRef, hash, key, headerReady, signedIn]);

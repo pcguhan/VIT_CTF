@@ -20,6 +20,8 @@
 
 <script>
 const challengeId = {{ challenge.id }};
+const stopHoldReady = import({{ url_for('static', filename='js/hold-to-confirm.js') | tojson }});
+let releaseStopHold = () => {};
 let statusCheckInterval = null;
 let statusCheckAttempts = 0;
 const maxStatusCheckAttempts = 60;  // 120 seconds max (60 * 2s intervals)
@@ -123,10 +125,6 @@ function startContainer() {
 }
 
 function stopContainer() {
-    if (!confirm('Are you sure you want to stop this container?')) {
-        return;
-    }
-    
     const stopButton = document.getElementById('stop-container-button');
     if (stopButton) {
         stopButton.disabled = true;
@@ -273,6 +271,7 @@ function revertContainer() {
 }
 
 function showStartButton() {
+    releaseStopHold();
     const statusDiv = document.getElementById('container-status');
     statusDiv.innerHTML = `
         <div class="text-center">
@@ -290,6 +289,7 @@ function showStartButton() {
 }
 
 function showStarting(message = 'Starting container...') {
+    releaseStopHold();
     const statusDiv = document.getElementById('container-status');
     const showForceStop = statusCheckAttempts > 10; // Show after 20 seconds
     
@@ -313,6 +313,7 @@ function showStarting(message = 'Starting container...') {
 }
 
 function showRunning(container) {
+    releaseStopHold();
     const statusDiv = document.getElementById('container-status');
     
     // Calculate remaining time using UTC timestamps to avoid timezone issues
@@ -398,7 +399,7 @@ function showRunning(container) {
         <div class="alert alert-info mb-3">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <strong> Container Running</strong>
+                    <strong>Instance time remaining</strong>
                 </div>
                 <div class="text-end">
                     <span class="badge bg-primary fs-6">
@@ -413,8 +414,8 @@ function showRunning(container) {
         
         ${showControls ? `
         <div class="d-grid gap-2">
-            <button id="stop-container-button" class="btn btn-danger" onclick="stopContainer()" title="Stop and remove container">
-                <i class="bi bi-stop-fill"></i> Stop Container
+            <button type="button" id="stop-container-button" class="btn ca-stop-button" aria-description="Hold for 1.2 seconds to confirm. Use the mouse, touch, Space or Enter. Release to cancel.">
+                <span class="ca-stop-label"><span class="ca-stop-action">Stop</span><span class="ca-hold-hint" aria-hidden="true">Hold to confirm</span></span>
             </button>
             <button class="btn btn-outline-secondary btn-sm" onclick="checkContainerStatus()" title="Refresh status">
                 <i class="bi bi-arrow-clockwise"></i> Refresh Status
@@ -438,6 +439,13 @@ function showRunning(container) {
         `}
     `;
     
+    const stopControl = statusDiv.querySelector('#stop-container-button');
+    if (stopControl) {
+        stopHoldReady.then(({ attachHoldToConfirm }) => {
+            if (stopControl.isConnected) releaseStopHold = attachHoldToConfirm(stopControl, stopContainer);
+        });
+    }
+
     // Store container data for countdown
     statusDiv.dataset.containerData = JSON.stringify(container);
     // Attach copy handlers to the copy buttons to avoid string-escaping issues in inline onclick handlers.

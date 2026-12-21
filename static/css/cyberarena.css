@@ -399,6 +399,10 @@ a, button, input, select, textarea { transition: var(--ca-interaction); }
 }
 .ca-table th { background: var(--ca-bg); white-space: nowrap; }
 .ca-table tbody tr:hover, .ca-table .ca-table-own { background: var(--ca-primary-soft); }
+.ca-admin-labs-table :is(th, td):first-child { width: 40%; min-inline-size: 18rem; }
+.ca-admin-labs-table td:first-child strong { overflow-wrap: anywhere; }
+/* Keep positioned table controls inside the horizontal scroller on phones. */
+.ca-dashboard #challengeTable { position: relative; }
 .ca-user-directory td { vertical-align: middle; }
 .ca-user-directory .ca-status { vertical-align: middle; white-space: nowrap; }
 

@@ -2,6 +2,7 @@ export { Avatar } from './Avatar';
 export { Banner } from './Banner';
 export { Breadcrumbs } from './Breadcrumbs';
 export { Button } from './Button';
+export { MagneticButton } from './MagneticButton';
 export { Card } from './Card';
 export { Chip } from './Chip';
 export { ColorModeToggle } from './ColorModeToggle';

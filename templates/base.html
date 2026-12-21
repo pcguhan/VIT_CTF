@@ -45,7 +45,9 @@
             </button>
             <nav class="collapse navbar-collapse ca-header-links" id="navbarNav" aria-label="Main navigation">
                 {% if current_user.is_authenticated %}
+                {% if request.endpoint != 'index' %}
                 <a class="nav-link" href="{{ url_for('guide') }}"{% if request.endpoint == 'guide' %} aria-current="page"{% endif %}>Guide</a>
+                {% endif %}
                 <a class="nav-link" href="{{ url_for('challenges.list_challenges') }}"{% if request.blueprint == 'challenges' %} aria-current="page"{% endif %}>Labs</a>
                 {% if scoreboard_visible or current_user.is_admin %}
                 <a class="nav-link" href="{{ url_for('scoreboard.view_scoreboard') }}"{% if request.blueprint == 'scoreboard' %} aria-current="page"{% endif %}>Leaderboard</a>
@@ -123,6 +125,11 @@
     <div class="toast-stack" id="toastContainer" aria-live="polite"></div>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
     <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script type="module">
+        import { attachTabGlide } from {{ url_for('static', filename='js/tab-glide.js') | tojson }};
+        const navigation = document.querySelector('.ca-header-links');
+        if (navigation) attachTabGlide(navigation);
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -52,3 +52,8 @@
 .ca-challenge-card-footer > .ca-button {
   margin-inline-start: auto;
 }
+
+.ca-challenge-card-footer .ca-stop-button {
+  inline-size: var(--ca-open-lab-width);
+  flex: none;
+}

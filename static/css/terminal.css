@@ -7,6 +7,8 @@
 }
 
 :root, [data-mode="light"] {
+  --ca-stop-fill: #0A1A33;
+  --ca-stop-ink: var(--ca-ice);
   color-scheme: light;
   --ca-bg: var(--ca-ice);
   --ca-bg-rgb: 189, 232, 245;
@@ -73,6 +75,8 @@
 
 /* Translucent dark surfaces over the navy gradient. */
 [data-mode="dark"] {
+  --ca-stop-fill: var(--ca-primary-fill);
+  --ca-stop-ink: var(--ca-on-primary);
   color-scheme: dark;
   --ca-bg: #0A1A33;
   --ca-bg-rgb: 10, 26, 51;
@@ -128,6 +132,90 @@
   --ca-control-border: var(--ca-border);
   --ca-backdrop: color-mix(in srgb, var(--ca-bg) 75%, transparent);
   --ca-page-wash: radial-gradient(900px 500px at 85% 0%, rgba(91,143,214,.10), transparent 70%), linear-gradient(color-mix(in srgb, var(--ca-bg) 60%, transparent), color-mix(in srgb, var(--ca-bg) 60%, transparent));
+}
+
+/* Participant stop controls share their hold feedback across both renderers. */
+.ca-stop-button.ca-stop-button {
+  min-inline-size: max-content;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ca-stop-fill);
+  border: 1px solid var(--ca-stop-fill);
+  color: var(--ca-stop-ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ca-stop-button.ca-stop-button:hover:not(:disabled),
+.ca-stop-button.ca-stop-button:active:not(:disabled) {
+  background: var(--ca-stop-fill);
+  border-color: var(--ca-stop-fill);
+  color: var(--ca-stop-ink);
+  transform: none;
+}
+.ca-stop-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: .2;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.ca-stop-button[data-holding="true"]::before {
+  animation: ca-hold-confirm var(--ca-hold-duration, 1200ms) linear forwards;
+}
+.ca-stop-label { display: inline; }
+.ca-stop-action { white-space: nowrap; }
+.ca-hold-hint {
+  white-space: nowrap;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .25rem;
+  font-size: .75em;
+  opacity: 0;
+}
+.ca-stop-button[data-holding="true"] .ca-stop-action { opacity: 0; }
+.ca-stop-button[data-holding="true"] .ca-hold-hint { opacity: 1; }
+
+.ca-mode-switch.ca-mode-switch,
+#caModeSwitch {
+  border: 0;
+  background: transparent;
+}
+
+.ca-header-links { position: relative; isolation: isolate; }
+.ca-header-links::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: -1;
+  inline-size: var(--ca-tab-width, 0px);
+  block-size: var(--ca-tab-height, 0px);
+  transform: translate(var(--ca-tab-x, 0px), var(--ca-tab-y, 0px));
+  opacity: var(--ca-tab-visible, 0);
+  background: var(--ca-faint);
+  pointer-events: none;
+}
+.ca-header-links[data-glide-ready]::before {
+  transition: transform 240ms var(--ca-ease, ease), inline-size 240ms var(--ca-ease, ease),
+    block-size 240ms var(--ca-ease, ease), opacity 150ms ease;
+}
+.ca-header .ca-header-links a[aria-current="page"] { border-color: transparent; }
+.ca-header .ca-header-links a:hover { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ca-header-links[data-glide-ready]::before { transition: none; }
+}
+@keyframes ca-hold-confirm { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ca-stop-button[data-holding="true"]::before { animation: none; transform: scaleX(1); }
 }
 :root[data-palette="neon"] {
   --ca-page-heading: var(--ca-primary);

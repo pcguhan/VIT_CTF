@@ -1,8 +1,16 @@
 .ca-landing {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  background: var(--ca-bg);
+  --atlas-line: color-mix(in srgb, var(--ca-link) 12%, transparent);
+  background:
+    radial-gradient(ellipse at 73% 43%, var(--ca-background-glow), transparent 66%),
+    linear-gradient(var(--atlas-line) 1px, transparent 1px) center / 4rem 4rem,
+    linear-gradient(90deg, var(--atlas-line) 1px, transparent 1px) center / 4rem 4rem,
+    var(--ca-bg);
   color: var(--ca-text);
 }
 .atlas-scene {
@@ -12,23 +20,10 @@
   flex: 1;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  --atlas-line: color-mix(in srgb, var(--ca-link) 12%, transparent);
-  background:
-    radial-gradient(ellipse at 73% 43%, var(--ca-background-glow), transparent 66%),
-    linear-gradient(var(--atlas-line) 1px, transparent 1px) center / 4rem 4rem,
-    linear-gradient(90deg, var(--atlas-line) 1px, transparent 1px) center / 4rem 4rem,
-    var(--ca-bg);
 }
 .landing-signal-field, .atlas-stations { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.landing-signal-field { z-index: -2; }
-.atlas-scene::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, var(--ca-bg), color-mix(in srgb,var(--ca-bg) 83%,transparent) 25%,transparent 68%);
-}
+.landing-signal-field { z-index: -2; --atlas-contour: var(--ca-edge); }
+[data-mode="dark"] .landing-signal-field { --atlas-contour: #b5c6df; }
 /* Carry the lens across the text side as well as the exposed terrain. */
 .atlas-scene::after {
   content: '';
@@ -44,7 +39,6 @@
 .landing-masthead, .landing-hero, .atlas-dock, .landing-footer { width: var(--ca-page-width); margin-inline: auto; }
 .landing-masthead, .landing-masthead nav, .landing-masthead nav > a { display: flex; align-items: center; }
 .landing-masthead { position: relative; isolation: isolate; justify-content: space-between; gap: 1rem; padding-block: var(--ca-masthead-padding); }
-.landing-masthead::before { content: ''; position: absolute; inset: 0 -100vw; z-index: -1; background: var(--ca-header-bg); backdrop-filter: var(--ca-header-blur); pointer-events: none; }
 .landing-masthead nav { gap: clamp(1rem, 2.5vw, 2rem); }
 .landing-masthead nav > a { gap: .375rem; color: var(--ca-text); font-size: 14px; text-decoration: none; }
 .landing-masthead nav > a:hover { color: var(--ca-link); text-decoration: underline; text-underline-offset: .3em; }
@@ -54,10 +48,11 @@
 .landing-intro a { pointer-events: auto; }
 .landing-event { display: flex; gap: .75rem; align-items: center; margin: 0 0 1.75rem; color: var(--ca-link); font: 600 clamp(1.25rem, 2.2vw, 2rem)/1.35 var(--ca-font); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .landing-intro h1 { margin: 0; color: var(--ca-text); font-size: clamp(4rem, 7.6vw, 8rem); line-height: .94; letter-spacing: -.065em; }
-.landing-intro h1 em { color: var(--ca-link); font-style: normal; background: linear-gradient(115deg, var(--ca-text) 20%, var(--ca-edge)); color: transparent; background-clip: text; }
+.landing-intro h1 em { display: inline-block; padding-inline-end: .12em; margin-inline-end: -.12em; color: var(--ca-link); font-style: normal; background: linear-gradient(115deg, var(--ca-text) 20%, var(--ca-edge)); color: transparent; background-clip: text; }
 .landing-summary { max-inline-size: 38ch; margin: .75rem 0 2rem; color: var(--ca-text-secondary); font-size: 17px; line-height: 1.75; }
 .landing-actions { margin-block-start: clamp(1.75rem, 3vw, 2.5rem); display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
-.landing-actions > a { display: inline-flex; align-items: center; gap: .75rem; min-block-size: 44px; }
+.landing-actions > a,
+.landing-actions .ca-magnetic-field > .ca-button { display: inline-flex; align-items: center; gap: .75rem; min-block-size: 44px; }
 .landing-actions > a:not(.ca-button) { color: var(--ca-text); font-size: 14px; text-decoration: none; }
 .landing-actions > a:not(.ca-button):hover { color: var(--ca-link); text-decoration: underline; }
 .landing-credits { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding-block: .25rem 1.25rem; color: var(--ca-muted); font: 10px/1.8 var(--ca-terminal-font); }
@@ -117,8 +112,6 @@
   .landing-intro h1 { font-size: clamp(3.35rem,15vw,6rem); }
   .landing-event { margin-bottom: 1rem; }
   .landing-summary { font-size: 1rem; }
-  .atlas-scene::before { background: linear-gradient(var(--ca-bg),color-mix(in srgb,var(--ca-bg) 80%,transparent) 42%,transparent 75%); }
-  .atlas-dock { background: var(--ca-bg); }
   .atlas-detail { display: block; padding-left: .75rem; }
   .atlas-detail a { font-size: .86rem; }
   .atlas-web { left: 28%; top: auto; bottom: 7.5rem; }
