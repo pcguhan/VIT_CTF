@@ -677,9 +677,27 @@ Do not announce availability until the selected topology passes these checks.
 
 ### Verify backup jobs, not only scheduler health
 
+Both automatic schedules default to disabled: the admin application's schedule
+and the separate Docker service. Leave `HOURLY_BACKUPS_ENABLED=false` for manual
+backups only unless you explicitly configure an application schedule in Settings.
+To opt into the independent full hourly/startup backups, set
+`HOURLY_BACKUPS_ENABLED=true` and recreate the app and backup service:
+
+```bash
+docker compose up -d --build --wait blackbox nginx backup
+```
+
+The independent service does not follow the admin application schedule. Its
+enabled state is shown separately in the admin help text. To stop it, set the
+environment flag back to `false` and recreate the services. Existing backups are
+preserved. With this flag false, a healthy backup container means intentionally
+idle; it does not certify backup freshness.
+
 The dedicated backup image installs cron/Redis tools during build. Runtime needs
 no package download. Its root-readable environment snapshot supplies credentials
-to cron. The health check checks successful backup freshness, not just the scheduler process. See [event reliability](event-reliability.md).
+to cron when hourly automation is enabled. In that mode the health check checks
+successful backup freshness, not just the scheduler process. See
+[event reliability](event-reliability.md).
 
 ```bash
 docker compose exec -T backup /bin/bash /usr/local/bin/backup.sh

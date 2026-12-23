@@ -130,6 +130,9 @@
                             {% endfor %}
                         </select>
                         <p class="form-text mb-0">Backup times use the platform timezone.</p>
+                          {% if config.HOURLY_BACKUPS_ENABLED %}
+                          <p class="form-text mb-0">Separate hourly backups are enabled by deployment configuration. Disabling this application schedule does not stop that service.</p>
+                          {% endif %}
                         {% if settings.get('last_auto_backup') %}
                         <p class="form-text mb-0">Last automatic backup {{ settings.get('last_auto_backup')|format_datetime }}</p>
                         {% endif %}

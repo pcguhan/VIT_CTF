@@ -1,3 +1,28 @@
+## Hourly backups disabled by default, 23 December 2026
+
+User reported hourly backups despite the admin schedule showing Disabled and
+explicitly requested disabling them by default. Cause: backup sidecar entrypoint
+unconditionally ran a startup backup and installed hourly cron, independently of
+Settings.backup_frequency (confirmed disabled). Added HOURLY_BACKUPS_ENABLED=false
+default to both app/backup Compose environments, config.py and .env.example;
+explicitly set it false in local ignored .env and recreated app/nginx/backup.
+Disabled entrypoint removes the crontab and stays idle with no startup backup.
+Scheduled wrapper also guards against disabled execution; backup.sh remains
+available for explicit manual use. Health checks skip freshness only while the
+service is disabled. Enabled mode retains successful-backup freshness checks.
+Opt-in requires literal true and invalid values fail instead of enabling cron.
+Admin Backups now labels the app's setting Application schedule, and Backups plus
+Settings show an independent-service notice only if the deployment flag is true.
+Updated production runbook, documentation.md and event-reliability.md to explain
+both controls, defaults, manual backups and disabled-health semantics.
+Verification: 50 targeted backend tests passed on Windows with four shell skips;
+all four new tests passed in an isolated Linux container, including real shell
+execution with command shims proving no default cron installation/startup dump.
+Live backup flag false, no crontab, healthy; application schedule stays disabled.
+An isolated no-network/no-production-volume opt-in container installed the hourly
+job as expected and was removed with its anonymous test volume afterward. Existing
+backups/data volumes were not removed. Logs: artifacts/backup-default-*.
+
 ## Homepage left extension and lab-card authors, 23 December 2026
 
 User clarified that the homepage headline/buttons block should extend left.

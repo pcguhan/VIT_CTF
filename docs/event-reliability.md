@@ -93,8 +93,17 @@ deployment step.
 
 ## Complete backup sets
 
-The sidecar runs a backup on startup and hourly afterward. Health means that a
-successful backup is newer than 130 minutes, with a ten-minute startup grace.
+The sidecar's automatic backups are disabled by default. With
+`HOURLY_BACKUPS_ENABLED=false`, it installs no cron job and takes no startup backup;
+its healthy state means it is intentionally idle, not that a recent backup exists.
+Manual invocation of `backup.sh` remains available. The application's admin
+schedule is separate and also defaults to disabled.
+
+Explicitly setting `HOURLY_BACKUPS_ENABLED=true` and recreating both the app and
+backup service enables the independent startup/hourly backups. The admin pages
+then show a notice that disabling the application schedule does not stop this
+separate service. When enabled, health requires a successful backup newer than
+130 minutes, with a ten-minute startup grace.
 `MIN_FREE_MB` defaults to 5120. A failed archive or insufficient disk space does
 not advance the successful-backup timestamp.
 

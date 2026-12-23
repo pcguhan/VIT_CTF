@@ -7,6 +7,20 @@ export BACKUP_FOLDER
 mkdir -p "$BACKUP_FOLDER"
 touch "$BACKUP_FOLDER/backup.log" "$BACKUP_FOLDER/cron.log"
 
+export HOURLY_BACKUPS_ENABLED="${HOURLY_BACKUPS_ENABLED:-false}"
+case "$HOURLY_BACKUPS_ENABLED" in
+    false)
+        crontab -r 2>/dev/null || true
+        echo 'Automatic hourly backups are disabled. Manual backups remain available.'
+        exec cron -f
+        ;;
+    true) ;;
+    *)
+        echo 'HOURLY_BACKUPS_ENABLED must be true or false.' >&2
+        exit 1
+        ;;
+esac
+
 # Cron does not inherit the container's database credentials. Save shell-quoted
 # exports for the job, readable only by root, outside the shared backup volume.
 export -p > /run/cyberarena-backup.env

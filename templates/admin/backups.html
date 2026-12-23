@@ -15,11 +15,14 @@
         {% set schedule_help %}
             {{ settings.get('timezone', 'UTC') }}.
             <a href="{{ url_for('admin.settings') }}#system-settings">Edit schedule in Settings</a>
+            {% if config.HOURLY_BACKUPS_ENABLED %}
+            <p class="mb-0">Separate hourly backups are enabled by deployment configuration and run independently of this schedule.</p>
+            {% endif %}
         {% endset %}
         <dl class="row g-3 mb-0">
             <div class="col-lg-4">{{ stat('Total backups', total) }}</div>
             <div class="col-lg-4">{{ stat('Latest backup', latest) }}</div>
-            <div class="col-lg-4">{{ stat('Automatic backups', schedule, schedule_help) }}</div>
+            <div class="col-lg-4">{{ stat('Application schedule', schedule, schedule_help) }}</div>
         </dl>
         <div class="row g-3 align-items-start">
             <div class="col-lg-6">

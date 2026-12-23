@@ -34,6 +34,7 @@ services:
       - MAX_UPLOAD_SIZE=${MAX_UPLOAD_SIZE:-10737483776}
       - DOCKER_UPLOAD_MAX_MB=${DOCKER_UPLOAD_MAX_MB:-10240}
       - BACKUP_FOLDER=/var/backups/cyberarena
+      - HOURLY_BACKUPS_ENABLED=${HOURLY_BACKUPS_ENABLED:-false}
       - CTF_NAME=${CTF_NAME:-CyberArena}
       - CTF_DESCRIPTION=${CTF_DESCRIPTION:-Practice penetration testing in Web and Local labs at VIT Chennai.}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
@@ -280,6 +281,8 @@ services:
       - DATABASE_NAME=${DATABASE_NAME:-ctf_platform}
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       - DB_HOST=db
+      # Independent of the app's admin schedule. Must be explicitly opted into.
+      - HOURLY_BACKUPS_ENABLED=${HOURLY_BACKUPS_ENABLED:-false}
       - BACKUP_FOLDER=/var/backups/cyberarena
       - MAX_BACKUPS=${MAX_BACKUPS:-48}
       - MAX_UPLOAD_ARCHIVES=${MAX_UPLOAD_ARCHIVES:-6}
@@ -301,7 +304,7 @@ services:
       blackbox:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "find /var/backups/cyberarena/last_success -mmin -130 -type f | grep -q ."]
+      test: ["CMD-SHELL", "if [ \"$${HOURLY_BACKUPS_ENABLED:-false}\" = false ]; then exit 0; fi; find /var/backups/cyberarena/last_success -mmin -130 -type f | grep -q ."]
       start_period: 10m
       interval: 30s
       timeout: 5s
