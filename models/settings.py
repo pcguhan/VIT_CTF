@@ -2,6 +2,7 @@ from datetime import datetime
 from models import db
 from flask import current_app
 import json
+import time
 
 class Settings(db.Model):
     """Settings model for CTF configuration with Redis caching"""
@@ -19,6 +20,7 @@ class Settings(db.Model):
     CACHE_PREFIX = 'settings:'
     CACHE_TIMEOUT = 300 
     CACHE_ALL_KEY = 'settings:all'
+    _last_cache_error = float('-inf')
 
     SITE_PALETTES = {'navy': 'Navy', 'neon': 'Neon'}
     SITE_FONTS = {
@@ -87,7 +89,6 @@ class Settings(db.Model):
                 finally:
                     cache.redis_client.delete(lock_key)
             else:
-                import time
                 time.sleep(0.05)  
                 cached_value = cache.get(cache_key)
                 if cached_value and isinstance(cached_value, dict):
@@ -95,7 +96,9 @@ class Settings(db.Model):
                     value_type = type or cached_value.get('type', 'string')
                     return Settings._convert_value(value, value_type, default)
         except Exception as e:
-            print(f"Settings cache error: {e}")
+            if time.monotonic() - Settings._last_cache_error >= 60:
+                Settings._last_cache_error = time.monotonic()
+                current_app.logger.warning('Settings cache unavailable; reading database', exc_info=True)
             setting = Settings.query.filter_by(key=key).first()
             if setting:
                 value_type = type or setting.value_type

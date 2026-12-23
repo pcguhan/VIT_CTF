@@ -7,6 +7,11 @@ COPY static/css/terminal.css static/css/account-menu.css /build/static/css/
 COPY static/js/hold-to-confirm.js static/js/tab-glide.js /build/static/js/
 RUN npm run build && node -p process.versions.node > /build/arena/node-version.txt
 
+# Both images build assets from the same checkout; no host build directory is needed.
+FROM nginx:1.30-alpine AS public-assets
+COPY static/ /usr/share/nginx/static/
+COPY --from=arena-build /build/arena/dist/assets/ /usr/share/nginx/arena-assets/
+
 FROM python:3.11-slim-bookworm AS build
 
 WORKDIR /opt/blackbox

@@ -833,6 +833,22 @@ def delete_challenge(challenge_id):
     """Delete a challenge"""
     challenge = Challenge.query.get_or_404(challenge_id)
     
+    # Stop admissions before retiring instances, before deleting scores or files.
+    from models.container import ContainerInstance, ContainerEvent
+    from models.settings import DockerSettings
+    from services.container_manager import container_orchestrator
+    DockerSettings.get_config()
+    with container_orchestrator.admission():
+        challenge = db.session.get(Challenge, challenge_id, populate_existing=True)
+        original_docker_enabled = challenge.docker_enabled
+        challenge.docker_enabled = False
+    instances = [(row.id, row.status) for row in ContainerInstance.query.filter_by(challenge_id=challenge_id)]
+    for row_id, status in instances:
+        if not container_orchestrator.retire_instance(row_id, status, 'Challenge deleted', force_remove=True):
+            with container_orchestrator.admission():
+                challenge.docker_enabled = original_docker_enabled
+            return jsonify(success=False, error='Challenge preserved: an instance could not be removed. Retry after Docker recovers.'), 503
+
     # Delete associated data in correct order (respecting foreign key constraints)
     from models.branching import ChallengeFlag
     from models.hint import HintUnlock
@@ -851,38 +867,10 @@ def delete_challenge(challenge_id):
     # Step 4: Delete all flags for this challenge
     ChallengeFlag.query.filter_by(challenge_id=challenge_id).delete()
 
-    # Step 7a: Delete container instances and related events for this challenge
-    try:
-        from models.container import ContainerInstance, ContainerEvent
-        from services.container_manager import container_orchestrator
-        import docker
-
-        # Stop and remove any real docker containers, then remove DB records
-        instances = ContainerInstance.query.filter_by(challenge_id=challenge_id).all()
-        for inst in instances:
-            try:
-                if container_orchestrator and container_orchestrator.docker_client:
-                    try:
-                        docker_container = container_orchestrator.docker_client.containers.get(inst.container_id)
-                        docker_container.stop(timeout=10)
-                        docker_container.remove()
-                    except docker.errors.NotFound:
-                        pass
-                    except Exception as e:
-                        current_app.logger.warning(f"Failed to stop/remove container {inst.container_id}: {e}")
-            except Exception:
-                # If the orchestrator itself isn't available, continue to delete DB records
-                pass
-
-            # Delete any container events referencing this instance
-            ContainerEvent.query.filter_by(container_instance_id=inst.id).delete()
-            # Delete the instance record
-            db.session.delete(inst)
-
-        # Also remove any container events that reference the challenge directly
-        ContainerEvent.query.filter_by(challenge_id=challenge_id).delete()
-    except Exception as e:
-        current_app.logger.warning(f"Error cleaning up container records for challenge {challenge_id}: {e}")
+    for row_id, _ in instances:
+        ContainerEvent.query.filter_by(container_instance_id=row_id).delete()
+        ContainerInstance.query.filter_by(id=row_id).delete(synchronize_session=False)
+    ContainerEvent.query.filter_by(challenge_id=challenge_id).delete()
 
     file_storage.delete_challenge_files(challenge_id)
     
@@ -1773,6 +1761,7 @@ def create_backup():
         sql_dump.append("SET FOREIGN_KEY_CHECKS=0;")
         
         for table in tables:
+            table = table.replace('`', '``')
             # Get CREATE TABLE statement
             cursor.execute(f"SHOW CREATE TABLE `{table}`")
             create_table = cursor.fetchone()[1]
@@ -1789,19 +1778,9 @@ def create_backup():
                 columns = [col[0] for col in cursor.fetchall()]
                 
                 for row in rows:
-                    values = []
-                    for value in row:
-                        if value is None:
-                            values.append('NULL')
-                        elif isinstance(value, (int, float)):
-                            values.append(str(value))
-                        elif isinstance(value, datetime):
-                            values.append(f"'{value.isoformat()}'")
-                        else:
-                            # Escape single quotes
-                            escaped = str(value).replace("'", "''")
-                            values.append(f"'{escaped}'")
-                    
+                    from services.sql_backup import dump_value
+                    values = [dump_value(conn, value) for value in row]
+
                     sql_dump.append(f"INSERT INTO `{table}` VALUES ({', '.join(values)});")
         
         sql_dump.append("SET FOREIGN_KEY_CHECKS=1;")
@@ -2060,13 +2039,8 @@ def delete_backup():
         backup_file = backup_dir / f'{backup_name}.sql.gz'
         metadata_file = backup_dir / f'{backup_name}.json'
         
-        # Delete files, including the uploads archive and Redis snapshot taken with it
-        if backup_file.exists():
-            backup_file.unlink()
-        if metadata_file.exists():
-            metadata_file.unlink()
-        for companion in (f'{backup_name}_uploads.tar.gz', f'{backup_name}_redis.rdb'):
-            (backup_dir / companion).unlink(missing_ok=True)
+        from scripts.backup_sets import delete_set
+        delete_set(backup_dir, backup_name)
 
         return jsonify({'success': True, 'message': 'Backup deleted successfully'})
             
@@ -2164,6 +2138,37 @@ def upload_backup():
 
 # ==================== Docker Container Management ====================
 
+def apply_docker_limits(settings, form):
+    """Validate all values before applying any, including port/capacity consistency."""
+    from math import isfinite
+    bounds = {
+        'max_containers_per_user': (0, 10000), 'max_concurrent_containers': (0, 10000),
+        'max_memory_mb': (0, 1048576), 'max_cpu_percent': (0, 100),
+        'container_lifetime_minutes': (5, 10080), 'revert_cooldown_minutes': (0, 1440),
+        'stale_container_hours': (1, 720), 'port_range_start': (1024, 65535),
+        'port_range_end': (1024, 65535),
+    }
+    values = {}
+    for name, (low, high) in bounds.items():
+        if name not in form:
+            continue
+        try:
+            value = float(form[name]) if name == 'max_cpu_percent' else int(form[name])
+        except (TypeError, ValueError):
+            return f'{name}: enter a valid number.'
+        if not isfinite(value) or not low <= value <= high:
+            return f'{name}: enter a value from {low} to {high}.'
+        values[name] = value
+    first = values.get('port_range_start', settings.port_range_start)
+    last = values.get('port_range_end', settings.port_range_end)
+    capacity = values.get('max_concurrent_containers', settings.max_concurrent_containers)
+    if first > last or (capacity is not None and last - first + 1 < capacity):
+        return 'The port range must be ordered and large enough for the concurrent container limit.'
+    for name, value in values.items():
+        setattr(settings, name, value)
+    return None
+
+
 @admin_bp.route('/docker/settings', methods=['GET', 'POST'])
 @login_required
 @admin_required
@@ -2175,34 +2180,17 @@ def docker_settings():
     settings = DockerSettings.get_config()
     
     if request.method == 'POST':
-        from math import isfinite
-
-        try:
-            cpu_percent = float(request.form.get('max_cpu_percent', settings.max_cpu_percent or 0))
-            memory_mb = int(request.form.get('max_memory_mb', settings.max_memory_mb or 0))
-            if not isfinite(cpu_percent) or not 0 <= cpu_percent <= 100 or memory_mb < 0:
-                raise ValueError
-        except (TypeError, ValueError):
-            flash('Enter a CPU percentage from 0 to 100 and a memory limit of at least 0 MB.', 'error')
+        error = apply_docker_limits(settings, request.form)
+        if error:
+            db.session.rollback()
+            flash(error, 'error')
             return redirect(url_for('admin.docker_settings'))
-
-        # Update basic settings
         settings.hostname = request.form.get('hostname') or None
         settings.tls_enabled = request.form.get('tls_enabled') == 'true'
-        settings.max_containers_per_user = int(request.form.get('max_containers_per_user', 1))
-        settings.container_lifetime_minutes = int(request.form.get('container_lifetime_minutes', 15))
-        settings.revert_cooldown_minutes = int(request.form.get('revert_cooldown_minutes', 5))
-        settings.port_range_start = int(request.form.get('port_range_start', 30000))
-        settings.port_range_end = int(request.form.get('port_range_end', 60000))
         settings.auto_cleanup_on_solve = request.form.get('auto_cleanup_on_solve') == 'true'
         settings.cleanup_stale_containers = request.form.get('cleanup_stale_containers') == 'true'
-        settings.stale_container_hours = int(request.form.get('stale_container_hours', 2))
         settings.allowed_repositories = request.form.get('allowed_repositories', '').strip()
-        settings.max_concurrent_containers = request.form.get(
-            'max_concurrent_containers', settings.max_concurrent_containers, type=int)
-        settings.max_cpu_percent = cpu_percent
-        settings.max_memory_mb = memory_mb
-        
+
         try:
             for field in ('ca_cert', 'client_cert', 'client_key'):
                 if not settings.tls_enabled:
@@ -2291,81 +2279,25 @@ def delete_container(container_id):
     """Admin force-delete a container"""
     from models.container import ContainerInstance
     from services.container_manager import container_orchestrator
-    import docker
-    
-    try:
-        container = ContainerInstance.query.get_or_404(container_id)
-        
-        # Stop Docker container
-        try:
-            if container_orchestrator.docker_client:
-                docker_container = container_orchestrator.docker_client.containers.get(container.container_id)
-                docker_container.stop(timeout=10)
-                docker_container.remove()
-        except docker.errors.NotFound:
-            pass  # Already removed
-        except Exception as e:
-            current_app.logger.error(f"Failed to stop container: {e}")
-        
-        # Update database
-        container.status = 'stopped'
-        container.stopped_at = datetime.utcnow()
-        db.session.commit()
-        
-        return jsonify({
-            'success': True,
-            'message': 'Container deleted successfully'
-        })
-    
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+    instance = ContainerInstance.query.get_or_404(container_id)
+    if container_orchestrator.retire_instance(instance.id, instance.status, 'Deleted by administrator'):
+        return jsonify(success=True, message='Container deleted successfully')
+    return jsonify(success=False, error='Could not remove the container; cleanup will retry.'), 503
 
 
 @admin_bp.route('/docker/containers/delete-all', methods=['POST'])
 @login_required
 @admin_required
 def delete_all_containers():
-    """Delete all running containers"""
     from models.container import ContainerInstance
     from services.container_manager import container_orchestrator
-    import docker
-    
-    try:
-        containers = ContainerInstance.query.filter(
-            ContainerInstance.status.in_(['starting', 'running'])
-        ).all()
-        
-        deleted_count = 0
-        for container in containers:
-            try:
-                if container_orchestrator.docker_client:
-                    docker_container = container_orchestrator.docker_client.containers.get(container.container_id)
-                    docker_container.stop(timeout=10)
-                    docker_container.remove()
-            except docker.errors.NotFound:
-                pass
-            except Exception as e:
-                current_app.logger.error(f"Failed to stop container {container.id}: {e}")
-            
-            container.status = 'stopped'
-            container.stopped_at = datetime.utcnow()
-            deleted_count += 1
-        
-        db.session.commit()
-        
-        return jsonify({
-            'success': True,
-            'message': f'Deleted {deleted_count} containers'
-        })
-    
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+    rows = [(r.id, r.status) for r in ContainerInstance.query.filter(
+        ContainerInstance.status.in_(['starting', 'running', 'stopping'])).all()]
+    count = sum(container_orchestrator.retire_instance(row_id, status, 'Deleted by administrator')
+                for row_id, status in rows)
+    if count == len(rows):
+        return jsonify(success=True, message=f'Deleted {count} containers')
+    return jsonify(success=False, error=f'Deleted {count} of {len(rows)} containers; cleanup will retry.'), 503
 
 
 @admin_bp.route('/docker/images')

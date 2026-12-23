@@ -46,7 +46,7 @@ server {
     }
 
     # File upload size
-    client_max_body_size 10241M;
+    client_max_body_size 2M;
     client_body_buffer_size 128k;
 
     # Increased timeouts for high load (prevent 504 Gateway Timeout)
@@ -78,12 +78,16 @@ server {
     # Static files - proxy to Flask. File names are not versioned, so cache for an
     # hour only: a redeploy reaches every browser within that time.
     location /static/ {
-        include /etc/nginx/snippets/proxy.conf;
-        proxy_hide_header Cache-Control;
-        proxy_hide_header Expires;
+        alias /usr/share/nginx/static/;
         include /etc/nginx/snippets/security-headers.conf;
         add_header Cache-Control "public, max-age=3600" always;
-        proxy_pass http://ctf_backend;
+        location ~* (solution\.md|/\.) { return 404; }
+    }
+
+    location /arena-assets/assets/ {
+        alias /usr/share/nginx/arena-assets/;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
     }
 
     # Socket.IO WebSocket
@@ -97,26 +101,45 @@ server {
 
     # Login endpoint - rate limited
     location /login {
-        limit_req zone=login burst=10 nodelay;
+        limit_req zone=login burst=50 nodelay;
         include /etc/nginx/snippets/proxy.conf;
         proxy_pass http://ctf_backend;
     }
 
     location = /auth/google/callback {
         access_log off;
-        limit_req zone=login burst=10 nodelay;
+        limit_req zone=login burst=50 nodelay;
         include /etc/nginx/snippets/proxy.conf;
         proxy_pass http://ctf_backend;
     }
 
     location = /auth/google {
-        limit_req zone=login burst=10 nodelay;
+        limit_req zone=login burst=50 nodelay;
         include /etc/nginx/snippets/proxy.conf;
         proxy_pass http://ctf_backend;
     }
 
     location = /admin/docker/uploads {
         client_max_body_size 10241M;
+        proxy_request_buffering off;
+        limit_req zone=general burst=50 nodelay;
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://ctf_backend;
+    }
+
+    # Authenticate in Flask before accepting a large admin upload. Streaming keeps
+    # unauthenticated multi-gigabyte bodies out of nginx's temporary files.
+    location /admin/ {
+        client_max_body_size 10241M;
+        proxy_request_buffering off;
+        limit_req zone=general burst=50 nodelay;
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://ctf_backend;
+    }
+
+    location = /api/profile/settings {
+        client_max_body_size 3M;
+        proxy_request_buffering off;
         limit_req zone=general burst=50 nodelay;
         include /etc/nginx/snippets/proxy.conf;
         proxy_pass http://ctf_backend;

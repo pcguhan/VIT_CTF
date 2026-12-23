@@ -27,8 +27,20 @@ export function InstancesProvider({ children }) {
     };
   }, [refreshInstances, userId]);
 
-  async function start(action, id) {
-    const data = await apiClient.post('/container/' + action, { challenge_id: Number(id) });
+  async function start(action, id, options = {}) {
+    let data;
+    try {
+      data = await apiClient.post('/container/' + action, { challenge_id: Number(id) }, options);
+    } catch (error) {
+      // A lost response does not prove that Docker failed to start the instance.
+      if (!error.status && error.name !== 'AbortError') {
+        const state = await apiClient.get('/container/status?challenge_id=' + id, options);
+        if (state.container && ['starting', 'running'].includes(state.container.status)) {
+          data = state;
+        }
+      }
+      if (!data) throw error;
+    }
     if (data.container) setInstances(previous => ({ ...previous, [id]: data.container }));
   }
 
@@ -42,7 +54,7 @@ export function InstancesProvider({ children }) {
   }
 
   const value = {
-    instances, deploy: id => start('start', id), restart: id => start('revert', id), stop, refreshInstances,
+    instances, deploy: (id, options) => start('start', id, options), restart: (id, options) => start('revert', id, options), stop, refreshInstances,
   };
   return <InstancesContext.Provider value={value}>{children}</InstancesContext.Provider>;
 }

@@ -3,6 +3,7 @@
 Run after `npm run build` in frontend: python tests/browser_hold_stop.py
 """
 import mimetypes
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -19,7 +20,7 @@ LABS = [dict(id=i, name=f'Test lab {i}', category='Web', difficulty='easy',
 
 def run():
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel='msedge', headless=True)
+        browser = p.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL', 'msedge'), headless=True)
         for width, mode in ((width, mode) for width in (1440, 768, 390, 320) for mode in ('dark', 'light')):
             context = browser.new_context(viewport={'width': width, 'height': 960},
                                           has_touch=True, is_mobile=width < 768)
@@ -173,10 +174,12 @@ def run():
             ):
                 open_page(path)
                 button = page.locator(selector)
+                expect(button).to_be_enabled()
                 button.click()
                 assert not stops
                 button.hover()
                 page.mouse.down()
+                expect(button).to_have_attribute('data-holding', 'true')
                 page.wait_for_timeout(1400)
                 page.mouse.up()
                 assert sorted(stops) == expected, (path, stops)

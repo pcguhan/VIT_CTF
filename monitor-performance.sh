@@ -7,7 +7,7 @@ while true; do
     echo ""
     
     echo "=== Container Status ==="
-    docker-compose ps
+    docker compose ps
     echo ""
     
     echo "=== Resource Usage ==="
@@ -15,17 +15,17 @@ while true; do
     echo ""
     
     echo "=== Database Connections ==="
-    docker-compose exec -T db mysql -u${DATABASE_USER:-blackbox_user} -p${DATABASE_PASSWORD:-blackbox_password} -e "SHOW STATUS LIKE 'Threads_connected';" 2>/dev/null || echo "Cannot connect to DB"
-    docker-compose exec -T db mysql -u${DATABASE_USER:-blackbox_user} -p${DATABASE_PASSWORD:-blackbox_password} -e "SHOW STATUS LIKE 'Max_used_connections';" 2>/dev/null
+    docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mysql -u"$MARIADB_USER" "$@"' -- -e "SHOW STATUS LIKE 'Threads_connected';" 2>/dev/null || echo "Cannot connect to DB"
+    docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mysql -u"$MARIADB_USER" "$@"' -- -e "SHOW STATUS LIKE 'Max_used_connections';" 2>/dev/null
     echo ""
     
     echo "=== Redis Info ==="
-    docker-compose exec -T cache redis-cli INFO clients | grep connected_clients
-    docker-compose exec -T cache redis-cli INFO memory | grep used_memory_human
+    docker compose exec -T cache redis-cli INFO clients | grep connected_clients
+    docker compose exec -T cache redis-cli INFO memory | grep used_memory_human
     echo ""
     
     echo "=== Recent Errors (last 10 lines) ==="
-    docker-compose logs --tail=10 blackbox 2>&1 | grep -i "error\|exception\|timeout" || echo "No recent errors"
+    docker compose logs --tail=10 blackbox 2>&1 | grep -i "error\|exception\|timeout" || echo "No recent errors"
     echo ""
     
     echo "Press Ctrl+C to exit. Refreshing in 5 seconds..."

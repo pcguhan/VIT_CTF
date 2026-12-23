@@ -1,3 +1,32 @@
+## Startup credential mismatch repaired, 23 December 2026
+
+A later startup used app/database container credentials that differed from the
+saved .env and the existing MariaDB accounts. Verified .env root/app credentials
+against the stored database without printing secrets, then recreated db, blackbox
+and backup from the current Compose configuration. Database/volumes preserved.
+DATABASE_URL in .env matches DATABASE_PASSWORD and the configured database identity.
+Changing .env does not change an existing container's environment; recreate the
+services to apply it. Do not reset the DB or replace correct saved credentials
+with the stale container values.
+
+## Event reliability and security hardening, 23 December 2026
+
+The user approved all 16 recommended changes, detailed security review and all
+supported tests. Use docs/event-reliability.md and docs/security-review-2026-12-23.md
+for implementation, recovery and remaining-risk details. Local DB volume was
+absent; generated strong DB/root passwords in ignored .env and synchronized its
+URL while preserving session/flag secrets. No existing database volume deleted.
+The user explicitly selected a separate cyberarena_challenges network, ca-labs0
+bridge and CYBERARENA-LABS firewall chain; shared network untouched. Host/peer/
+internet isolation and permitted inbound access were verified in Docker Desktop's
+Linux host. Production boot service is cyberarena-lab-firewall.service; Desktop
+VM resets require reapplying and verifying host rules. User declined external
+Docker Scout metadata sharing, so OS image advisory scanning remains a gap.
+Linux backend passed 248 tests with no skips; Windows passed with two Linux shell
+skips. Rebuild app, nginx and backup together, and recreate nginx when changing
+mounted templates so they render again. Final browser runs are in artifacts.
+Legacy Stop stays disabled until its asynchronously imported hold helper attaches.
+
 ## Single-line hold label and browser/mobile verification, 22 December 2026
 
 The user now explicitly requests browser and mobile testing, superseding the
@@ -339,7 +368,7 @@ For the operator and developer handoff, see `documentation.md`; keep it aligned 
 - Docker Desktop and Compose are running the app, MariaDB, and Redis. The web image bundles React, and [CyberArena](http://localhost:8000/) binds the web port to loopback. `/health`, built assets, database, cache, admin protection, and the removed team route were checked on the deployed instance. The app connected to the Docker engine using the actual socket group.
 - The user saved credentials and admin addresses in the ignored local `.env`. A request on the deployed instance reached Google's authorization endpoint with hosted-domain hint, state, nonce, PKCE S256, and redirect URI `http://localhost:8000/auth/google/callback`. Keep credentials out of this file and all tracked files.
 - A live Google callback linked one account in MariaDB. The linked account has admin access under the configured allowlist. Browser coverage of the admin pages used a disposable admin fixture.
-- The local Docker daemon loads challenge instances on the `ctf_challenges` network. Their host ports follow `CHALLENGE_BIND_ADDRESS`, which inherits the loopback app bind here. For Roman Challenge import commands, see [README.md](README.md#import-roman-challenge).
+- The local Docker daemon loads challenge instances on the `cyberarena_challenges` network. Their host ports follow `CHALLENGE_BIND_ADDRESS`, which inherits the loopback app bind here. For Roman Challenge import commands, see [README.md](README.md#import-roman-challenge).
 - [Roman Challenge](http://localhost:8000/challenges/1) is registered once in the live catalog. The end-to-end Docker test used a disposable SQLite entrant and isolated Redis database to verify container launch, loopback binding, puzzle response, individual HMAC flag acceptance, 50 points, and cleanup. No test score was submitted to the live event. The deployed admin dashboard also returned HTML without the inherited photo.
 - Use `docker compose ps` for status, `docker compose logs --tail=60 blackbox` for app logs, and `docker compose up -d --build --wait blackbox` to redeploy. After editing OAuth environment values alone, use `docker compose up -d --force-recreate --wait blackbox`.
 

@@ -282,7 +282,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
                 self.assertIs(notification['play_sound'], sound)
                 self.emit.assert_called_once_with('notification',
                                                   {k: v for k, v in notification.items() if k != 'read'},
-                                                  namespace='/live')
+                                                  namespace='/live', to='scoreboard_authenticated')
                 self.emit.reset_mock()
 
                 path = f"/api/notifications/{notification['id']}"
@@ -297,7 +297,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
 
                 self.assertEqual(self.post(self.admin, path + '/delete').status_code, 200)
                 self.emit.assert_called_once_with('notification_deleted', {'id': notification['id']},
-                                                  namespace='/live')
+                                                  namespace='/live', to='scoreboard_authenticated')
                 self.emit.reset_mock()
                 self.assertEqual(self.player.get('/api/notifications').json['notifications'], [])
                 with app.app_context():

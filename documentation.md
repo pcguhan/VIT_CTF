@@ -1,4 +1,4 @@
-# CyberArena — project and operations handoff
+# CyberArena â€” project and operations handoff
 
 This document describes the code and deployment as of 17 December 2026 (branch `main`). It is intended for the next developer or event operator. The source code and the active deployment configuration remain the authority when they differ from this document. See [README.md](README.md) for the quick start and [AGENT.md](AGENT.md) for a compact code map and project history.
 
@@ -24,7 +24,7 @@ To preview an attached PDF as an admin, submit the correct flag on the challenge
 
 Use **Solution PDF** on the challenge form or the details step after a Docker build. Select one trusted PDF up to 10 MiB. Regular challenge files are available before solving, so keep the solution out of those uploads. Editing a challenge preserves the PDF unless you replace or remove it.
 
-During the event, participants with a recorded solve can open the PDF in a new tab or download it from the solved panel. This includes earlier solvers if the attachment is added later. Every request checks login, event status, challenge visibility, enabled status and the participant’s solve. The PDF is stored in the database table `solve_pdfs`, created automatically at startup. Treat database backups as sensitive.
+During the event, participants with a recorded solve can open the PDF in a new tab or download it from the solved panel. This includes earlier solvers if the attachment is added later. Every request checks login, event status, challenge visibility, enabled status and the participantâ€™s solve. The PDF is stored in the database table `solve_pdfs`, created automatically at startup. Treat database backups as sensitive.
 
 ## 1. What the site does
 
@@ -63,7 +63,7 @@ flowchart LR
 
 **Technology:** Python 3.11, Flask 2.3, SQLAlchemy 2.0, Flask-Login, Authlib, Flask-SocketIO, Gunicorn/gevent, Pillow, openpyxl, MariaDB 10.11, Redis 7, React 19, React Router 7 and Vite 8, built with Node 22, plus Docker Compose.
 
-Exact versions come from [requirements.txt](requirements.txt), [frontend/package-lock.json](frontend/package-lock.json) and the Docker images. The running deployment shows all of them live under **Admin → Technology versions** (section 7), which is the place to check them against vulnerability advisories.
+Exact versions come from [requirements.txt](requirements.txt), [frontend/package-lock.json](frontend/package-lock.json) and the Docker images. The running deployment shows all of them live under **Admin â†’ Technology versions** (section 7), which is the place to check them against vulnerability advisories.
 
 ## 3. Repository map
 
@@ -205,7 +205,7 @@ Access `/admin/` after signing in as an administrator.
   - **Event** (name, subtitle, description, logo) and **Scoring** (first-blood bonus, decay function) each have their own Save button.
   - **Appearance:** four-blue palette with **Navy** (default) or **Neon** framing. Dark mode sets midnight panels (#0F2854) on a deeper canvas (#060F20), with ocean actions (#1C4D8D), blue accents (#4988C4) and ice text (#BDE8F5). Light mode reverses those roles. Choose a frame style, and a font chosen from Inter, Times New Roman, sans-serif, Comic Sans, Georgia, Verdana, Trebuchet MS or Courier New. Both apply site-wide to every visitor. Palettes and fonts are defined in [static/css/terminal.css](static/css/terminal.css). The custom background CSS feature was removed.
   - **System:** timezone and backup frequency.
-- **Security → Technology versions:**
+- **Security â†’ Technology versions:**
   - A popup that reads versions live from the deployment: Python, OpenSSL, the app container's OS, MariaDB, Redis, Docker, and each service container and challenge image.
   - It also lists every pip and npm package and the bundled browser libraries.
   - **Copy as text** exports the list for advisory checks (OSV, GitHub Advisories, NVD).
@@ -216,7 +216,7 @@ Scores are individual. `services/scoring.py`, `models/submission.py`, `models/hi
 
 ## 8. Challenge containers and flags
 
-**Docker settings.** In **Admin → Docker config**, set the Docker engine, allowed images, resource limits, instance lifetimes and port range.
+**Docker settings.** In **Admin â†’ Docker config**, set the Docker engine, allowed images, resource limits, instance lifetimes and port range.
 
 - Images must exist on the selected engine.
 - A challenge's configuration specifies the image, container port, connection details and an optional flag path.
@@ -234,8 +234,8 @@ Scores are individual. `services/scoring.py`, `models/submission.py`, `models/hi
 
 **Security.** Preserve `FLAG_HMAC_SECRET` when restoring or moving the service.
 
-- **Docker API proxy.** The app has no Docker socket. It reaches Docker through the `docker-proxy` service (`tecnativa/docker-socket-proxy`) on the internal `docker_api` network, which allows only containers, images, builds, exec, networks, info and version. Volumes, swarm, plugins, secrets, registry auth and system endpoints return 403. This narrows what a compromised app can do, but container creation is still allowed, so the app remains a high-value target: keep the admin list short. For stronger isolation, point **Admin → Docker config** at a separate Docker host over TLS.
-- **Challenge containers** (`challenge_security_options` in `services/container_manager.py`, used for instances and admin test runs) start with every capability dropped except `CHALLENGE_CAPABILITIES` (default `CHOWN,DAC_OVERRIDE,FOWNER,SETGID,SETUID,NET_BIND_SERVICE,KILL`, which removes `NET_RAW`, `MKNOD` and other defaults), with `no-new-privileges`, a 256-process limit and no swap beyond the memory limit. They sit on the `ctf_challenges` bridge with inter-container traffic off.
+- **Docker API proxy.** The app has no Docker socket. It reaches Docker through the `docker-proxy` service (`tecnativa/docker-socket-proxy`) on the internal `docker_api` network, which allows only containers, images, builds, exec, networks, info and version. Volumes, swarm, plugins, secrets, registry auth and system endpoints return 403. This narrows what a compromised app can do, but container creation is still allowed, so the app remains a high-value target: keep the admin list short. For stronger isolation, point **Admin â†’ Docker config** at a separate Docker host over TLS.
+- **Challenge containers** (`challenge_security_options` in `services/container_manager.py`, used for instances and admin test runs) start with every capability dropped except `CHALLENGE_CAPABILITIES` (default `CHOWN,DAC_OVERRIDE,FOWNER,SETGID,SETUID,NET_BIND_SERVICE,KILL`, which removes `NET_RAW`, `MKNOD` and other defaults), with `no-new-privileges`, a 256-process limit and no swap beyond the memory limit. They sit on the `cyberarena_challenges` bridge with inter-container traffic off.
 - **Privilege-escalation challenges** that rely on `sudo`, `su` or SUID binaries need `CHALLENGE_NO_NEW_PRIVILEGES=false` in `.env`; the setting applies to every challenge, so prefer running such challenges on a separate Docker host.
 - **Network isolation** comes from `scripts/harden_challenge_network.sh`, which blocks outbound traffic and access to the host from the challenge bridge. It is Linux-only (iptables); `scripts/deploy.sh` runs it on every deploy, and `--install` re-applies it at boot.
 
@@ -263,7 +263,7 @@ Students on this platform study security, so treat every upload as hostile.
 
 1. The extension and magic bytes must match PNG, JPEG or WebP.
 2. The picture is then decoded with Pillow and re-encoded into a fresh file. This drops appended payloads such as HTML, JavaScript, PHP, web shells and ZIPs, along with EXIF, GPS and ICC metadata.
-3. Animated images and images larger than 4096×4096 are refused, and pictures are downscaled to 512px.
+3. Animated images and images larger than 4096Ã—4096 are refused, and pictures are downscaled to 512px.
 4. Files are stored under random names.
 5. They are served with `nosniff` and a sandboxed `default-src 'none'` Content Security Policy. The global security-header hook keeps stricter per-route policies.
 
@@ -277,7 +277,7 @@ Students on this platform study security, so treat every upload as hostile.
 
 **Admin backups:** the admin UI can create, list, download, upload and restore backups (`routes/admin.py`, `services/backup_scheduler.py`).
 
-**Hourly backups:** Compose's `backup` service runs [backup.sh](backup.sh) every hour. It writes the same flat layout as the admin backups (`backup_hourly_<time>.sql.gz` with `.json`, `_redis.rdb` and, only when uploads changed, `_uploads.tar.gz`), so these also appear in **Admin → Backups** and can be downloaded or restored there. It keeps `MAX_BACKUPS` (default 48) hourly backups and `MAX_UPLOAD_ARCHIVES` (default 6) uploads archives. Files are mode 600 and owned by the app user. Older backups in per-directory form still restore with `restore.sh`.
+**Hourly backups:** Compose's `backup` service runs [backup.sh](backup.sh) every hour. It writes the same flat layout as the admin backups (`backup_hourly_<time>.sql.gz` with `.json`, `_redis.rdb` and, only when uploads changed, `_uploads.tar.gz`), so these also appear in **Admin â†’ Backups** and can be downloaded or restored there. It keeps `MAX_BACKUPS` (default 48) hourly backups and `MAX_UPLOAD_ARCHIVES` (default 6) uploads archives. Files are mode 600 and owned by the app user. Older backups in per-directory form still restore with `restore.sh`.
 
 **Restore from the command line:** `docker exec -it blackbox-backup bash /usr/local/bin/restore.sh <backup_name>`. The backup service mounts uploads and Redis read-only, so the script prints the command for restoring uploads through the app container.
 
@@ -311,7 +311,7 @@ Back up before upgrading an older database.
 | URL | https://3-25-104-123.sslip.io (Caddy terminates HTTPS with a Let's Encrypt certificate) |
 | Instance | t3.medium, ap-southeast-2, Ubuntu 26.04, Docker and Compose |
 | SSH | Host alias `blackbox-aws` (user `ubuntu`), configured in `~/.ssh/config` with the key file |
-| Security group | Inbound 22, 80, 443 and the challenge port range 30000–30400 |
+| Security group | Inbound 22, 80, 443 and the challenge port range 30000â€“30400 |
 | Code location | Bare repo `~/blackbox.git` (the `aws` git remote). Its `post-receive` hook checks out `main` into `~/Blackbox`. |
 | Server-only files | `~/Blackbox/.env` (`FLASK_ENV=production`, Google redirect `https://3-25-104-123.sslip.io/auth/google/callback`, `CHALLENGE_HOST=3.25.104.123`, `APP_BIND_ADDRESS=127.0.0.1`, `CHALLENGE_BIND_ADDRESS=0.0.0.0`). `docker-compose.override.yml` adds Caddy and caps Redis at 256 MB. `Caddyfile` proxies to `blackbox:8000`. None of these are in Git. |
 
@@ -366,8 +366,8 @@ npm --prefix frontend run build
 | --- | --- |
 | Google button unavailable, or sign-in returns to the login page | Check `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` and a real `SECRET_KEY` of at least 32 characters. Recreate the app after `.env` changes. Check app logs. |
 | `redirect_uri_mismatch` | Register the exact callback URL, including scheme, host, port and path. |
-| "Event going on right now, you don't have access" | Exclusive Access is on and the account's email isn't on the list. Add it in Admin → CTF control, or turn the mode off. |
-| Admin page inaccessible | Check the address in `GOOGLE_ADMIN_EMAILS` and recreate the app, or check grants in Admin → Users. |
+| "Event going on right now, you don't have access" | Exclusive Access is on and the account's email isn't on the list. Add it in Admin â†’ CTF control, or turn the mode off. |
+| Admin page inaccessible | Check the address in `GOOGLE_ADMIN_EMAILS` and recreate the app, or check grants in Admin â†’ Users. |
 | Challenge link "not reachable" | Check that the instance port is inside the Docker config port range and open in the firewall or security group. Check that the link uses `http://` and the raw IP (`CHALLENGE_HOST`), not the HTTPS hostname. |
 | Challenge instance fails | Check the Docker engine, image existence and allowlist, resource and port limits, `docker compose logs blackbox`, and `docker compose logs docker-proxy` (a 403 there means the app used a Docker API section the proxy does not allow). |
 | Old `CYS{...}` flag shown | The instance predates the prefix change. Stop and restart it. |
@@ -384,7 +384,7 @@ npm --prefix frontend run build
 3. Securely transfer the environment secrets, especially the persistent `FLAG_HMAC_SECRET`, and agree who may rotate them.
 4. Transfer the AWS account access (an IAM user, not root), the EC2 key pair and the server-only files listed in section 10.
 5. Inventory Docker volumes, off-host backups, challenge images and domains. Verify a restore away from the live stack.
-6. Before an event, check the dependency versions in Admin → Technology versions against current advisories.
+6. Before an event, check the dependency versions in Admin â†’ Technology versions against current advisories.
 7. Before an event, test end to end with one admin and one player account: sign-in, Exclusive Access, challenge launch, flag submission, scoreboard update and hints.
 8. Decide whether `@vit.ac.in` access is needed, and implement and test it explicitly if so.
 

@@ -225,12 +225,15 @@ def google_callback():
 @CSRFProtection.csrf_protect()
 def logout():
     user_id = current_user.id
+    identity = current_user.get_id()
     from services.login_sessions import revoke
     try:
         revoke()
     except RedisError:
         current_app.logger.exception('Could not revoke login session')
         return 'Sign-out is temporarily unavailable. Please try again.', 503
+    from services.websocket import disconnect_identities
+    disconnect_identities({identity})
     logout_user()
     session.clear()
     log_audit_event(user_id=user_id, action='LOGOUT')

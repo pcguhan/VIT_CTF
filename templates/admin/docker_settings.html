@@ -79,13 +79,13 @@
                 <h2>Lifetimes and cleanup</h2>
                 <div class="row g-3 mb-3">
                     {% for field, label, default, minimum in [
-                        ('container_lifetime_minutes', 'Container lifetime (minutes)', 120, 5),
-                        ('revert_cooldown_minutes', 'Revert cooldown (minutes)', 5, 1),
+                        ('container_lifetime_minutes', 'Container lifetime (minutes)', 15, 5),
+                        ('revert_cooldown_minutes', 'Revert cooldown (minutes)', 5, 0),
                         ('stale_container_hours', 'Stale container age (hours)', 2, 1)
                     ] %}
                     <div class="col-md-4">
                         <label for="{{ field }}">{{ label }}</label>
-                        <input type="number" id="{{ field }}" name="{{ field }}" value="{{ docker_settings[field] or default }}" min="{{ minimum }}" required>
+                        <input type="number" id="{{ field }}" name="{{ field }}" value="{{ default if docker_settings[field] is none else docker_settings[field] }}" min="{{ minimum }}" required>
                     </div>
                     {% endfor %}
                 </div>

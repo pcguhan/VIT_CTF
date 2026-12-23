@@ -26,6 +26,8 @@ let statusCheckInterval = null;
 let statusCheckAttempts = 0;
 const maxStatusCheckAttempts = 60;  // 120 seconds max (60 * 2s intervals)
 let isPolling = false;
+let waitTimer = null;
+window.addEventListener('pagehide', () => clearTimeout(waitTimer));
 
 // Check container status on page load
 document.addEventListener('DOMContentLoaded', function() {
@@ -113,6 +115,8 @@ function startContainer() {
             // Check if it's a cooldown error with existing container
             if (data.status === 'running' && data.container) {
                 showRunning(data.container);
+            } else if (data.retry_after) {
+                waitForSlot(data.retry_after);
             } else {
                 showError(data.error || 'Failed to start container');
             }
@@ -120,8 +124,23 @@ function startContainer() {
     })
     .catch(error => {
         console.error('Failed to start container:', error);
-        showError('Failed to start container: ' + error.message);
+        setTimeout(checkContainerStatus, 3000);
     });
+}
+
+function waitForSlot(seconds) {
+    clearTimeout(waitTimer);
+    showStarting();
+    const panel = document.getElementById('container-status');
+    const label = panel.querySelector('small');
+    if (label) label.textContent = 'All instances are in use. Waiting for a free slot?';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn btn-outline-secondary mt-3';
+    cancel.textContent = 'Stop waiting';
+    cancel.onclick = () => { clearTimeout(waitTimer); showStartButton(); };
+    panel.append(cancel);
+    waitTimer = setTimeout(startContainer, Math.max(1, Math.min(Number(seconds), 60)) * (1 + Math.random()) * 1000);
 }
 
 function stopContainer() {
@@ -414,7 +433,7 @@ function showRunning(container) {
         
         ${showControls ? `
         <div class="d-grid gap-2">
-            <button type="button" id="stop-container-button" class="btn ca-stop-button" aria-description="Hold for 1.2 seconds to confirm. Use the mouse, touch, Space or Enter. Release to cancel.">
+            <button type="button" id="stop-container-button" class="btn ca-stop-button" disabled aria-description="Hold for 1.2 seconds to confirm. Use the mouse, touch, Space or Enter. Release to cancel.">
                 <span class="ca-stop-label"><span class="ca-stop-action">Stop</span><span class="ca-hold-hint" aria-hidden="true">Hold to confirm</span></span>
             </button>
             <button class="btn btn-outline-secondary btn-sm" onclick="checkContainerStatus()" title="Refresh status">
@@ -442,7 +461,10 @@ function showRunning(container) {
     const stopControl = statusDiv.querySelector('#stop-container-button');
     if (stopControl) {
         stopHoldReady.then(({ attachHoldToConfirm }) => {
-            if (stopControl.isConnected) releaseStopHold = attachHoldToConfirm(stopControl, stopContainer);
+            if (stopControl.isConnected) {
+                releaseStopHold = attachHoldToConfirm(stopControl, stopContainer);
+                stopControl.disabled = false;
+            }
         });
     }
 

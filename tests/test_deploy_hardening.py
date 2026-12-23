@@ -82,7 +82,7 @@ class ChallengeContainerConfinement(AdminClientMixin, unittest.TestCase):
         self.assertEqual(options['memswap_limit'], '256m')
         # Unchanged behaviour from before the hardening.
         self.assertEqual(options['pids_limit'], 256)
-        self.assertEqual(options['network'], 'ctf_challenges')
+        self.assertEqual(options['network'], 'cyberarena_challenges')
         self.assertEqual(options['ports'], {'8000/tcp': ('127.0.0.1', 30000)})
 
     def test_no_new_privileges_can_be_disabled_for_privesc_challenges(self):
@@ -180,7 +180,9 @@ class HourlyBackupScript(AdminClientMixin, unittest.TestCase):
         self.assertEqual(len(dumps), 2)
         self.assertEqual(dumps[0], 'backup_hourly_20200101_010000.sql.gz')
         newest = dumps[1].removesuffix('.sql.gz')
-        self.assertEqual(self.names('backup_hourly_*_uploads.tar.gz'), [f'{newest}_uploads.tar.gz'])
+        # The older retained SQL dump still needs its uploads; retention cannot discard them.
+        self.assertEqual(self.names('backup_hourly_*_uploads.tar.gz'),
+                         ['backup_hourly_20200101_010000_uploads.tar.gz', f'{newest}_uploads.tar.gz'])
         self.assertEqual(self.names('*.partial'), [])
         with gzip.open(self.backups / f'{newest}.sql.gz', 'rt') as dump:
             self.assertIn('INSERT INTO users', dump.read())

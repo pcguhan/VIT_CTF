@@ -1,31 +1,32 @@
 # Runtime dependencies. Theme and photo assets are served locally; no extra UI package is required.
-Flask==2.3.3
-Flask-SQLAlchemy==3.0.5
-Flask-Login==0.6.2
-Flask-WTF==1.1.1
-Flask-SocketIO==5.3.4
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+Flask-SocketIO==5.7.3
 Flask-Migrate==4.0.5
-PyMySQL==1.1.0
+PyMySQL==1.2.4
 SQLAlchemy>=2.0.41,<2.1
 Authlib==1.9.10
 requests>=2.32,<3
 redis==5.0.0
-flask-caching==2.0.2
-python-socketio==5.9.0
-python-engineio==4.7.1
+flask-caching==2.5.1
+python-socketio==5.20.0
+python-engineio==4.15.3
 eventlet>=0.40.0
 gevent>=25.5.1
 gevent-websocket==0.10.1
 dnspython>=2.7.0
-Werkzeug==2.3.7
+Werkzeug==3.1.9
 WTForms==3.0.1
-python-dotenv==1.0.0
+python-dotenv==1.2.4
 python-dateutil==2.8.2
-gunicorn==21.2.0; platform_system != "Windows"
+gunicorn==27.0.1; platform_system != "Windows"
+packaging==26.4
 pytz==2024.1
 APScheduler==3.10.4
 docker==7.1.0
 PyYAML==6.0.2
-Pillow==11.3.0
+Pillow==13.0.0
 openpyxl==3.1.5
 defusedxml==0.7.1

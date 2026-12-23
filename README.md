@@ -92,7 +92,7 @@ Routine operations:
 
 | Situation | Command |
 | --- | --- |
-| After a code change | `docker compose up -d --build --wait blackbox` |
+| After a code change | `docker compose up -d --build --wait blackbox nginx backup` |
 | After changing `.env` only | `docker compose up -d --force-recreate --wait blackbox` |
 | View app logs | `docker compose logs --tail=60 blackbox` |
 
@@ -211,3 +211,5 @@ For a real event:
 ## License
 
 [GNU General Public License v3.0](LICENSE)
+
+For instance capacity, dedicated-network firewall setup, log limits and complete backup recovery, see [Event reliability](docs/event-reliability.md).

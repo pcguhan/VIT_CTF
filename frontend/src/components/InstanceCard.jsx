@@ -48,7 +48,7 @@ function formatCountdown(seconds) {
 }
 
 export default function InstanceCard({ challengeId }) {
-  const { status, action, error, running, connection, secondsLeft, start, restart, stop } = useInstanceState(challengeId);
+  const { status, action, error, running, connection, secondsLeft, start, restart, stop, waiting, cancelWait } = useInstanceState(challengeId);
   const starting = status === 'starting';
   const busy = starting || Boolean(action);
 
@@ -83,11 +83,12 @@ export default function InstanceCard({ challengeId }) {
           </>
         ) : (
           <>
-            <p className="challenge-muted">Connection details appear once the instance is running</p>
+            <p className="challenge-muted" role="status">{waiting ? 'All instances are in use. Waiting for a free slot…' : 'Connection details appear once the instance is running'}</p>
             <Button variant="primary" onClick={start} disabled={busy}>
               <Play size={16} strokeWidth={1.5} aria-hidden="true" />
               {starting ? 'Starting…' : 'Start instance'}
             </Button>
+            {waiting && <Button variant="outline" onClick={cancelWait}>Stop waiting</Button>}
           </>
         )}
       </div>

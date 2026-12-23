@@ -13,6 +13,7 @@ async function request(path, options = {}) {
   if (!response.ok || data?.success === false || !isJson) {
     const error = new Error(data?.message || data?.error || 'The request could not be completed.');
     error.status = response.status;
+    error.retryAfter = data?.retry_after;
     throw error;
   }
   return data;
@@ -20,9 +21,10 @@ async function request(path, options = {}) {
 
 export const apiClient = {
   get: request,
-  post(path, data = {}) {
+  post(path, data = {}, options = {}) {
     return request(path, {
       method: 'POST',
+      ...options,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });

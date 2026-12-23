@@ -421,11 +421,12 @@ def submit_flag(challenge_id):
                 'points': points,
                 'timestamp': datetime.utcnow().isoformat()
             }
-            WebSocketService.emit_new_solve(solve_data)
+            if challenge.is_visible and challenge.is_enabled:
+                WebSocketService.emit_new_solve(solve_data)
 
             # Update challenge points (may have changed)
             new_points = challenge.get_current_points()
-            if new_points != points:
+            if challenge.is_visible and challenge.is_enabled and new_points != points:
                 WebSocketService.emit_challenge_update({
                     'id': challenge.id,
                     'name': challenge.name,

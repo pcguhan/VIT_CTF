@@ -29,6 +29,7 @@ env.bak/
 venv.bak/
 .venv
 .venv312
+.venv-test/
 # Flask
 instance/
 .webassets-cache
@@ -79,6 +80,9 @@ files/
 # Node modules 
 node_modules/
 artifacts/ui/
+artifacts/.env.*
+artifacts/*-audit*.json
+artifacts/*-cves.sarif
 package-lock.json
 !frontend/package-lock.json
 yarn.lock

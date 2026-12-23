@@ -146,6 +146,7 @@ class BackupScheduler:
                 sql_dump.append("SET FOREIGN_KEY_CHECKS=0;")
                 
                 for table in tables:
+                    table = table.replace('`', '``')
                     # Get CREATE TABLE statement
                     cursor.execute(f"SHOW CREATE TABLE `{table}`")
                     create_table = cursor.fetchone()[1]
@@ -165,19 +166,9 @@ class BackupScheduler:
                         sql_dump.append(f"INSERT INTO `{table}` ({column_list}) VALUES")
                         
                         for i, row in enumerate(rows):
-                            values = []
-                            for value in row:
-                                if value is None:
-                                    values.append('NULL')
-                                elif isinstance(value, (int, float)):
-                                    values.append(str(value))
-                                elif isinstance(value, bytes):
-                                    values.append(f"'{value.decode('utf-8', errors='replace')}'")
-                                else:
-                                    # Escape single quotes
-                                    escaped = str(value).replace("'", "''")
-                                    values.append(f"'{escaped}'")
-                            
+                            from services.sql_backup import dump_value
+                            values = [dump_value(conn, value) for value in row]
+
                             row_sql = f"({', '.join(values)})"
                             if i < len(rows) - 1:
                                 row_sql += ","
@@ -312,9 +303,8 @@ class BackupScheduler:
                 # companion names from the backup name instead. The uploads archive and
                 # Redis snapshot were never removed before, and filled the disk.
                 name = backup_file.name.removesuffix('.sql.gz')
-                for companion in (f'{name}.json', f'{name}_uploads.tar.gz', f'{name}_redis.rdb'):
-                    (backup_dir / companion).unlink(missing_ok=True)
-                backup_file.unlink(missing_ok=True)
+                from scripts.backup_sets import delete_set
+                delete_set(backup_dir, name)
 
                 logger.info(f"Removed old automatic backup: {backup_file.name}")
         

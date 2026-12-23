@@ -1,7 +1,16 @@
+x-logging: &capped-logs
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
 services:
   blackbox:
     container_name: blackbox-ctf
-    build: .
+    logging: *capped-logs
+    build:
+      context: .
+      target: release
     restart: unless-stopped
     # The app talks to Docker through docker-proxy, so it no longer needs the
     # host's docker group.
@@ -17,7 +26,7 @@ services:
     environment:
       - FLASK_ENV=${FLASK_ENV:-development}
       - SECRET_KEY=${SECRET_KEY:-change-this-secret-key-in-production}
-      - DATABASE_URL=mysql+pymysql://${DATABASE_USER:-blackbox_user}:${DATABASE_PASSWORD:-blackbox_password}@db:3306/${DATABASE_NAME:-ctf_platform}
+      - DATABASE_URL=mysql+pymysql://${DATABASE_USER:-blackbox_user}:${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}@db:3306/${DATABASE_NAME:-ctf_platform}
       - REDIS_URL=redis://cache:6379/0
       - UPLOAD_FOLDER=/var/uploads
       - MAX_UPLOAD_SIZE=${MAX_UPLOAD_SIZE:-10737483776}
@@ -42,6 +51,7 @@ services:
       # Challenge ports are what participants connect to, so they stay public by default.
       - CHALLENGE_BIND_ADDRESS=${CHALLENGE_BIND_ADDRESS:-0.0.0.0}
       - CHALLENGE_HOST=${CHALLENGE_HOST:-}
+      - CHALLENGE_START_CONCURRENCY=${CHALLENGE_START_CONCURRENCY:-8}
       # Hardening applied to every participant challenge container. See documentation.md.
       - CHALLENGE_NO_NEW_PRIVILEGES=${CHALLENGE_NO_NEW_PRIVILEGES:-true}
       - CHALLENGE_CAPABILITIES=${CHALLENGE_CAPABILITIES:-CHOWN,DAC_OVERRIDE,FOWNER,SETGID,SETUID,NET_BIND_SERVICE,KILL}
@@ -76,6 +86,7 @@ services:
   # system-wide endpoints and registry auth are refused with 403.
   docker-proxy:
     container_name: blackbox-docker-proxy
+    logging: *capped-logs
     image: tecnativa/docker-socket-proxy:v0.4.2
     restart: unless-stopped
     environment:
@@ -132,6 +143,7 @@ services:
   # Obtains and renews the Let's Encrypt certificate via nginx's port-80 webroot.
   certbot:
     container_name: blackbox-certbot
+    logging: *capped-logs
     image: certbot/certbot:v4.0.0
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/opt/cyberarena/run.sh"]
@@ -151,7 +163,10 @@ services:
 
   nginx:
     container_name: blackbox-nginx
-    image: nginx:stable-alpine
+    logging: *capped-logs
+    build:
+      context: .
+      target: public-assets
     restart: always
     ports:
       - "80:80"
@@ -193,12 +208,13 @@ services:
 
   db:
     container_name: blackbox-db
+    logging: *capped-logs
     image: mariadb:10.11
     restart: always
     environment:
-      - MARIADB_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-root_password}
+      - MARIADB_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       - MARIADB_USER=${DATABASE_USER:-blackbox_user}
-      - MARIADB_PASSWORD=${DATABASE_PASSWORD:-blackbox_password}
+      - MARIADB_PASSWORD=${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
       - MARIADB_DATABASE=${DATABASE_NAME:-ctf_platform}
       - MARIADB_AUTO_UPGRADE=1
     volumes:
@@ -226,6 +242,7 @@ services:
 
   cache:
     container_name: blackbox-cache
+    logging: *capped-logs
     image: redis:7-alpine
     restart: always
     volumes:
@@ -250,20 +267,22 @@ services:
 
   backup:
     container_name: blackbox-backup
+    logging: *capped-logs
     build:
       context: .
       dockerfile: conf/backup/Dockerfile
     restart: unless-stopped
     environment:
       - DATABASE_USER=${DATABASE_USER:-blackbox_user}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD:-blackbox_password}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
       - DATABASE_NAME=${DATABASE_NAME:-ctf_platform}
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-root_password}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       - DB_HOST=db
       - BACKUP_FOLDER=/var/backups/cyberarena
       - MAX_BACKUPS=${MAX_BACKUPS:-48}
       - MAX_UPLOAD_ARCHIVES=${MAX_UPLOAD_ARCHIVES:-6}
       - BACKUP_OWNER=1001
+      - MIN_FREE_MB=${MIN_FREE_MB:-5120}
     volumes:
       - backups:/var/backups/cyberarena
       - uploads:/var/uploads:ro
@@ -274,14 +293,36 @@ services:
       backup-storage:
         condition: service_completed_successfully
       db:
-        condition: service_started
+        condition: service_healthy
       cache:
-        condition: service_started
+        condition: service_healthy
+      blackbox:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "test -s /var/run/crond.pid && kill -0 $$(cat /var/run/crond.pid)"]
+      test: ["CMD-SHELL", "find /var/backups/cyberarena/last_success -mmin -130 -type f | grep -q ."]
+      start_period: 10m
       interval: 30s
       timeout: 5s
       retries: 3
+
+  backup-restore:
+    profiles: ["maintenance"]
+    build:
+      context: .
+      dockerfile: conf/backup/Dockerfile
+    entrypoint: ["/bin/bash", "/usr/local/bin/restore.sh"]
+    environment:
+      - DATABASE_USER=${DATABASE_USER:-blackbox_user}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      - DATABASE_NAME=${DATABASE_NAME:-ctf_platform}
+      - BACKUP_FOLDER=/var/backups/cyberarena
+      - RESET_REDIS_ON_RESTORE=1
+    volumes:
+      - backups:/var/backups/cyberarena
+      - uploads:/var/uploads
+    networks:
+      internal:
 
 volumes:
   mysql_data:
@@ -312,6 +353,6 @@ networks:
   docker_api:
     driver: bridge
     internal: true
-# Challenge containers use the separate "ctf_challenges" network, which the app
+# Challenge containers use the separate "cyberarena_challenges" network, which the app
 # creates on demand (services/container_manager.py) and the host firewall locks
 # down (scripts/harden_challenge_network.sh). The app is deliberately not on it.

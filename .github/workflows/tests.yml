@@ -24,6 +24,7 @@ jobs:
       - name: Run test suite
         env:
           FLASK_ENV: testing
+          DATABASE_PASSWORD: isolated-test-password
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
   frontend:
@@ -32,11 +33,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [browser_arena, browser_ui, browser_competition]
+        suite: [browser_arena, browser_ui, browser_competition, browser_hold_stop, browser_capacity_wait, browser_ui_current]
     env:
       FLASK_ENV: testing
       PLAYWRIGHT_CHANNEL: chromium
       UI_BASE_URL: http://127.0.0.1:5050
+      DATABASE_PASSWORD: isolated-test-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

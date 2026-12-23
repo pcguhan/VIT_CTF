@@ -266,53 +266,6 @@ class RateLimiter:
         return decorator
 
 
-class SQLInjectionProtection:
-    """SQL Injection protection utilities"""
-    
-    @staticmethod
-    def is_sql_injection_attempt(value):
-        """
-        Basic SQL injection pattern detection
-        Note: This is a secondary defense. Primary defense is parameterized queries.
-        """
-        if not isinstance(value, str):
-            return False
-        
-        # Common SQL injection patterns
-        patterns = [
-            r"(\bUNION\b.*\bSELECT\b)",
-            r"(\bSELECT\b.*\bFROM\b)",
-            r"(\bINSERT\b.*\bINTO\b)",
-            r"(\bUPDATE\b.*\bSET\b)",
-            r"(\bDELETE\b.*\bFROM\b)",
-            r"(\bDROP\b.*\bTABLE\b)",
-            r"(;.*--)",
-            r"(\/\*.*\*\/)",
-            r"(\bEXEC\b|\bEXECUTE\b)",
-            r"(\bxp_\w+)",
-            r"(\bsp_\w+)",
-        ]
-        
-        value_upper = value.upper()
-        
-        for pattern in patterns:
-            if re.search(pattern, value_upper, re.IGNORECASE):
-                current_app.logger.warning(f"Potential SQL injection attempt detected: {value[:50]}")
-                return True
-        
-        return False
-    
-    @staticmethod
-    def validate_safe_input(value, field_name="input"):
-        """
-        Validate input doesn't contain SQL injection patterns
-        """
-        if SQLInjectionProtection.is_sql_injection_attempt(value):
-            return False, f"Invalid {field_name}: contains forbidden patterns"
-        
-        return True, None
-
-
 class XSSProtection:
     """XSS protection utilities"""
     
@@ -356,6 +309,13 @@ class XSSProtection:
 
 def init_security(app):
     """Initialize security features for the Flask app"""
+    @app.before_request
+    def bound_declared_body():
+        # Enforce known body sizes even when an auth redirect never reads the body.
+        limit = request.max_content_length
+        if limit is not None and request.content_length is not None and request.content_length > limit:
+            from flask import abort
+            abort(413)
     
     # Add security headers to all responses
     @app.after_request
@@ -366,18 +326,5 @@ def init_security(app):
     @app.context_processor
     def inject_csrf_token():
         return dict(csrf_token=CSRFProtection.generate_csrf_token)
-    
-    # Log security events
-    @app.before_request
-    def log_security_events():
-        # Log suspicious requests
-        if request.method == 'POST':
-            # Check for SQL injection in form data
-            for key, value in request.form.items():
-                if isinstance(value, str) and SQLInjectionProtection.is_sql_injection_attempt(value):
-                    app.logger.warning(
-                        f"Potential SQL injection from {request.remote_addr} "
-                        f"in field '{key}' on {request.path}"
-                    )
     
     app.logger.info("Security features initialized")

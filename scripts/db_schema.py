@@ -72,6 +72,11 @@ def ensure_docker_schema():
     ]
     
     db.create_all()
+    from models.container import ContainerInstance
+    with db.engine.begin() as conn:
+        for index in ContainerInstance.__table__.indexes:
+            if index.columns.keys() == ['status']:
+                index.create(conn, checkfirst=True)
     with db.engine.begin() as conn:
         normalize_challenge_categories(conn)
     # Existing MariaDB installations used a signed 32-bit byte count.
@@ -134,10 +139,6 @@ def ensure_docker_schema():
             changed = True
         if not hasattr(cfg, 'max_concurrent_containers') or cfg.max_concurrent_containers is None:
             cfg.max_concurrent_containers = 50
-            changed = True
-        # Update old default values to new defaults
-        if getattr(cfg, 'container_lifetime_minutes', None) == 120:
-            cfg.container_lifetime_minutes = 15
             changed = True
         if changed:
             db.session.commit()

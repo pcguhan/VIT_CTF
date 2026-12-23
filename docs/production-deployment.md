@@ -150,7 +150,7 @@ docker system df
 ```
 
 Size for the actual challenge workload. A small pilot could start planning around
-4 vCPU, 8–16 GiB RAM and SSD storage; this is not a tested capacity guarantee. The
+4 vCPU, 8â€“16 GiB RAM and SSD storage; this is not a tested capacity guarantee. The
 current Redis command permits up to 2 GiB for data, MariaDB configures a 512 MiB
 InnoDB buffer pool, and each active challenge adds resource demand. Builds need
 additional headroom. Thirty instances capped at 256 MiB can consume 7.5 GiB for
@@ -201,7 +201,7 @@ web server itself to be public. See
 | TCP 443 | Participants, or IT proxy only for an origin | Website HTTPS |
 | TCP 80 | Reachable by the CA for topology A | ACME validation and normal HTTP redirect |
 | TCP 22 | Admin VPN/bastion/named networks only | SSH |
-| Example TCP 30000–30400 | Intended participant networks | Allocated challenge services |
+| Example TCP 30000â€“30400 | Intended participant networks | Allocated challenge services |
 | TCP 8000 | Loopback only | Application origin and server-local health |
 | TCP 3306, 6379, 2375, 2376 | No public publication | DB, Redis and Docker engine interfaces |
 
@@ -540,13 +540,13 @@ Before starting participant instances on Linux:
 ```bash
 cd /srv/cyberarena
 sudo bash scripts/harden_challenge_network.sh --install
-sudo systemctl status ctf-challenge-firewall.service
-docker network inspect ctf_challenges
+sudo systemctl status cyberarena-lab-firewall.service
+docker network inspect cyberarena_challenges
 sudo iptables -S DOCKER-USER
-sudo iptables -S CTF-CHALLENGES
+sudo iptables -S CYBERARENA-LABS
 ```
 
-The script creates `ctf_challenges` on bridge `ctf-chal0`, disables inter-container
+The script creates `cyberarena_challenges` on bridge `ca-labs0`, disables inter-container
 communication, blocks new outbound traffic to host/other networks/internet and
 permits replies to participant connections. It installs a boot unit. If an old
 network has incompatible settings and attached containers, it refuses replacement;
@@ -641,7 +641,7 @@ Do not announce availability until the selected topology passes these checks.
 
 The dedicated backup image installs cron/Redis tools during build. Runtime needs
 no package download. Its root-readable environment snapshot supplies credentials
-to cron. The health check confirms the scheduler process, not successful backups.
+to cron. The health check checks successful backup freshness, not just the scheduler process. See [event reliability](event-reliability.md).
 
 ```bash
 docker compose exec -T backup /bin/bash /usr/local/bin/backup.sh
@@ -690,16 +690,13 @@ not a startup command. Stop application writes and automated backups in the plan
 window, preserve current state, and follow the rehearsal-approved sequence.
 Restoring SQL does not reset MariaDB's initialized users/passwords.
 
-**Current restore limitations:** the backup service mounts uploads and Redis
-read-only. `restore.sh` can restore SQL and then report uploads/Redis skipped; its
-final success message does not prove full recovery. Restore uploads through an
-explicitly writable recovery mount with correct ownership after reviewing the
-operation. The script can print a separate destructive uploads command; do not
-execute it without verifying the selected archive and backup of current files.
-
-Redis uses AOF, so copying only `dump.rdb` into an existing AOF volume is not a full
-Redis recovery plan. Rehearse the selected restore/reset method separately. Redis
-also holds login-session state; rebuilding it can require users to sign in again.
+**Restore workflow:** the normal backup service mounts uploads read-only. Use the
+maintenance-only `backup-restore` service after stopping application writes and
+automatic backups. It validates the SQL archive and required uploads archive
+before replacing data; failures are reported explicitly. See
+[event reliability and restore rehearsal](event-reliability.md#restore-rehearsal).
+Redis is cleared during this maintenance restore, invalidating old login sessions
+and caches. Old Redis snapshots are not reinstated. Users must sign in again.
 
 Old container IDs/instances do not migrate with SQL. Reconcile database instance
 records with the destination engine, restore approved images and recreate instances
@@ -745,7 +742,7 @@ update process. Avoid a DB-image upgrade during an emergency app rollback.
 
 ```bash
 # Reviewed application update, after backup:
-docker compose up -d --build --wait --wait-timeout 180 blackbox
+docker compose up -d --build --wait --wait-timeout 300 blackbox nginx backup
 
 # Backup script/image changes:
 docker compose up -d --build --wait --wait-timeout 180 backup

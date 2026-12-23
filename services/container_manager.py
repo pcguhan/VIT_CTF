@@ -9,6 +9,11 @@ import hashlib
 import tempfile
 import json
 import platform
+import time
+from weakref import WeakKeyDictionary
+from contextlib import contextmanager
+from threading import RLock, BoundedSemaphore
+from uuid import uuid4
 from datetime import datetime, timedelta
 from math import ceil
 from pathlib import Path
@@ -25,22 +30,36 @@ from utils.flag_hmac import DEFAULT_FLAG_PREFIX, generate_hmac_flag
 # containers on it cannot talk to each other (enable_icc=false), and the host
 # firewall (scripts/harden_challenge_network.sh) blocks outbound traffic and the
 # cloud metadata address from this bridge by its fixed interface name.
-CHALLENGE_NETWORK = 'ctf_challenges'
-CHALLENGE_BRIDGE = 'ctf-chal0'
+CHALLENGE_NETWORK = 'cyberarena_challenges'
+CHALLENGE_BRIDGE = 'ca-labs0'
 CHALLENGE_NETWORK_OPTIONS = {
     'com.docker.network.bridge.name': CHALLENGE_BRIDGE,
     'com.docker.network.bridge.enable_icc': 'false',
 }
 
 
+_network_checks = WeakKeyDictionary()
+_network_lock = RLock()
+
+
 def ensure_challenge_network(client):
-    """Create the isolated challenge network if it does not exist yet."""
-    try:
-        return client.networks.get(CHALLENGE_NETWORK)
-    except docker.errors.NotFound:
-        return client.networks.create(
-            CHALLENGE_NETWORK, driver='bridge', options=CHALLENGE_NETWORK_OPTIONS,
-            labels={'ctf.role': 'challenges'})
+    """Check isolation once a minute, and create only the configured network."""
+    with _network_lock:
+        cached = _network_checks.get(client)
+        if cached and time.monotonic() - cached[0] < 60:
+            return cached[1]
+        try:
+            network = client.networks.get(CHALLENGE_NETWORK)
+        except docker.errors.NotFound:
+            network = client.networks.create(CHALLENGE_NETWORK, driver='bridge',
+                options=CHALLENGE_NETWORK_OPTIONS, labels={'ctf.role': 'challenges'})
+        attrs = network.attrs
+        if isinstance(attrs, dict):
+            options = attrs.get('Options') or {}
+            if any(options.get(key) != value for key, value in CHALLENGE_NETWORK_OPTIONS.items()):
+                raise RuntimeError('Challenge network isolation settings do not match; run the host firewall setup.')
+        _network_checks[client] = (time.monotonic(), network)
+        return network
 
 
 def challenge_security_options(config, settings=None) -> dict:
@@ -53,6 +72,7 @@ def challenge_security_options(config, settings=None) -> dict:
     options = {
         'cap_drop': ['ALL'],
         'cap_add': list(config.get('CHALLENGE_CAPABILITIES') or []),
+        'log_config': docker.types.LogConfig(type='json-file', config={'max-size': '1m', 'max-file': '2'}),
     }
     if config.get('CHALLENGE_NO_NEW_PRIVILEGES', True):
         options['security_opt'] = ['no-new-privileges:true']
@@ -75,6 +95,71 @@ class ContainerOrchestrator:
     def __init__(self):
         self.docker_client = None
         self._client_initialized = False
+        self._lifecycle_lock = RLock()
+        self._start_semaphore = None
+
+    @contextmanager
+    def admission(self):
+        """Serialize short reservations; Docker calls must stay outside this block."""
+        with self._lifecycle_lock:
+            settings = (DockerSettings.query.order_by(DockerSettings.id)
+                        .with_for_update().populate_existing().first())
+            try:
+                yield settings
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                raise
+
+    @contextmanager
+    def start_slots(self):
+        if self._start_semaphore is None:
+            self._start_semaphore = BoundedSemaphore(current_app.config['CHALLENGE_START_CONCURRENCY'])
+        with self._start_semaphore:
+            yield
+
+    def retire_instance(self, instance_id, expected_status=None, reason='Container stopped', *, force_remove=False):
+        """Retain the reservation until Docker confirms removal; failures remain retryable."""
+        if self.docker_client is None:
+            self._ensure_docker_client()
+        if not self.docker_client:
+            return False
+        DockerSettings.get_config()
+        with self.admission():
+            instance = db.session.get(ContainerInstance, instance_id, populate_existing=True)
+            if instance is None or (expected_status is not None and instance.status != expected_status):
+                return False
+            name = instance.container_name
+            identifier = name if instance.container_id.startswith('starting_') else instance.container_id
+            instance.status = 'stopping'
+        try:
+            container = self.docker_client.containers.get(identifier)
+            if container.status not in ('exited', 'dead', 'created'):
+                container.stop(timeout=10)
+            if force_remove:
+                container.remove(force=True)
+            else:
+                container.remove()
+        except docker.errors.NotFound:
+            pass
+        except Exception:
+            current_app.logger.exception('Could not remove challenge container %s', name)
+            return False
+        with self.admission():
+            instance = db.session.get(ContainerInstance, instance_id, populate_existing=True)
+            if instance is None:
+                return True
+            instance.status = 'stopped'
+            instance.stopped_at = datetime.utcnow()
+            instance.error_message = reason
+            session_id = instance.session_id
+        self._log_event(instance_id, 'stopped', reason, event_type='stop')
+        try:
+            cache_service.delete(f'container_session:{session_id}')
+            cache_service.delete(f'dynamic_flag:{session_id}')
+        except Exception:
+            current_app.logger.warning('Could not clear retired instance cache', exc_info=True)
+        return True
     
     def _ensure_docker_client(self):
         """Ensure Docker client is initialized (lazy initialization)"""
@@ -176,107 +261,103 @@ class ContainerOrchestrator:
             if not challenge.docker_enabled or not challenge.docker_image:
                 return {'success': False, 'error': 'This challenge does not support containers'}
             
-            DockerSettings.get_config()  # Initialize the settings row if needed.
-            # Serialize admission across challenges and workers until the port is reserved.
-            settings = (
-                DockerSettings.query.order_by(DockerSettings.id)
-                .with_for_update().populate_existing().first()
-            )
-            
-            # Check if image is allowed
-            if not settings.is_image_allowed(challenge.docker_image):
-                return {
-                    'success': False,
-                    'error': 'This Docker image is not in the allowed repositories'
-                }
-            
-            # Use a locking read to see starts committed while this request waited for the settings row.
-            active_instances = ContainerInstance.query.filter(
-                ContainerInstance.status.in_(['starting', 'running'])
-            ).with_for_update().populate_existing().all()
-            user_instances = [instance for instance in active_instances if instance.user_id == user_id]
-            existing_count = len(user_instances)
-            user_limit = settings.max_containers_per_user
-            if user_limit is not None and existing_count >= user_limit:
-                instance_label = 'instance' if existing_count == 1 else 'instances'
-                return {
-                    'success': False,
-                    'error': (
-                        f'You already have {existing_count} active {instance_label}. Stop one first.'
-                        if user_instances else 'Starting challenge instances is currently disabled.'
-                    ),
-                    'existing_challenge_id': user_instances[0].challenge_id if user_instances else None
-                }
-
-            existing_container = next((
-                instance for instance in user_instances if instance.challenge_id == challenge.id
-            ), None)
-            
-            if existing_container:
-                if existing_container.status == 'starting':
+            DockerSettings.get_config()
+            db.session.rollback()  # Release this request's connection before admission waits.
+            with self.admission() as settings:
+                challenge = db.session.get(Challenge, challenge_id, populate_existing=True)
+                if not challenge or not challenge.docker_enabled or not challenge.docker_image:
+                    return {'success': False, 'error': 'This challenge does not support containers'}
+                # Check if image is allowed
+                if not settings.is_image_allowed(challenge.docker_image):
                     return {
                         'success': False,
-                        'error': 'An instance for this challenge is already starting.',
-                        'status': 'starting'
+                        'error': 'This Docker image is not in the allowed repositories'
                     }
-                # Check revert cooldown
-                if existing_container.last_revert_time:
-                    cooldown_end = existing_container.last_revert_time + timedelta(
-                        minutes=settings.revert_cooldown_minutes
-                    )
-                    if datetime.utcnow() < cooldown_end:
-                        remaining = (cooldown_end - datetime.utcnow()).total_seconds()
+            
+                # Use a locking read to see starts committed while this request waited for the settings row.
+                active_instances = ContainerInstance.query.filter(
+                    ContainerInstance.status.in_(['starting', 'running', 'stopping'])
+                ).with_for_update().populate_existing().all()
+                user_instances = [instance for instance in active_instances if instance.user_id == user_id]
+                existing_count = len(user_instances)
+                user_limit = settings.max_containers_per_user
+                if user_limit is not None and existing_count >= user_limit:
+                    instance_label = 'instance' if existing_count == 1 else 'instances'
+                    return {
+                        'success': False,
+                        'error': (
+                            f'You already have {existing_count} active {instance_label}. Stop one first.'
+                            if user_instances else 'Starting challenge instances is currently disabled.'
+                        ),
+                        'existing_challenge_id': user_instances[0].challenge_id if user_instances else None
+                    }
+
+                existing_container = next((
+                    instance for instance in user_instances if instance.challenge_id == challenge.id
+                ), None)
+
+                if existing_container:
+                    if existing_container.status == 'starting':
                         return {
                             'success': False,
-                            'error': f'Please wait {int(remaining)} seconds before reverting',
-                            'status': 'cooldown',
-                            'remaining_seconds': int(remaining)
+                            'error': 'An instance for this challenge is already starting.',
+                            'status': 'starting'
                         }
+                    # Check revert cooldown
+                    if existing_container.last_revert_time:
+                        cooldown_end = existing_container.last_revert_time + timedelta(
+                            minutes=settings.revert_cooldown_minutes
+                        )
+                        if datetime.utcnow() < cooldown_end:
+                            remaining = (cooldown_end - datetime.utcnow()).total_seconds()
+                            return {
+                                'success': False,
+                                'error': f'Please wait {int(remaining)} seconds before reverting',
+                                'status': 'cooldown',
+                                'remaining_seconds': int(remaining)
+                            }
                 
-                return {
-                    'success': False,
-                    'error': 'Container already running. Use revert to restart.',
-                    'status': 'running',
-                    'container': existing_container.to_dict()
-                }
+                    return {
+                        'success': False,
+                        'error': 'Container already running. Use revert to restart.',
+                        'status': 'running',
+                        'container': existing_container.to_dict()
+                    }
 
-            global_limit = settings.max_concurrent_containers
-            if global_limit is not None and len(active_instances) >= global_limit:
-                return {
-                    'success': False,
-                    'error': 'The server has reached its challenge instance limit. Please try again later.'
-                }
+                global_limit = settings.max_concurrent_containers
+                if global_limit is not None and len(active_instances) >= global_limit:
+                    return {
+                        'success': False,
+                        'error': 'The server has reached its challenge instance limit.', 'retry_after': 10
+                    }
 
-            port = self._get_available_port(settings)
-            if port is None:
-                return {'success': False, 'error': 'No available ports in range. Please try again later.'}
+                port = self._get_available_port(settings)
+                if port is None:
+                    return {'success': False, 'error': 'No available ports in range.', 'retry_after': 10}
 
-            # Generate session ID
-            session_id = hashlib.md5(
-                f"{user_id}_{challenge_id}_{datetime.utcnow().timestamp()}".encode()
-            ).hexdigest()[:16]
+                # Generate session ID
+                session_id = uuid4().hex
+
+                # Create container name
+                container_name = f"ctf-challenge-user{user_id}-chal{challenge_id}-{session_id}"
             
-            # Create container name
-            container_name = f"ctf-challenge-user{user_id}-chal{challenge_id}-{session_id}"
-            
-            # Create database record with starting status
-            instance = ContainerInstance(
-                challenge_id=challenge_id,
-                user_id=user_id,
-                session_id=session_id,
-                container_id=f"starting_{session_id}",  # Temporary, will be updated
-                container_name=container_name,
-                docker_image=challenge.docker_image,
-                port=port,
-                host_port=port,
-                status='starting',
-                host_ip=self._get_docker_host(),
-                last_revert_time=last_revert_time,
-                started_at=datetime.utcnow(),
-                expires_at=datetime.utcnow() + timedelta(minutes=settings.container_lifetime_minutes)
-            )
-            db.session.add(instance)
-            db.session.commit()
+                # Create database record with starting status
+                instance = ContainerInstance(
+                    challenge_id=challenge_id,
+                    user_id=user_id,
+                    session_id=session_id,
+                    container_id=f"starting_{session_id}",  # Temporary, will be updated
+                    container_name=container_name,
+                    docker_image=challenge.docker_image,
+                    port=port,
+                    host_port=port,
+                    status='starting',
+                    host_ip=self._get_docker_host(),
+                    last_revert_time=last_revert_time,
+                    started_at=datetime.utcnow(),
+                    expires_at=datetime.utcnow() + timedelta(minutes=settings.container_lifetime_minutes)
+                )
+                db.session.add(instance)
             
             # Log event
             self._log_event(instance.id, 'starting', 'Starting container', event_type='start')
@@ -341,30 +422,57 @@ class ContainerOrchestrator:
 
                 ensure_challenge_network(self.docker_client)
                 launch_attempted = True
-                try:
-                    container = self.docker_client.containers.run(challenge.docker_image, **run_options)
-                except docker.errors.ImageNotFound:
-                    current_app.logger.info(f'Pulling image: {challenge.docker_image}')
-                    self.docker_client.images.pull(challenge.docker_image)
-                    container = self.docker_client.containers.run(challenge.docker_image, **run_options)
+                with self.start_slots():
+                    tried_ports = set()
+                    while True:
+                        try:
+                            try:
+                                container = self.docker_client.containers.run(challenge.docker_image, **run_options)
+                            except docker.errors.ImageNotFound:
+                                self.docker_client.images.pull(challenge.docker_image)
+                                container = self.docker_client.containers.run(challenge.docker_image, **run_options)
+                            break
+                        except docker.errors.APIError as error:
+                            message = str(error).lower()
+                            if not any(text in message for text in ('port is already allocated', 'address already in use', 'failed to bind host port')):
+                                raise
+                            try:
+                                self.docker_client.containers.get(container_name).remove(force=True)
+                            except docker.errors.NotFound:
+                                pass
+                            tried_ports.add(port)
+                            with self.admission() as limits:
+                                reserved = db.session.get(ContainerInstance, instance.id, populate_existing=True)
+                                if reserved.status != 'starting':
+                                    raise RuntimeError('Instance was cancelled during startup')
+                                port = self._get_available_port(limits, excluded=tried_ports)
+                                if port is None:
+                                    raise RuntimeError('No available ports in range')
+                                reserved.port = reserved.host_port = port
+                            run_options['ports'] = {target_port: (current_app.config['CHALLENGE_BIND_ADDRESS'], port)}
+
+                with self.admission():
+                    instance = db.session.get(ContainerInstance, instance.id, populate_existing=True)
+                    if instance.status != 'starting':
+                        raise RuntimeError('Instance was cancelled during startup')
+                    # Update instance with actual container ID and running status
+                    instance.container_id = container.id
+                    instance.status = 'running'
+                    instance.docker_info = {
+                        'short_id': container.short_id,
+                        'name': container.name,
+                        'image': challenge.docker_image
+                    }
                 
-                # Update instance with actual container ID and running status
-                instance.container_id = container.id
-                instance.status = 'running'
-                instance.docker_info = {
-                    'short_id': container.short_id,
-                    'name': container.name,
-                    'image': challenge.docker_image
-                }
+                    # Debug logging for expiry time
+                    current_app.logger.debug(
+                        f"Container started: {container.short_id} expires_at={instance.expires_at} "
+                        f"expires_at_ms={int(instance.expires_at.timestamp() * 1000)}"
+                    )
                 
-                # Debug logging for expiry time
-                current_app.logger.debug(
-                    f"Container started: {container.short_id} expires_at={instance.expires_at} "
-                    f"expires_at_ms={int(instance.expires_at.timestamp() * 1000)}"
-                )
                 
-                db.session.commit()
-                
+                    instance.started_at = datetime.utcnow()
+                    instance.expires_at = instance.started_at + timedelta(minutes=settings.container_lifetime_minutes)
                 # Log success event
                 self._log_event(instance.id, 'running', f'Container started on port {port}', event_type='start')
                 
@@ -449,7 +557,7 @@ class ContainerOrchestrator:
                 try:
                     instance = ContainerInstance.query.filter_by(session_id=session_id).one_or_none()
                     if instance is not None:
-                        instance.status = 'error'
+                        instance.status = 'stopping' if unremoved_container_name else 'error'
                         instance.error_message = str(e)
                         if unremoved_container_name is not None and instance.container_id == f'starting_{session_id}':
                             instance.container_id = unremoved_container_name
@@ -471,8 +579,7 @@ class ContainerOrchestrator:
             instance = ContainerInstance.query.filter_by(
                 challenge_id=challenge_id,
                 user_id=user_id,
-                status='running'
-            ).first()
+            ).filter(ContainerInstance.status.in_(['starting', 'running', 'stopping'])).first()
             
             if not instance:
                 return {'success': False, 'error': 'No running container found'}
@@ -491,34 +598,10 @@ class ContainerOrchestrator:
                         'remaining_seconds': int(remaining)
                     }
             
-            # Stop Docker container
-            try:
-                if self.docker_client:
-                    container = self.docker_client.containers.get(instance.container_id)
-                    container.stop(timeout=10)
-                    container.remove()
-                    current_app.logger.info(f"Container stopped: {instance.container_id}")
-            except docker.errors.NotFound:
-                current_app.logger.warning(f"Container not found in Docker: {instance.container_id}")
-            except Exception as e:
-                current_app.logger.error(f"Failed to stop Docker container: {e}")
-            
-            # Update database
-            instance.status = 'stopped'
-            instance.stopped_at = datetime.utcnow()
-            db.session.commit()
-            
-            # Log event
-            self._log_event(instance.id, 'stopped', 'Container stopped by user', event_type='stop')
-            
-            # Clear Redis cache
-            if instance.session_id:
-                cache_service.delete(f"container_session:{instance.session_id}")
-                # Remove dynamic flag from cache if present
-                cache_service.delete(f"dynamic_flag:{instance.session_id}")
-            
+            if not self.retire_instance(instance.id, instance.status, 'Container stopped by user'):
+                return {'success': False, 'error': 'Could not remove the instance. Cleanup will retry.'}
             return {'success': True, 'message': 'Container stopped successfully'}
-        
+
         except Exception as e:
             current_app.logger.error(f"Stop container error: {e}", exc_info=True)
             return {'success': False, 'error': str(e)}
@@ -615,65 +698,15 @@ class ContainerOrchestrator:
     def cleanup_expired_containers(self):
         """Clean up expired containers (called by scheduler)"""
         self._ensure_docker_client()
-        
-        try:
-            expired = ContainerInstance.query.filter(
-                ContainerInstance.status == 'running',
-                ContainerInstance.expires_at < datetime.utcnow()
-            ).all()
+        settings = DockerSettings.get_config()
+        if not settings.auto_cleanup_expired:
+            return
+        rows = [(row.id, row.status) for row in ContainerInstance.query.filter(
+            ContainerInstance.status.in_(['starting', 'running', 'stopping']),
+            ContainerInstance.expires_at <= datetime.utcnow()).all()]
+        for row_id, status in rows:
+            self.retire_instance(row_id, status, 'Container expired', force_remove=True)
 
-            cleaned = 0
-            for instance in expired:
-                # Attempt to stop and remove the Docker container if possible, but do not let Docker errors
-                # prevent marking the instance as stopped in the database.
-                try:
-                    if self.docker_client and instance.container_id:
-                        try:
-                            container = self.docker_client.containers.get(instance.container_id)
-                            container.stop(timeout=10)
-                            container.remove()
-                            current_app.logger.info(f"Stopped and removed expired container in Docker: {instance.container_id}")
-                        except docker.errors.NotFound:
-                            current_app.logger.warning(f"Expired container not found in Docker: {instance.container_id}")
-                        except Exception as docker_err:
-                            current_app.logger.warning(f"Error stopping/removing expired container {instance.container_id}: {docker_err}")
-                except Exception as e:
-                    current_app.logger.error(f"Docker cleanup check failed for instance {instance.id}: {e}")
-
-                # Always mark the instance as stopped and persist immediately so users can start a new container
-                try:
-                    instance.status = 'stopped'
-                    instance.stopped_at = datetime.utcnow()
-                    # Capture session id for cache cleanup (don't null IDs — columns are NOT NULL)
-                    sess = instance.session_id
-                    db.session.commit()
-                except Exception as db_err:
-                    current_app.logger.error(f"Failed to mark expired container instance {instance.id} as stopped: {db_err}")
-                    db.session.rollback()
-                    # Continue to attempt cache cleanup/logging even if DB update failed
-
-                # Remove cached session and dynamic flag if present
-                try:
-                    if sess:
-                        cache_service.delete(f"container_session:{sess}")
-                        cache_service.delete(f"dynamic_flag:{sess}")
-                except Exception:
-                    pass
-
-                # Log the expiration event
-                try:
-                    self._log_event(instance.id, 'expired', 'Container expired and cleaned up', event_type='expire')
-                except Exception:
-                    # ensure logging failures don't stop the loop
-                    pass
-
-                cleaned += 1
-
-            current_app.logger.info(f"Cleaned up {cleaned} expired containers")
-            
-        except Exception as e:
-            current_app.logger.error(f"Cleanup error: {e}", exc_info=True)
-    
     def _get_docker_host(self):
         """Get Docker host IP"""
         settings = DockerSettings.get_config()
@@ -694,14 +727,14 @@ class ContainerOrchestrator:
         import socket
         return socket.gethostname()
     
-    def _get_available_port(self, settings):
+    def _get_available_port(self, settings, excluded=()):
         """Get an available port in the configured range"""
         # TOCTOU FIX: Lock running instances while reading used ports to prevent
         # two concurrent calls from picking the same port.
-        used_ports = set()
+        used_ports = set(excluded)
         instances = ContainerInstance.query.filter_by(status='running').with_for_update().all()
         # Also include 'starting' instances to avoid conflicts with containers being provisioned
-        starting_instances = ContainerInstance.query.filter_by(status='starting').with_for_update().all()
+        starting_instances = ContainerInstance.query.filter(ContainerInstance.status.in_(['starting', 'stopping'])).with_for_update().all()
         for instance in instances + starting_instances:
             if instance.host_port:
                 used_ports.add(instance.host_port)
@@ -760,7 +793,7 @@ class ContainerOrchestrator:
             try:
                 container.exec_run(['chmod', '666', path], user='0')
             except Exception:
-                # If chmod fails, ignore — best effort
+                # If chmod fails, ignore â€” best effort
                 pass
 
             return True

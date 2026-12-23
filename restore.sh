@@ -3,19 +3,20 @@
 # Restore script for CTF Platform
 # Restores database, uploads, and Redis data from a backup
 
-set -e
+set -euo pipefail
+umask 077
 
 BACKUP_DIR="${BACKUP_FOLDER:-/var/backups/cyberarena}"
 
 # MySQL credentials from environment
 DB_HOST="${DB_HOST:-db}"
 DB_USER="${DATABASE_USER:-blackbox_user}"
-DB_PASSWORD="${DATABASE_PASSWORD:-blackbox_password}"
+DB_PASSWORD="${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}"
 DB_NAME="${DATABASE_NAME:-ctf_platform}"
-ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-root_password}"
+ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}"
 
 # Check if backup name is provided
-if [ -z "$1" ]; then
+if [ -z "${1:-}" ]; then
     echo "Usage: $0 <backup_name>"
     echo ""
     echo "Available backups:"
@@ -26,7 +27,7 @@ if [ -z "$1" ]; then
     exit 1
 fi
 
-BACKUP_NAME="$1"
+BACKUP_NAME="${1:-}"
 case "${BACKUP_NAME}" in
     backup_*) ;;
     *) echo "Error: backup names start with backup_"; exit 1 ;;
@@ -43,13 +44,10 @@ if [ -f "${BACKUP_DIR}/${BACKUP_NAME}.sql.gz" ]; then
     METADATA_FILE="${BACKUP_DIR}/${BACKUP_NAME}.json"
     REDIS_FILE="${BACKUP_DIR}/${BACKUP_NAME}_redis.rdb"
     UPLOADS_FILE="${BACKUP_DIR}/${BACKUP_NAME}_uploads.tar.gz"
-    if [ ! -f "${UPLOADS_FILE}" ]; then
-        # Uploads are archived only when they change: use the newest archive taken
-        # at or before this backup.
-        UPLOADS_FILE=$(find "${BACKUP_DIR}" -maxdepth 1 -type f -name 'backup_*_uploads.tar.gz' -printf '%f\n' \
-            | LC_ALL=C sort | awk -v cutoff="${BACKUP_NAME}_uploads.tar.gz" '$0 <= cutoff' | tail -n 1)
-        [ -n "${UPLOADS_FILE}" ] && UPLOADS_FILE="${BACKUP_DIR}/${UPLOADS_FILE}"
-    fi
+    BACKUP_HELPER="${BACKUP_HELPER:-$(dirname "$0")/scripts/backup_sets.py}"
+    [ -f "$BACKUP_HELPER" ] || BACKUP_HELPER=/usr/local/bin/backup_sets.py
+    UPLOADS_FILE=$(python3 "$BACKUP_HELPER" resolve "$BACKUP_DIR" "$BACKUP_NAME")
+
 elif [ -d "${BACKUP_DIR}/${BACKUP_NAME}" ]; then
     BACKUP_PATH="${BACKUP_DIR}/${BACKUP_NAME}"
     DB_FILE="${BACKUP_PATH}/database.sql.gz"
@@ -60,6 +58,16 @@ else
     echo "Error: Backup '${BACKUP_NAME}' not found in ${BACKUP_DIR}"
     exit 1
 fi
+
+# Preflight every component before changing the database.
+[[ "$DB_NAME" =~ ^[a-zA-Z0-9_]+$ && "$DB_USER" =~ ^[a-zA-Z0-9_]+$ ]] || { echo 'Invalid database identifier'; exit 1; }
+[ -f "$DB_FILE" ] && gzip -t "$DB_FILE" || { echo 'Missing or corrupt SQL dump'; exit 1; }
+[ -n "$UPLOADS_FILE" ] && [ -f "$UPLOADS_FILE" ] || { echo 'Missing required uploads archive'; exit 1; }
+[ -w /var/uploads ] || { echo 'Use the maintenance backup-restore service; uploads must be writable.'; exit 1; }
+[ "${RESET_REDIS_ON_RESTORE:-0}" = 1 ] || { echo 'Set RESET_REDIS_ON_RESTORE=1: restoring clears sessions and caches.'; exit 1; }
+RESTORE_HELPER="${RESTORE_HELPER:-$(dirname "$0")/scripts/restore_uploads.py}"
+[ -f "$RESTORE_HELPER" ] || RESTORE_HELPER=/usr/local/bin/restore_uploads.py
+python3 "$RESTORE_HELPER" validate "$UPLOADS_FILE"
 
 echo "WARNING: This will restore from backup and"
 echo "OVERWRITE ALL CURRENT DATA!"
@@ -76,7 +84,7 @@ if [ -f "${METADATA_FILE}" ]; then
 fi
 
 # Confirmation (skip if FORCE_RESTORE=1)
-if [ "${FORCE_RESTORE}" != "1" ]; then
+if [ "${FORCE_RESTORE:-0}" != "1" ]; then
     echo "Type 'YES' to continue with restore:"
     read CONFIRM
     if [ "${CONFIRM}" != "YES" ]; then
@@ -93,12 +101,12 @@ if [ -f "${DB_FILE}" ]; then
     echo "Restoring MySQL database..." | tee -a "${BACKUP_DIR}/restore.log"
     
     # Drop and recreate database
-    mysql -h"${DB_HOST}" -uroot -p"${ROOT_PASSWORD}" -e "DROP DATABASE IF EXISTS ${DB_NAME};" 2>/dev/null || true
-    mysql -h"${DB_HOST}" -uroot -p"${ROOT_PASSWORD}" -e "CREATE DATABASE ${DB_NAME} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-    mysql -h"${DB_HOST}" -uroot -p"${ROOT_PASSWORD}" -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%';"
+    MYSQL_PWD="${ROOT_PASSWORD}" mysql -h"${DB_HOST}" -uroot -e "DROP DATABASE IF EXISTS ${DB_NAME};"
+    MYSQL_PWD="${ROOT_PASSWORD}" mysql -h"${DB_HOST}" -uroot -e "CREATE DATABASE ${DB_NAME} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    MYSQL_PWD="${ROOT_PASSWORD}" mysql -h"${DB_HOST}" -uroot -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%';"
     
     # Restore from backup
-    if gunzip < "${DB_FILE}" | mysql -h"${DB_HOST}" -u"${DB_USER}" -p"${DB_PASSWORD}" "${DB_NAME}"; then
+    if gunzip < "${DB_FILE}" | MYSQL_PWD="${DB_PASSWORD}" mysql -h"${DB_HOST}" -u"${DB_USER}" "${DB_NAME}"; then
         echo "Database restored successfully" | tee -a "${BACKUP_DIR}/restore.log"
     else
         echo "Database restore failed!" | tee -a "${BACKUP_DIR}/restore.log"
@@ -108,38 +116,10 @@ else
     echo "No database backup found, skipping" | tee -a "${BACKUP_DIR}/restore.log"
 fi
 
-# Restore uploads
-if [ -n "${UPLOADS_FILE}" ] && [ -f "${UPLOADS_FILE}" ]; then
-    echo "Restoring uploads from $(basename "${UPLOADS_FILE}")..." | tee -a "${BACKUP_DIR}/restore.log"
-    if [ -w /var/uploads ]; then
-        rm -rf /var/uploads/*
-        tar -xzf "${UPLOADS_FILE}" -C /var/uploads/
-        echo "Uploads restored successfully" | tee -a "${BACKUP_DIR}/restore.log"
-    else
-        # The backup service mounts uploads read-only so a bad backup run cannot damage them.
-        echo "Uploads volume is read-only here. To restore it, run on the host:" | tee -a "${BACKUP_DIR}/restore.log"
-        echo "  docker exec blackbox-ctf sh -c 'rm -rf /var/uploads/* && tar -xzf /var/backups/cyberarena/$(basename "${UPLOADS_FILE}") -C /var/uploads'" | tee -a "${BACKUP_DIR}/restore.log"
-    fi
-else
-    echo "No uploads backup found, skipping" | tee -a "${BACKUP_DIR}/restore.log"
-fi
-
-# Restore Redis data
-if [ -f "${REDIS_FILE}" ]; then
-    echo "Restoring Redis data..." | tee -a "${BACKUP_DIR}/restore.log"
-    if [ -w /var/redis ]; then
-        redis-cli -h cache SHUTDOWN NOSAVE 2>/dev/null || true
-        sleep 2
-        cp "${REDIS_FILE}" /var/redis/dump.rdb
-        # Redis will be restarted automatically by docker
-        echo "Redis data copied (will load on next start)" | tee -a "${BACKUP_DIR}/restore.log"
-    else
-        # Redis only holds caches and rate-limit counters; the database is the record.
-        echo "Redis volume is read-only here; skipped. Redis rebuilds its caches on its own." | tee -a "${BACKUP_DIR}/restore.log"
-    fi
-else
-    echo "No Redis backup found, skipping" | tee -a "${BACKUP_DIR}/restore.log"
-fi
+# Restore uploads only after archive validation. Include dotfiles and discard old files.
+python3 "$RESTORE_HELPER" restore "$UPLOADS_FILE"
+# Old session registrations must never be resurrected from a snapshot.
+redis-cli -h "${REDIS_HOST:-cache}" FLUSHDB | grep -qx OK
 
 echo ""
 echo "Restore completed successfully!"
@@ -147,6 +127,6 @@ echo "Backup: ${BACKUP_NAME}"
 echo "Time: $(date)"
 echo ""
 echo "NOTE: Please restart the application containers:"
-echo "  docker-compose restart blackbox cache"
+echo "  docker compose restart blackbox"
 
 exit 0

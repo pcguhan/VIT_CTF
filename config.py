@@ -16,7 +16,7 @@ class Config:
     
     # Database
     DATABASE_USER = os.getenv('DATABASE_USER', 'blackbox_user')
-    DATABASE_PASSWORD = os.getenv('DATABASE_PASSWORD', 'blackbox_password')
+    DATABASE_PASSWORD = os.getenv('DATABASE_PASSWORD', '')
     DATABASE_HOST = os.getenv('DATABASE_HOST', 'localhost')
     DATABASE_PORT = os.getenv('DATABASE_PORT', '3306')
     DATABASE_NAME = os.getenv('DATABASE_NAME', 'ctf_platform')
@@ -56,7 +56,7 @@ class Config:
         REDIS_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}"
     
     # Cache
-    CACHE_TYPE = "redis"
+    CACHE_TYPE = "RedisCache"
     CACHE_REDIS_URL = REDIS_URL
     CACHE_DEFAULT_TIMEOUT = 300
     
@@ -87,6 +87,7 @@ class Config:
     # Public host shown in challenge connection links. Empty means "the host the visitor used".
     # Set it to the server's IP when the site's domain sends HSTS, which would force https on challenge ports.
     CHALLENGE_HOST = os.getenv('CHALLENGE_HOST', '').strip()
+    CHALLENGE_START_CONCURRENCY = max(1, int(os.getenv('CHALLENGE_START_CONCURRENCY', '8')))
     # Participant challenge containers start with every Linux capability dropped except
     # this list (Docker's default set minus NET_RAW, MKNOD, SYS_CHROOT, AUDIT_WRITE,
     # SETPCAP, SETFCAP and FSETID). Add one back here if a challenge image needs it.

@@ -26,7 +26,7 @@ REDIS_HOST="${REDIS_HOST:-cache}"
 # MySQL credentials from environment
 DB_HOST="${DB_HOST:-db}"
 DB_USER="${DATABASE_USER:-blackbox_user}"
-DB_PASSWORD="${DATABASE_PASSWORD:-blackbox_password}"
+DB_PASSWORD="${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}"
 DB_NAME="${DATABASE_NAME:-ctf_platform}"
 
 MAX_BACKUPS="${MAX_BACKUPS:-48}"
@@ -37,12 +37,29 @@ BACKUP_OWNER="${BACKUP_OWNER:-}"
 log() { echo "$*" | tee -a "${LOG}"; }
 
 mkdir -p "${BACKUP_DIR}"
+FREE_MB=$(df -Pm "${BACKUP_DIR}" | awk 'NR == 2 {print $4}')
+if [ "${FREE_MB}" -lt "${MIN_FREE_MB:-5120}" ]; then
+    log "Backup failed: insufficient free disk space (${FREE_MB} MB)."
+    exit 1
+fi
+# Serialize sidecar runs and retention. Keep the lock outside retained sets.
+exec 9>"${BACKUP_DIR}/.hourly.lock"
+if [ -n "$BACKUP_OWNER" ]; then
+    chown "$BACKUP_OWNER:$BACKUP_OWNER" "${BACKUP_DIR}/.hourly.lock"
+fi
+flock -n 9 || { log "Another hourly backup is running"; exit 1; }
+BACKUP_HELPER="${BACKUP_HELPER:-$(dirname "$0")/scripts/backup_sets.py}"
+[ -f "$BACKUP_HELPER" ] || BACKUP_HELPER=/usr/local/bin/backup_sets.py
+python3 "$BACKUP_HELPER" rotate-logs "$BACKUP_DIR"
 log "==========================================="
 log "Starting backup: ${BACKUP_NAME}"
 log "Time: $(date)"
 
 cleanup_partial() {
-    rm -f "${PREFIX}.sql.gz.partial" "${PREFIX}_uploads.tar.gz.partial"
+    rm -f "${PREFIX}.sql.gz.partial" "${PREFIX}_uploads.tar.gz.partial" "${PREFIX}.json.partial"
+    if [ ! -f "${PREFIX}.json" ]; then
+        rm -f "${PREFIX}.sql.gz" "${PREFIX}_redis.rdb"
+    fi
 }
 trap cleanup_partial EXIT
 
@@ -62,7 +79,7 @@ if MYSQL_PWD="${DB_PASSWORD}" mysqldump -h"${DB_HOST}" -u"${DB_USER}" "${DB_NAME
     mv "${PREFIX}.sql.gz.partial" "${PREFIX}.sql.gz"
     log "Database backup completed"
 else
-    log "✗ Database backup failed!"
+    log "âœ— Database backup failed!"
     exit 1
 fi
 
@@ -72,22 +89,25 @@ uploads_archived=false
 if [ -d "${UPLOADS_DIR}" ]; then
     manifest=$(cd "${UPLOADS_DIR}" && find . -type f -printf '%P %s %T@\n' | LC_ALL=C sort | sha256sum | cut -d' ' -f1)
     last_manifest=$(cat "${BACKUP_DIR}/.uploads_manifest" 2>/dev/null || true)
-    have_archive=$(find "${BACKUP_DIR}" -maxdepth 1 -name 'backup_*_uploads.tar.gz' -print -quit)
+    have_archive=$(find "${BACKUP_DIR}" -maxdepth 1 -name 'backup_hourly_*_uploads.tar.gz' -printf '%f\n' | LC_ALL=C sort | tail -n 1)
     if [ "${manifest}" != "${last_manifest}" ] || [ -z "${have_archive}" ]; then
         log "Backing up uploads..."
         if tar -czf "${PREFIX}_uploads.tar.gz.partial" -C "${UPLOADS_DIR}" .; then
             mv "${PREFIX}_uploads.tar.gz.partial" "${PREFIX}_uploads.tar.gz"
             echo "${manifest}" > "${BACKUP_DIR}/.uploads_manifest"
             uploads_archived=true
+            have_archive="${BACKUP_NAME}_uploads.tar.gz"
             log "Uploads backup completed"
         else
-            log "Uploads backup failed (continuing)"
+            log "Uploads backup failed"
+            exit 1
         fi
     else
         log "Uploads unchanged since the last archive; skipped"
     fi
 else
-    log "No uploads directory found"
+    log "Uploads directory missing; recovery set incomplete"
+    exit 1
 fi
 
 # Redis snapshot.
@@ -109,7 +129,7 @@ size_mb() {
 exists() { [ -f "$1" ] && echo true || echo false; }
 
 database_mb=$(size_mb "${PREFIX}.sql.gz")
-cat > "${PREFIX}.json" <<EOF
+cat > "${PREFIX}.json.partial" <<EOF
 {
     "backup_name": "${BACKUP_NAME}",
     "timestamp": "$(date +%Y-%m-%dT%H:%M:%S)",
@@ -117,6 +137,7 @@ cat > "${PREFIX}.json" <<EOF
     "auto_backup": true,
     "source": "hourly",
     "database": "${DB_NAME}",
+    "upload_archive": "${have_archive}",
     "components": {
         "database": $(exists "${PREFIX}.sql.gz"),
         "uploads": ${uploads_archived},
@@ -129,28 +150,14 @@ cat > "${PREFIX}.json" <<EOF
     }
 }
 EOF
+mv "${PREFIX}.json.partial" "${PREFIX}.json"
 
-# Retention. Names sort by time, newest last.
-remove_oldest() {
-    local pattern="$1" keep="$2"
-    find "${BACKUP_DIR}" -maxdepth 1 -type f -name "${pattern}" -printf '%f\n' \
-        | LC_ALL=C sort | head -n "-${keep}"
-}
-removed=0
-while IFS= read -r dump; do
-    [ -n "${dump}" ] || continue
-    name="${dump%.sql.gz}"
-    rm -f "${BACKUP_DIR}/${name}.sql.gz" "${BACKUP_DIR}/${name}.json" "${BACKUP_DIR}/${name}_redis.rdb"
-    removed=$((removed + 1))
-done < <(remove_oldest 'backup_hourly_*.sql.gz' "${MAX_BACKUPS}")
-while IFS= read -r archive; do
-    [ -n "${archive}" ] && rm -f "${BACKUP_DIR}/${archive}"
-done < <(remove_oldest 'backup_hourly_*_uploads.tar.gz' "${MAX_UPLOAD_ARCHIVES}")
-log "Removed ${removed} old hourly backup(s); keeping up to ${MAX_BACKUPS}"
+python3 "$BACKUP_HELPER" prune "$BACKUP_DIR" "$MAX_BACKUPS" "$MAX_UPLOAD_ARCHIVES"
 
 if [ -n "${BACKUP_OWNER}" ]; then
     chown "${BACKUP_OWNER}:${BACKUP_OWNER}" "${PREFIX}".* "${PREFIX}"_* 2>/dev/null || true
 fi
 
 log "Backup completed successfully: ${BACKUP_NAME}"
+touch "${BACKUP_DIR}/last_success"
 log "==========================================="

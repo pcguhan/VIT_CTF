@@ -4,7 +4,7 @@
 #   sudo bash scripts/harden_challenge_network.sh            # apply now
 #   sudo bash scripts/harden_challenge_network.sh --install  # also re-apply on every boot
 #
-# What it enforces for the "ctf_challenges" bridge (interface ctf-chal0):
+# What it enforces for the "cyberarena_challenges" bridge (interface ca-labs0):
 #   * containers cannot reach each other (Docker enable_icc=false)
 #   * containers cannot open any new outbound connection: no internet, no other
 #     Docker networks (app, database, redis), no cloud metadata (169.254.169.254)
@@ -15,9 +15,9 @@
 # services/container_manager.py.
 set -euo pipefail
 
-NETWORK=ctf_challenges
-BRIDGE=ctf-chal0
-CHAIN=CTF-CHALLENGES
+NETWORK=cyberarena_challenges
+BRIDGE=ca-labs0
+CHAIN=CYBERARENA-LABS
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "Run as root (sudo)." >&2
@@ -73,20 +73,22 @@ echo "Firewall rules applied for $BRIDGE."
 # 3. Optional: re-apply after every boot (iptables rules do not survive a reboot).
 if [ "${1:-}" = "--install" ]; then
   script_path=$(readlink -f "$0")
-  cat > /etc/systemd/system/ctf-challenge-firewall.service <<EOF
+  cat > /etc/systemd/system/cyberarena-lab-firewall.service <<EOF
 [Unit]
 Description=Isolate CTF challenge containers
 After=docker.service
 Requires=docker.service
+PartOf=docker.service
 
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 ExecStart=/usr/bin/env bash $script_path
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=multi-user.target docker.service
 EOF
   systemctl daemon-reload
-  systemctl enable ctf-challenge-firewall.service >/dev/null
-  echo "Installed ctf-challenge-firewall.service (runs at boot)."
+  systemctl enable cyberarena-lab-firewall.service >/dev/null
+  echo "Installed cyberarena-lab-firewall.service (runs at boot)."
 fi

@@ -11,7 +11,7 @@ OUT = Path(__file__).resolve().parents[1] / 'artifacts/ui'
 def run():
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel='msedge', headless=True)
+        browser = p.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL', 'msedge'), headless=True)
         for width in (1440, 768, 390, 320):
             for mode in ('dark', 'light'):
                 context = browser.new_context(viewport={'width': width, 'height': 960},

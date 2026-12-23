@@ -205,73 +205,20 @@ def force_cleanup():
         data = request.get_json() or {}
         challenge_id = data.get('challenge_id')
         
-        # Find containers to clean up
         query = ContainerInstance.query.filter_by(user_id=current_user.id)
-        
         if challenge_id:
             query = query.filter_by(challenge_id=challenge_id)
         else:
-            # Clean up expired/stopped containers only
-            query = query.filter(
-                db.or_(
-                    ContainerInstance.status.in_(['stopped', 'error']),
-                    ContainerInstance.expires_at < datetime.utcnow()
-                )
-            )
-        
-        containers = query.all()
-        
-        if not containers:
-            return jsonify({
-                'success': False,
-                'error': 'No containers found to clean up'
-            }), 404
-        
-        cleaned_count = 0
-        errors = []
-        
-        # Ensure Docker client is available
-        container_orchestrator._ensure_docker_client()
-        
-        for container in containers:
-            try:
-                # Try to stop/remove from Docker if exists
-                if container_orchestrator.docker_client:
-                    try:
-                        docker_container = container_orchestrator.docker_client.containers.get(container.container_id)
-                        if docker_container.status == 'running':
-                            docker_container.stop(timeout=5)
-                        docker_container.remove(force=True)
-                    except Exception as docker_err:
-                        # Container might already be gone, that's okay
-                        pass
-                
-                # Remove from database
-                db.session.delete(container)
-                cleaned_count += 1
-                
-            except Exception as e:
-                errors.append(f"Container {container.id}: {str(e)}")
-        
-        db.session.commit()
-        
-        if cleaned_count > 0:
-            return jsonify({
-                'success': True,
-                'message': f'Cleaned up {cleaned_count} container(s)',
-                'cleaned_count': cleaned_count,
-                'errors': errors if errors else None
-            }), 200
-        else:
-            return jsonify({
-                'success': False,
-                'error': 'Failed to clean up containers',
-                'errors': errors
-            }), 500
-    
-    except Exception as e:
+            query = query.filter(db.or_(ContainerInstance.status.in_(['stopped', 'error', 'stopping']),
+                                       ContainerInstance.expires_at < datetime.utcnow()))
+        rows = [(r.id, r.status) for r in query.all()]
+        if not rows:
+            return jsonify(success=False, error='No containers found to clean up'), 404
+        cleaned = sum(container_orchestrator.retire_instance(row_id, status, 'Force cleanup')
+                      for row_id, status in rows)
+        if cleaned == len(rows):
+            return jsonify(success=True, message=f'Cleaned up {cleaned} container(s)', cleaned_count=cleaned)
+        return jsonify(success=False, error=f'Cleaned up {cleaned} of {len(rows)} containers; cleanup will retry.'), 503
+    except Exception:
         db.session.rollback()
-        return jsonify({
-            'success': False,
-            'error': f'Server error: {str(e)}'
-        }), 500
+        return jsonify(success=False, error='Cleanup unavailable. Please try again.'), 503

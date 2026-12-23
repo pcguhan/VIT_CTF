@@ -22,7 +22,7 @@ class ContainerInstance(db.Model):
     docker_info = db.Column(db.JSON, nullable=True)  
     
     # State tracking
-    status = db.Column(db.String(20), default='starting') 
+    status = db.Column(db.String(20), default='starting', index=True)
     session_id = db.Column(db.String(64), nullable=False, unique=True)
     
     # Timestamps
@@ -86,7 +86,7 @@ class ContainerInstance(db.Model):
     
     def is_active(self):
         """Check if container is in an active state"""
-        return self.status in ['starting', 'running']
+        return self.status in ['starting', 'running', 'stopping']
     
     def get_remaining_time(self):
         """Get remaining time in human-readable format"""

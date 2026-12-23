@@ -49,7 +49,7 @@ class CompetitionWorkspace(unittest.TestCase):
         self.client.post('/logout', headers={'X-CSRF-Token': self.client.get('/api/session').json['csrf_token']})
         self.login()
         self.assertEqual(self.client.get('/scoreboard/api/data').json[0]['score'], 100)
-        live.disconnect(namespace='/live')
+        self.assertFalse(live.is_connected(namespace='/live'))
 
     def test_nearby_beyond_top_100(self):
         with app.app_context():

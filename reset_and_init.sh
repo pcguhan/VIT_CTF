@@ -41,9 +41,9 @@ sleep 25
 echo ""
 echo "Checking database connection..."
 for i in {1..5}; do
-    docker compose exec -T db mysql -u root -proot_password -e "SELECT 1;" > /dev/null 2>&1
+    docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- -e "SELECT 1;" > /dev/null 2>&1
     if [ $? -eq 0 ]; then
-        echo "✓ Database is ready"
+        echo "âœ“ Database is ready"
         break
     else
         echo "  Waiting for database... (attempt $i/5)"
@@ -53,21 +53,21 @@ done
 
 echo ""
 echo "Creating database tables..."
-docker compose exec -T blackbox python -c "from app import create_app; from models import db; app = create_app(); app.app_context().push(); db.create_all(); print('✓ Tables created')"
+docker compose exec -T blackbox python -c "from app import create_app; from models import db; app = create_app(); app.app_context().push(); db.create_all(); print('âœ“ Tables created')"
 
 echo ""
 echo "Running database migrations..."
 
 # Pipe SQL files from the host into the DB container's mysql client (avoid running mysql inside blackbox)
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_ctf_control.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_event_config.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_first_blood_and_dynamic_scoring.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_container_orchestration.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_docker_settings.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_enhanced_flag_features.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_detect_regex_sharing.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_notifications.sql 2>/dev/null || true
-docker compose exec -T db mysql -u root -proot_password ctf_platform < migrations/add_notifications_play_sound.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_ctf_control.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_event_config.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_first_blood_and_dynamic_scoring.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_container_orchestration.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_docker_settings.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_enhanced_flag_features.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_detect_regex_sharing.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_notifications.sql 2>/dev/null || true
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mysql -u root "$@"' -- "${DATABASE_NAME:-ctf_platform}" < migrations/add_notifications_play_sound.sql 2>/dev/null || true
 
 echo "Migrations completed"
 

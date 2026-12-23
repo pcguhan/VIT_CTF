@@ -21,7 +21,7 @@ def run():
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(BASE)
-        expect(page.get_by_role('heading', name='Pentesting labs.', exact=True)).to_be_visible()
+        expect(page.get_by_role('heading', name='Pentesting labs', exact=True)).to_be_visible()
         expect(page.get_by_text('Individual capture the flag competition', exact=True)).to_have_count(0)
         page.get_by_role('link', name='Read the guide').click()
         expect(page.get_by_role('heading', name='VIT Chennai pentesting guide')).to_be_visible()

@@ -17,8 +17,15 @@ import os
 from decimal import Decimal
 
 class UploadLimitedRequest(Request):
+    max_form_memory_size = 1024 * 1024
+    max_form_parts = 200
+
     @property
     def max_content_length(self):
+        if self.mimetype in ('application/x-www-form-urlencoded', 'application/json'):
+            limit = super().max_content_length
+            return min(limit or self.max_form_memory_size, self.max_form_memory_size,
+                       current_app.config['DEFAULT_MAX_CONTENT_LENGTH'])
         if self.endpoint == 'admin.start_docker_upload':
             # Leave room for multipart fields and boundaries. The route caps the archive itself.
             return current_app.config['DOCKER_UPLOAD_MAX_MB'] * 1024 ** 2 + 64 * 1024

@@ -1,10 +1,46 @@
 from flask_socketio import SocketIO, emit, join_room, leave_room, rooms
-from flask import request
+from flask import request, session, current_app
 from flask_login import current_user
 
 # Since gunicorn.conf.py already runs worker_class = 'gevent' and app.py already monkey-patches for gevent, just make Socket.IO consistent with that instead of eventlet.
 socketio = SocketIO(cors_allowed_origins="*", async_mode='gevent')
 _connections = {}
+_sessions = {}
+
+
+def prune_connections():
+    """Broadcast rooms must not outlive login sessions or account authorization."""
+    if not _connections:
+        return
+    from services.cache import cache_service
+    from services.login_sessions import PREFIX
+    from services.exclusive_access import is_enabled
+    from models.user import User
+    from models.access_allowlist import AccessAllowlistEntry
+    try:
+        sockets = list(_connections)
+        tokens = [_sessions.get(sid, '') for sid in sockets]
+        registered = cache_service.redis_client.mget([PREFIX + token for token in tokens])
+        ids = {int(value.split(':', 1)[0]) for value in _connections.values()
+               if isinstance(value, str) and value.split(':', 1)[0].isdigit()}
+        users = {user.id: user for user in User.query.filter(User.id.in_(ids)).all()}
+        exclusive = is_enabled()
+        allowed = {email for (email,) in AccessAllowlistEntry.query.with_entities(AccessAllowlistEntry.email)} if exclusive else set()
+        for sid, token, identity in zip(sockets, tokens, registered):
+            expected = _connections.get(sid)
+            first = expected.split(':', 1)[0] if isinstance(expected, str) else ''
+            user = users.get(int(first)) if first.isdigit() else None
+            authorized = (token and identity == expected and user and user.is_active and user.get_id() == expected
+                          and (not exclusive or user.is_admin or user.email.lower().endswith('@vit.ac.in')
+                               or user.email.lower() in allowed))
+            if not authorized:
+                socketio.server.disconnect(sid, namespace='/live')
+            elif not user.is_admin:
+                socketio.server.leave_room(sid, 'scoreboard_admin', namespace='/live')
+    except Exception:
+        current_app.logger.warning('Live audience authorization unavailable; disconnecting clients', exc_info=True)
+        for sid in list(_connections):
+            socketio.server.disconnect(sid, namespace='/live')
 
 class WebSocketService:
     """Service for managing WebSocket connections and real-time updates"""
@@ -18,6 +54,7 @@ class WebSocketService:
     @staticmethod
     def emit_scoreboard_update(scoreboard_data):
         """Emit scoreboard update to all connected clients"""
+        prune_connections()
         from models.settings import Settings
         from services.standings import frozen_snapshot
         public = not frozen_snapshot() and Settings.is_ctf_started() and Settings.get('scoreboard_visible', default=True, type='bool')
@@ -26,6 +63,7 @@ class WebSocketService:
     @staticmethod
     def emit_new_solve(solve_data):
         """Emit new solve notification"""
+        prune_connections()
         from models.settings import Settings
         from services.standings import frozen_snapshot
         visible = not frozen_snapshot() and Settings.is_ctf_started() and Settings.get('scoreboard_visible', default=True, type='bool')
@@ -34,17 +72,21 @@ class WebSocketService:
     @staticmethod
     def emit_challenge_update(challenge_data):
         """Emit challenge update (points change)"""
-        socketio.emit('challenge_update', challenge_data, namespace='/live')
+        prune_connections()
+        # Catalog visibility can differ between participants: refresh authorized data.
+        socketio.emit('challenge_update', {'refresh': True}, namespace='/live', to='scoreboard_authenticated')
 
     @staticmethod
     def emit_notification(notification_data):
         """Emit a generic notification to all connected clients"""
-        socketio.emit('notification', notification_data, namespace='/live')
+        prune_connections()
+        socketio.emit('notification', notification_data, namespace='/live', to='scoreboard_authenticated')
 
     @staticmethod
     def emit_notification_deleted(notification_id):
         """Notify clients that a notification was deleted"""
-        socketio.emit('notification_deleted', {'id': notification_id}, namespace='/live')
+        prune_connections()
+        socketio.emit('notification_deleted', {'id': notification_id}, namespace='/live', to='scoreboard_authenticated')
 
 
 # WebSocket event handlers
@@ -53,10 +95,10 @@ def handle_connect():
     """Handle client connection"""
     if current_user.is_authenticated:
         _connections[request.sid] = current_user.get_id()
+        _sessions[request.sid] = session.get('login_session_id', '')
         join_room('scoreboard_authenticated')
         if current_user.is_admin:
             join_room('scoreboard_admin')
-    print(f'Client connected: {request.sid}')
     emit('connected', {'data': 'Connected to live updates'})
 
 
@@ -64,7 +106,7 @@ def handle_connect():
 def handle_disconnect():
     """Handle client disconnection"""
     _connections.pop(request.sid, None)
-    print(f'Client disconnected: {request.sid}')
+    _sessions.pop(request.sid, None)
 
 
 def disconnect_identities(identities):
