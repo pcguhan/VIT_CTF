@@ -1,16 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
-import { Button, Card, Chip, StatusDot } from './ui';
+import { Button, Card, Chip } from './ui';
 import StopButton from './StopButton';
 import './ChallengeCard.css';
-
-function ChallengeStatus({ challenge }) {
-  if (challenge.solved) {
-    return <StatusDot tone="primary"><Check size={16} strokeWidth={1.5} aria-hidden="true" /> Solved</StatusDot>;
-  }
-
-  return null;
-}
 
 export default function ChallengeCard({ challenge, running, onStop, stopping }) {
   const footer = useRef(null);
@@ -26,10 +18,9 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
   }, []);
   const difficulty = (challenge.difficulty || 'easy').toUpperCase();
   const author = (challenge.author || '').trim();
-  const instanceLabel = challenge.docker_enabled ? 'Live instance' : challenge.has_files ? 'Files' : null;
 
   return (
-    <Card as="article" className="ca-challenge-card">
+    <Card as="article" className="ca-challenge-card" data-solved={Boolean(challenge.solved)}>
       <header className="ca-card-header">
         <h3 className="ca-card-title">{challenge.name}</h3>
       </header>
@@ -41,13 +32,19 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
       <p className="ca-challenge-card-description">{challenge.description}</p>
       {author && <p className="ca-challenge-card-author">By {author}</p>}
 
-      <p className="ca-challenge-card-meta">
-        {challenge.points} pts{instanceLabel && ` · ${instanceLabel}`} · {challenge.solves ?? 0} solves
-      </p>
+      <div className="ca-challenge-card-meta">
+        <span className="ca-challenge-card-meta-main">
+          <span className="ca-challenge-card-solve-state">
+            {challenge.solved ? <Check size={13} aria-hidden="true" /> : <span className="ca-challenge-card-unsolved-mark" aria-hidden="true" />}
+            {challenge.solved ? 'Solved' : 'Unsolved'}
+          </span>
+          <span>{challenge.points} pts</span>
+        </span>
+        <span className="ca-challenge-card-solves">{challenge.solves ?? 0} {(challenge.solves ?? 0) === 1 ? 'solve' : 'solves'}</span>
+      </div>
 
       <footer className="ca-challenge-card-footer" ref={footer}>
         <div className="ca-challenge-card-status">
-          <ChallengeStatus challenge={challenge} />
           {running && (
             <StopButton
               size="sm"

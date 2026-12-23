@@ -97,6 +97,7 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
             db.session.commit()
 
         self.assertEqual(self.catalog_ids(self.player), {1})
+        self.assertEqual(self.catalog_ids(self.admin), {1})
         self.assertEqual(self.player.get('/container/my-containers').json['containers'], [])
         for challenge_id, hint_id, filename in targets:
             with self.subTest(challenge_id=challenge_id):
@@ -107,6 +108,18 @@ class PhaseF2ChallengesAndStandings(unittest.TestCase):
                     self.assertEqual(attachment.data, b'Private attachment')
                 status = self.admin.get(f'/container/status?challenge_id={challenge_id}')
                 self.assertEqual(status.status_code, 200)
+
+    def test_disabling_lab_refreshes_and_hides_it_from_both_catalogs(self):
+        response = self.post(self.admin, '/admin/labs/1/toggle-enabled')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json['is_enabled'])
+        self.assertEqual(self.catalog_ids(self.player), set())
+        self.assertEqual(self.catalog_ids(self.admin), set())
+        self.assertIn('Inspect the request', self.admin.get('/admin/labs').text)
+        self.emit.assert_any_call('challenge_update', {'refresh': True},
+                                  namespace='/live', to='scoreboard_authenticated')
+        self.assertTrue(self.post(self.admin, '/admin/labs/1/toggle-enabled').json['is_enabled'])
+        self.assertEqual(self.catalog_ids(self.player), {1})
 
     def test_every_published_challenge_is_open_without_solving_another(self):
         with app.app_context():

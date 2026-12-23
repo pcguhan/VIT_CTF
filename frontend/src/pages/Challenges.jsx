@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import ChallengeCard from '../components/ChallengeCard';
 import StopButton from '../components/StopButton';
 import FieldHeader from '../components/FieldHeader';
-import { Banner, Button, Card, EmptyState, ProgressBar, SearchInput, Select } from '../components/ui';
+import LabMetroMap from '../components/LabMetroMap';
+import LabMapConnections from '../components/LabMapConnections';
+import { buildLabTree } from '../lib/labTree';
+import { Banner, Button, Card, EmptyState, ProgressBar, SearchInput } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useInstances } from '../context/InstancesContext';
 import { useProgress } from '../context/ProgressContext';
@@ -50,51 +53,67 @@ export default function Challenges() {
     challenges, points, rank, totalPointsAvailable, isAdmin, loading, error, status, start,
   } = useProgress();
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState(null);
+  const [environment, setEnvironment] = useState(null);
+  const [selectedType, setSelectedType] = useState(null);
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
-  const [sort, setSort] = useState('default');
   const [bulkProcessing, setBulkProcessing] = useState(false);
   const [stoppingIds, setStoppingIds] = useState(() => new Set());
   const [actionError, setActionError] = useState('');
   const searchRef = useRef(null);
+  const resultsRef = useRef(null);
+  const networkRef = useRef(null);
 
   useEffect(() => {
     document.title = 'CyberArena | Labs';
   }, []);
 
+  useEffect(() => {
+    if (environment !== 'local' && !selectedType) return;
+    const frame = requestAnimationFrame(() => resultsRef.current?.scrollIntoView({
+      block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [environment, selectedType]);
+
   const firstName = user?.first_name;
   const query = search.trim().toLowerCase();
-  const filtersActive = search !== '' || category !== null || unsolvedOnly;
   const eventMessage = isAdmin ? null : eventMessages[status];
   const showResults = !loading && !eventMessage;
   const announceResults = showResults && !error;
 
-  const categories = new Map();
-  const groups = new Map();
-  let solvedCount = 0;
-  let catalogPoints = 0;
-  let resultCount = 0;
-  for (const challenge of challenges) {
-    categories.set(challenge.category, (categories.get(challenge.category) ?? 0) + 1);
-    catalogPoints += challenge.points;
-    if (challenge.solved) solvedCount += 1;
+  const tree = buildLabTree(challenges);
+  const activeType = tree.types.find(type => type.key === selectedType);
+  const showLeaves = environment === 'local' || Boolean(activeType) || Boolean(query);
+  const filtersActive = Boolean(query) || (showLeaves && unsolvedOnly);
+  const webItems = tree.types.flatMap(type => type.items);
+  const scopedItems = environment === 'local' ? tree.local
+    : environment === 'web' ? activeType?.items ?? webItems : [...webItems, ...tree.local];
+  const matchingIds = new Set(challenges.filter(challenge =>
+    !query
+      || challenge.name.toLowerCase().includes(query)
+      || challenge.description?.toLowerCase().includes(query)
+      || challenge.author?.toLowerCase().includes(query),
+  ).map(challenge => challenge.id));
+  const items = scopedItems.filter(challenge => matchingIds.has(challenge.id)
+    && (!showLeaves || !unsolvedOnly || !challenge.solved));
+  const solvedCount = challenges.filter(challenge => challenge.solved).length;
+  const catalogPoints = challenges.reduce((sum, challenge) => sum + challenge.points, 0);
+  const availablePoints = items.reduce((sum, challenge) => sum + (challenge.solved ? 0 : challenge.points), 0);
+  const resultCount = items.length;
+  const resultTitle = environment === 'local' ? 'Local labs' : activeType?.name ?? 'Matching labs';
 
-    if (category !== null && challenge.category !== category) continue;
-    if (unsolvedOnly && challenge.solved) continue;
-    if (query && !challenge.name.toLowerCase().includes(query)
-      && !challenge.description?.toLowerCase().includes(query)) continue;
+  function chooseEnvironment(value) {
+    setEnvironment(previous => previous === value ? null : value);
+    setSelectedType(null);
+  }
 
-    const groupName = 'Labs';
-    if (!groups.has(groupName)) groups.set(groupName, { items: [], availablePoints: 0 });
-    const group = groups.get(groupName);
-    group.items.push(challenge);
-    if (!challenge.solved) group.availablePoints += challenge.points;
-    resultCount += 1;
+  function resetMap() {
+    setEnvironment(null);
+    setSelectedType(null);
   }
 
   function clearFilters() {
     setSearch('');
-    setCategory(null);
     setUnsolvedOnly(false);
     searchRef.current?.focus();
   }
@@ -136,21 +155,12 @@ export default function Challenges() {
     <Button variant="ghost" size="sm" onClick={clearFilters}>Clear filters</Button>
   );
 
-  const nextLab = !isAdmin && showResults && !error
-    ? challenges.find(challenge => !challenge.solved && challenge.difficulty?.toLowerCase() === 'easy')
-      ?? challenges.find(challenge => !challenge.solved)
-    : null;
-  const sorts = {
-    points: (a, b) => a.points - b.points,
-    popular: (a, b) => (b.solves ?? 0) - (a.solves ?? 0),
-    name: (a, b) => a.name.localeCompare(b.name),
-  };
 
   return (
     <main className="challenges-page">
       <div className="challenges-hero">
         <FieldHeader className="challenges-intro" index="01" label="Lab directory" title={`Welcome back${firstName ? `, ${firstName}` : ''}`}>
-          <p>Choose a Web or Local lab and read its brief. The guide covers setup and your first solve.</p>
+          <p>Follow the Web line by topic, or explore the Local labs. Choose a route and open a lab when you are ready.</p>
           <Button to="/guide" variant="outline">Read the beginner's guide</Button>
         </FieldHeader>
 
@@ -172,17 +182,6 @@ export default function Challenges() {
       {error && <Banner tone="danger">{error}</Banner>}
       {actionError && <Banner tone="danger">{actionError}</Banner>}
 
-      {nextLab && (
-        <aside className="challenges-next" aria-labelledby="next-lab-title">
-          <div>
-            <p className="field-label">Your next investigation</p>
-            <h2 id="next-lab-title">{nextLab.name}</h2>
-            <p>{nextLab.category} / {nextLab.points} pts / Unsolved</p>
-          </div>
-          <Button to={`/labs/${nextLab.id}`} variant="outline">Explore this lab</Button>
-        </aside>
-      )}
-
       <Card as="div" className="challenges-filters">
         <SearchInput
           ref={searchRef}
@@ -192,19 +191,6 @@ export default function Challenges() {
           value={search}
           onChange={event => setSearch(event.target.value)}
         />
-        <div className="challenges-categories" role="group" aria-label="Lab category">
-          {[[null, challenges.length], ...categories].map(([name, count]) => (
-            <Button
-              key={name ?? ''}
-              className="challenges-category"
-              variant={category === name ? 'primary' : 'outline'}
-              aria-pressed={category === name}
-              onClick={() => setCategory(name)}
-            >
-              <span>{name ?? 'All'} <span className="challenges-category-count">{count}</span></span>
-            </Button>
-          ))}
-        </div>
         <label className="challenges-unsolved">
           <input
             type="checkbox"
@@ -213,9 +199,6 @@ export default function Challenges() {
           />
           Unsolved only
         </label>
-        <Select label="Sort by" hideLabel value={sort} onChange={event => setSort(event.target.value)}>
-          <option value="default">Original order</option><option value="points">Points: low to high</option><option value="popular">Most solved</option><option value="name">Name: A to Z</option>
-        </Select>
         {filtersActive && clearFiltersButton}
       </Card>
 
@@ -234,38 +217,37 @@ export default function Challenges() {
           {status === 'not_started' && start && <> Starts <time dateTime={start}>{new Date(start).toLocaleString()}</time></>}
         </Banner>
       )}
-      {announceResults && resultCount === 0 && (
-        <Card as="div">
-          <EmptyState
-            title={filtersActive ? 'No labs match your filters.' : 'No labs yet.'}
-            actions={filtersActive ? clearFiltersButton : undefined}
-          />
-        </Card>
-      )}
-      {showResults && [...groups].map(([name, { items, availablePoints }], index) => (
-        <section className="challenges-group" key={name}>
+      {announceResults && <div className="lab-map-network" ref={networkRef}>
+        <LabMetroMap tree={tree} matchingIds={matchingIds} environment={environment}
+          selectedType={selectedType} onEnvironmentChange={chooseEnvironment}
+          onTypeChange={setSelectedType} />
+
+        <section className="challenges-group lab-map-results" id="lab-map-results" ref={resultsRef}
+          aria-labelledby="lab-map-results-title" hidden={!showLeaves}>
           <header className="challenges-group-header">
-            <h2>{name}</h2>
-            <p>{items.length} {items.length === 1 ? 'lab' : 'labs'} · {availablePoints} pts available</p>
+            <div>
+              <h2 id="lab-map-results-title">{resultTitle}</h2>
+              <p>{items.length} {items.length === 1 ? 'lab' : 'labs'} · {availablePoints} pts available</p>
+            </div>
+            {environment && <Button variant="ghost" size="sm" onClick={activeType ? () => setSelectedType(null) : resetMap}>
+              {activeType ? 'Back to types' : 'Back to environments'}
+            </Button>}
           </header>
-          <div className="challenges-grid">
-            {(sorts[sort] ? [...items].sort(sorts[sort]) : items).map(challenge => (
-              <ChallengeCard
-                key={challenge.id}
-                challenge={challenge}
+          {!showLeaves ? null : resultCount === 0 ? <EmptyState
+            title={filtersActive ? 'No labs match your filters.' : environment === 'local' ? 'No Local labs yet.' : 'No labs yet.'}
+            actions={filtersActive ? clearFiltersButton : undefined}>
+            {!filtersActive && 'Published labs will appear on this line when they are available.'}
+          </EmptyState> : <div className="challenges-grid">
+            {items.map(challenge => (
+              <ChallengeCard key={challenge.id} challenge={challenge}
                 running={instances[challenge.id]?.status === 'running'}
-                onStop={handleStopInstance}
-                stopping={bulkProcessing || stoppingIds.has(String(challenge.id))}
-              />
+                onStop={handleStopInstance} stopping={bulkProcessing || stoppingIds.has(String(challenge.id))} />
             ))}
-            {index === groups.size - 1 && (
-              <EmptyState className="challenges-placeholder" title="More labs on the way" dashed>
-                New labs show up here as soon as they're published. You'll get a notification too.
-              </EmptyState>
-            )}
-          </div>
+          </div>}
         </section>
-      ))}
+        <LabMapConnections containerRef={networkRef} environment={environment}
+          selectedType={selectedType} expanded={showLeaves} topicsKey={tree.types.map(type => type.key).join('|')} />
+      </div>}
 
       {!loading && Object.values(instances).some(instance => instance.status === 'running') && (
         <div className="challenges-instance-actions">

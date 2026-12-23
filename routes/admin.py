@@ -905,6 +905,7 @@ def toggle_challenge_enabled(challenge_id):
     cache_service.invalidate_stats()
     
     status = "enabled" if challenge.is_enabled else "disabled"
+    WebSocketService.emit_challenge_update({'id': challenge_id})
     return jsonify({
         'success': True,
         'is_enabled': challenge.is_enabled,

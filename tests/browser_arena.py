@@ -42,6 +42,8 @@ def run():
         player.get_by_role('button', name='Main navigation').click()
         player.get_by_role('link', name='Labs', exact=True).click()
         expect(player.get_by_role('link', name='Admin')).to_have_count(0)
+        player.get_by_role('button', name='Web labs', exact=True).click()
+        player.get_by_role('button', name='Other Web labs', exact=True).click()
         player.get_by_role('link', name='Open lab').click()
         expect(player).to_have_url(BASE + '/labs/1')
         expect(player.get_by_role('heading', level=1, name='Inspect the request', exact=True)).to_be_visible()

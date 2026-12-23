@@ -83,6 +83,9 @@ def run():
             def open_page(path='/labs/'):
                 reset()
                 page.goto('http://hold.test' + path)
+                if path == '/labs/':
+                    page.get_by_role('button', name='Web labs', exact=True).click()
+                    page.get_by_role('button', name='Test lab', exact=True).click()
                 button = page.locator('.ca-stop-button').first
                 expect(button).to_be_visible()
                 page.wait_for_timeout(100)

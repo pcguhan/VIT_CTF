@@ -1,3 +1,79 @@
+## Keep status-dependent card icons, 23 December 2026
+
+User briefly requested removing solve-state dots, then clarified to keep them
+once confirmed they change with status. Final behavior retains Check for Solved
+and the hollow circle for Unsolved, together with their filled/outlined badges.
+The removal was reverted and app/nginx rebuilt. No other UI changes requested.
+
+## Flat topic contents and card solve styling, 23 December 2026
+
+User reversed the inner-card connector preference: Authentication and other topic
+panels now use a plain card grid, with no tree/fork between their leaf cards.
+Parent environment/topic metro navigation and the outer panel connector remain.
+Removed Two environments. Your next route., All lines and the dot beside Lab
+directory; retained a labelled accessible map region without an extra heading.
+ChallengeCard metadata now orders status then points on the left, with the solve
+count aligned right. Solved uses a filled check badge, stronger border/inset accent
+and a subtle theme-based tint; Unsolved uses an outlined badge and hollow marker.
+No new palette or changed instance control styles. Cards still show author names,
+and at most two appear per row. Removed unused inner-connector CSS/reset props.
+Verification deliberately limited per user's prior request: lint/build and one
+quick desktop-dark/mobile-light smoke check passed for removed labels/inner
+branches, metadata ordering/alignment, distinct statuses and no overflow. Rebuilt
+blackbox/nginx together, both healthy. Artifacts: artifacts/lab-card-polish-*.
+
+## Metro map refinement and disabled-lab visibility, 23 December 2026
+
+User requested removing Explore the network, environment descriptions/captions,
+Web-line helper heading and sort control. Removed them and their unused CSS.
+Connected the selected lab panel to the first two card tops using a responsive
+fork; on one-column mobile it connects to the first card. Unsolved only now
+filters only visible leaf cards and never opens leaves or alters parent/topic
+counts. Search can still open its matching leaves. Natural series order remains.
+User clarified replacing Live instance/Files metadata with Solved or Unsolved;
+ChallengeCard now shows that status beside points/solves, and the duplicate solved
+footer badge is removed. Existing author/Stop controls remain. Updated the browser
+competition selector to use the new solve-state span and removed its sort step.
+The map is generated from catalog categories and name prefixes, not hardcoded to
+12 or any fixed number of labs. Friendly aliases normalize names such as Auth.
+Investigated why disabled labs were shown: catalog_challenges_for previously
+explicitly included disabled rows for admins, and the enable toggle emitted no
+refresh event. Catalog now requires visible AND enabled for every account; admin
+management/preview remains available. Toggle now emits the existing generic
+challenge_update refresh signal after committing and invalidating caches.
+Verification kept limited per user: frontend lint/build, two targeted backend
+checks for disabled visibility/re-enable/event delivery, and one desktop-dark /
+mobile-light smoke covering leaf-only filtering, statuses, connectors and no
+root overflow. All passed. Rebuilt app/nginx together; healthy. No real labs were
+disabled by tests. Logs/screenshots: artifacts/lab-map-refine-* and
+artifacts/ui/lab-map-refined-*.
+
+## Trial Labs metro map, 23 December 2026
+
+User requested a trial /labs navigation redesign with at most two lab cards per
+row, Web -> topic -> numbered labs, and a flat Local list. After considering
+alternatives, the user explicitly chose Metro-style branch map. New
+components/LabMetroMap.jsx/.css render a directory hub, Web/Local lines, clickable
+Web topic stations and an expanded two-column card panel (one column on mobile).
+Selecting Local directly displays all Local labs. Topics are derived for this
+trial from numbered lab-name stems in src/lib/labTree.js, with aliases such as
+Auth -> Authentication. Numeric suffixes sort naturally (1, 2, 10); Local names
+are preserved. Unnumbered Web labs remain accessible under Other Web labs.
+Actual published catalog at review: Path Traversal 1-4 and IDOR 1, all Web; no
+Local labs. No sample labs, schema changes or stored-name changes were made.
+Search covers names/descriptions/authors; search and unsolved filtering can show
+results across lines before selection. Existing points/solve sorts, progress,
+author bylines, per-card Stop and bulk Stop controls remain. The old suggested-lab
+aside/category pills/placeholder tile were replaced by the map. Updated active
+browser-suite selectors to open their appropriate Web topic before finding cards.
+User explicitly requested no extensive testing at this stage. Lint and production
+build passed; three small grouping tests passed before that instruction, followed
+by only a quick desktop-dark/mobile-light smoke check with disposable mocked
+catalog data. Checked numeric ordering, expanding a topic, Local flat list, at
+most two cards, no root overflow or page errors. Full backend/browser regression
+suites deliberately not run. Deployed blackbox and nginx together; healthy.
+Artifacts: artifacts/lab-map-*, artifacts/ui/lab-map-trial-*.
+
 ## Hourly backups disabled by default, 23 December 2026
 
 User reported hourly backups despite the admin schedule showing Disabled and

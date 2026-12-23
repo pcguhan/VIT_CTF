@@ -22,10 +22,22 @@
 }
 
 .ca-challenge-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
   margin: 0.75rem 0 1rem;
   color: var(--ca-card-stats);
   font-size: var(--ca-font-size-small);
 }
+
+.ca-challenge-card-meta-main { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .625rem; }
+.ca-challenge-card-solves { margin-inline-start: auto; text-align: right; white-space: nowrap; }
+.ca-challenge-card-solve-state { display: inline-flex; align-items: center; gap: .3rem; padding: .1875rem .375rem; border: 1px solid var(--ca-border); color: var(--ca-muted); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.ca-challenge-card-solve-state svg { flex: none; }
+.ca-challenge-card-unsolved-mark { width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; }
+.challenges-page .ca-challenge-card[data-solved="true"] { border-color: var(--ca-link); box-shadow: inset 3px 0 var(--ca-link); background: color-mix(in srgb, var(--ca-reading-panel) 90%, var(--ca-link)); }
+.ca-challenge-card[data-solved="true"] .ca-challenge-card-solve-state { background: var(--ca-primary-fill); border-color: var(--ca-primary-fill); color: var(--ca-on-primary); }
 
 .ca-challenge-card-author {
   margin: .625rem 0 0;

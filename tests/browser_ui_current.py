@@ -57,6 +57,8 @@ def run():
                 expect(navigation).to_have_attribute('data-glide-ready', 'true')
                 navigation.get_by_role('link', name='Labs', exact=True).click()
                 expect(page).to_have_url(BASE + '/labs/')
+                page.get_by_role('button', name='Web labs', exact=True).click()
+                page.get_by_role('button', name='Other Web labs', exact=True).click()
                 expect(page.locator('.ca-challenge-card-meta')).to_be_visible()
                 expect(page.locator('.ca-challenge-card-status')).to_be_empty()
                 page.screenshot(path=str(OUT / f'current-labs-{width}-{mode}.png'), full_page=True)

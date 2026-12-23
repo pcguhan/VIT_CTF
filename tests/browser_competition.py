@@ -10,14 +10,15 @@ with sync_playwright() as p:
     page.on('pageerror',lambda error:errors.append(str(error)))
     login(page,'preview-player')
     page.goto(BASE+'/labs/')
+    page.get_by_role('button',name='Web labs',exact=True).click()
+    page.get_by_role('button',name='Other Web labs',exact=True).click()
     expect(page.locator('.ca-challenge-card')).to_have_count(1)
     search=page.get_by_role('searchbox',name='Search labs')
     search.fill('no matching lab')
     expect(page.get_by_text('No labs match your filters.')).to_be_visible()
     page.get_by_role('button',name='Clear filters').first.click()
     expect(page.locator('.ca-challenge-card')).to_have_count(1)
-    page.get_by_label('Sort by',exact=True).select_option('name')
-    solved = page.locator('.ca-challenge-card-status').inner_text().strip() == 'Solved'
+    solved = page.locator('.ca-challenge-card-solve-state').inner_text().strip() == 'Solved'
     page.get_by_label('Unsolved only').check()
     expect(page.locator('.ca-challenge-card')).to_have_count(0 if solved else 1)
     page.goto(BASE+'/challenges/1')
@@ -29,4 +30,4 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading',name='Leaderboard',exact=True)).to_be_visible()
     assert not errors,errors
     browser.close()
-print('PASS: lab search, reset, sorting, unsolved filtering, legacy redirect and standings refresh.')
+print('PASS: lab search, reset, unsolved filtering, legacy redirect and standings refresh.')

@@ -10,11 +10,6 @@
 }
 
 .challenges-intro .ca-button { margin-block-start: 1.25rem; }
-.challenges-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem; padding: 1.5rem 2rem; border: 1px solid var(--ca-border); border-inline-start: 3px solid var(--ca-primary); background: var(--ca-reading-panel); }
-.challenges-next .field-label { margin-block-end: .5rem; }
-.challenges-next h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
-.challenges-next p:last-child { margin: 0; color: var(--ca-muted); font: 12px/1.6 var(--ca-terminal-font); }
-.challenges-filters .ca-select-label { font-size: 12px; }
 .challenges-page .challenges-progress,
 .challenges-page .challenges-filters,
 .challenges-page .ca-challenge-card { background: var(--ca-reading-panel); }
@@ -78,49 +73,9 @@
   font: 700 1.5rem / 1.25 var(--ca-font);
 }
 
-.challenges-filters,
-.challenges-categories {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.challenges-filters.ca-card {
-  gap: 0.625rem 0.75rem;
-  padding: 0.875rem;
-}
-
-.challenges-search {
-  flex: 1 1 14rem;
-  min-inline-size: 0;
-}
-
-.challenges-categories {
-  row-gap: 0.4375rem;
-  min-inline-size: 0;
-}
-
-.challenges-category:not(:last-child) {
-  margin-inline-end: -1px;
-}
-
-.challenges-category:is([aria-pressed="true"], :focus-visible) {
-  position: relative;
-}
-
-.challenges-category:focus-visible {
-  z-index: 1;
-}
-
-.challenges-category-count {
-  color: var(--ca-muted);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.challenges-category[aria-pressed="true"] .challenges-category-count {
-  color: color-mix(in srgb, var(--ca-on-primary) 80%, var(--ca-primary));
-}
+.challenges-filters { display: flex; flex-wrap: wrap; align-items: center; }
+.challenges-filters.ca-card { gap: .625rem .75rem; padding: .875rem; }
+.challenges-search { flex: 1 1 14rem; min-inline-size: 0; }
 
 .challenges-unsolved {
   display: inline-flex;
@@ -176,20 +131,6 @@
   gap: 1.125rem;
 }
 
-.challenges-placeholder.ca-empty {
-  min-block-size: 12rem;
-  padding: 1.5rem;
-  font-size: var(--ca-font-size-small);
-}
-
-.challenges-placeholder .ca-empty-title {
-  font-size: var(--ca-font-size-body);
-}
-
-.challenges-placeholder > div {
-  max-inline-size: 43ch;
-}
-
 .challenges-instance-actions {
   display: flex;
   justify-content: flex-end;
@@ -211,4 +152,23 @@
 }
 
 .challenges-intro .field-header-description { max-inline-size: 100%; }
-.challenges-intro .field-header-description > p { font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.challenges-intro .field-header-description > p { font-size: 13px; line-height: 1.7; }
+
+.lab-map-results {
+  position: relative;
+  margin-block-start: .5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--ca-link);
+  border-block-start-width: 3px;
+  background: color-mix(in srgb, var(--ca-reading-panel) 58%, transparent);
+  scroll-margin-block-start: 9rem;
+  font-family: Inter, system-ui, sans-serif;
+  animation: lab-map-expand 180ms ease-out both;
+}
+.lab-map-results[hidden] { display: none; }
+.lab-map-results .challenges-group-header { align-items: center; padding-block-end: 1.25rem; margin-block-end: 1.25rem; border-block-end: 1px solid var(--ca-border); }
+.lab-map-results .field-label { margin: 0 0 .5rem; }
+.lab-map-results .challenges-group-header h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.035em; }
+.lab-map-results .challenges-group-header div > p:last-child { margin-block-start: .5rem; font: .6875rem/1.6 var(--ca-terminal-font); }
+@keyframes lab-map-expand { from { opacity: .4; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lab-map-results { animation: none; } }
