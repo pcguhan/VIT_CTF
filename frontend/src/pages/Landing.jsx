@@ -1,7 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Globe, Monitor } from 'lucide-react';
-import { MagneticButton, ColorModeToggle, Logo } from '../components/ui';
+import { MagneticButton, ColorModeToggle } from '../components/ui';
+import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { SignalField } from '../components/SignalField';
 import { labFormats } from '../components/labFormats';
@@ -46,7 +47,7 @@ export default function Landing() {
       <div className="atlas-scene">
         <LabAtlas selected={selected} onSelect={setSelected} />
         <header className="landing-masthead">
-          <Link to="/" aria-label="CyberArena home"><Logo height="clamp(23px, 3vw, 29px)" /></Link>
+          <BrandLogo />
           <nav aria-label="Appearance">
             <ColorModeToggle compact />
           </nav>
@@ -70,6 +71,7 @@ export default function Landing() {
             </div>
             <Link to={destination.link}>{destination.action} <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
+          <a className="atlas-vdp-link" href="/vdp">Vulnerability disclosure</a>
         </div>
       </div>
       <footer className="landing-footer">

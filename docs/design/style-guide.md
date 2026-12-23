@@ -5,15 +5,30 @@ This replaces the colour, type, shape and motion rules in the original mockups
 rules below. The goal is a formal, restrained, institutional look, like a university portal or
 an exam board site. It must not look like a generic AI-generated dashboard.
 
-## Brand assets
-- `frontend/src/assets/brand/wordmark-navy.png` (light surfaces) and `wordmark-light.png`
-  (dark surfaces): the full logo (building + "cyberarena"), transparent, 1559×280. Show it at
-  28–32px tall in the header, 40–48px on Login and Landing. Always include `alt="CyberArena"`.
-- `frontend/src/assets/brand/mark.svg`: the building alone (viewBox 640×560, `currentColor` +
-  one amber arch). Inline it via a `Logo`/`BrandMark` component when a small mark is needed.
-- `favicon.svg`: navy square app icon.
-- The amber arch belongs to the logo. **Amber appears nowhere else on the site.**
-- Copies for Flask templates are in `static/images/brand/`.
+## Brand assets (updated 23 December 2026)
+
+- The VIT seal is downloaded once and stored at `frontend/public/vit-logo.webp`
+  and `static/img/vit-logo.webp`. Rendering never fetches it from the VIT website.
+- `frontend/src/components/BrandLogo.jsx` renders the full seal in a white chip,
+  divider, Sora 300/700 cyberarena wordmark and JetBrains Mono 500 VIT CHENNAI tag.
+  React Router owns its home link; Jinja uses `templates/partials/brand.html`.
+- Styles are namespaced `ca-brand` in `frontend/src/styles/brand.css`, mirrored in
+  `static/css/brand.css`. Dark mode uses the actual `data-mode="dark"` selector.
+  The tagline/divider hide below 520px; the cursor stops for reduced motion.
+- React's public asset URL uses `import.meta.env.BASE_URL` so deployed images load
+  from `/arena-assets/`. Flask templates use their local `/static/img/` copy.
+- `frontend/public/favicon.svg` and `static/images/brand/favicon.svg` crop the
+  central VIT lettering and emblem using an SVG viewport. The original downloaded
+  WEBP is embedded in each file; these icons require no remote resource. The mark
+  SVG copies use this same artwork. `/favicon.ico` serves the local SVG as well.
+- All active logo placements use this branding, including Landing, Login, Guide,
+  the participant navigation, the admin header and the development UI kit. Saved
+  operator event-logo uploads retain their existing behavior.
+- `/vdp` uses the cyberarena wordmark without the VIT seal in both its header and
+  page introduction. Its template sets `brand_show_mark = false`; other pages
+  keep the full brand by default.
+- Sora is added to the existing Google Fonts stylesheet in both HTML heads;
+  existing Inter and JetBrains Mono weights remain available for application UI.
 
 ## Colour: three colours only
 | Role | Light | Dark |

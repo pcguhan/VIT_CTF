@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Banner, Button, Card, ColorModeToggle, GoogleLogo, Logo } from '../components/ui';
+import { Banner, Button, Card, ColorModeToggle, GoogleLogo } from '../components/ui';
+import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import './Login.css';
 
@@ -19,7 +20,7 @@ export default function Login() {
     <main className="ca-login">
       <div className="ca-login-mode"><ColorModeToggle compact /></div>
       <Card accent className="ca-login-card" aria-labelledby="sign-in-title">
-        <Logo height={44} className="ca-login-logo" />
+        <BrandLogo className="ca-login-logo" />
         <h1 id="sign-in-title">Sign in</h1>
         <p>Use your VIT Google Workspace account ending in <strong>@vitstudent.ac.in</strong> or <strong>@vit.ac.in</strong>.</p>
 

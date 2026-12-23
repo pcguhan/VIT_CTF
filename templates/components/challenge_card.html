@@ -8,6 +8,9 @@
                 <span class="badge {{ 'bg-success' if challenge.solved else 'bg-secondary' }}">{{ 'Solved' if challenge.solved else 'Unsolved' }}</span>
             </div>
             {% include 'components/challenge_type.html' %}
+            {% if challenge.author and challenge.author|trim %}
+            <p class="small text-muted text-break mb-0">By {{ challenge.author|trim }}</p>
+            {% endif %}
             <div class="d-flex justify-content-between align-items-center gap-2 mt-auto"><small>{{ challenge.solves }} {{ 'solve' if challenge.solves == 1 else 'solves' }}</small>
             <a class="btn btn-sm btn-outline-primary" href="{{ url_for('challenges.view_challenge', challenge_id=challenge.id) }}">{{ 'Review' if challenge.solved else 'Open challenge' }}</a></div>
         </div>

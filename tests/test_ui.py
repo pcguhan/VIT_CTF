@@ -32,7 +32,7 @@ class UIFlows(unittest.TestCase):
             session['_fresh'] = True
 
     def test_public_pages_and_assets(self):
-        for path in ['/', '/login', '/guide', '/api/session', '/static/js/app.js', '/static/js/notifications.js', '/static/js/scoreboard.js', '/static/css/cyberarena.css', '/static/images/brand/favicon.svg', '/static/images/brand/wordmark-navy.png', '/static/images/brand/wordmark-light.png', '/static/images/cyscom-logo.webp', '/static/vendor/bootstrap.min.css']:
+        for path in ['/', '/login', '/guide', '/api/session', '/static/js/app.js', '/static/js/notifications.js', '/static/js/scoreboard.js', '/static/css/cyberarena.css', '/static/images/brand/favicon.svg', '/static/images/brand/wordmark-navy.png', '/static/images/brand/wordmark-light.png', '/static/images/cyscom-logo.webp', '/static/vendor/bootstrap.min.css', '/static/img/vit-logo.webp', '/static/css/brand.css', '/favicon.ico']:
             with self.subTest(path=path):
                 with self.client.get(path) as response:
                     self.assertEqual(response.status_code, 200)
@@ -67,6 +67,40 @@ class UIFlows(unittest.TestCase):
             with self.subTest(path=path):
                 response = self.client.get(path, follow_redirects=True)
                 self.assertEqual(response.status_code, 200, response.text[:200])
+
+    def test_missing_react_build_uses_html_fallbacks(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from flask import template_rendered
+
+        rendered = []
+        def record_template(sender, template, **extra):
+            rendered.append(template.name)
+
+        with TemporaryDirectory() as missing_build, patch.dict(app.config, {
+            'SERVE_ARENA': True, 'ARENA_DIST': missing_build,
+        }), template_rendered.connected_to(record_template, app):
+            for path, template in [('/', 'index.html'), ('/login', 'login.html'),
+                                   ('/guide', 'about.html')]:
+                with self.subTest(path=path):
+                    rendered.clear()
+                    self.assertEqual(self.client.get(path).status_code, 200)
+                    self.assertIn(template, rendered)
+            self.assertEqual(self.client.get('/labs/').status_code, 302)
+            self.login()
+            for path, template in [('/labs/', 'challenges.html'),
+                                   ('/labs/1', 'challenge_detail.html'),
+                                   ('/scoreboard/', 'scoreboard.html'),
+                                   ('/profile', 'profile.html')]:
+                with self.subTest(path=path):
+                    rendered.clear()
+                    response = self.client.get(path)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertIn(template, rendered)
+                    assets = re.findall(r'(?:src|href)="(/static/[^"?#]+)', response.text)
+                    for asset in set(assets):
+                        with self.client.get(asset) as asset_response:
+                            self.assertEqual(asset_response.status_code, 200, asset)
 
     def test_admin_pages(self):
         self.login(admin=True)

@@ -81,7 +81,10 @@ def run():
 
             open_scenario('cancel')
             expect(page.get_by_role('button', name='Stop waiting', exact=True)).to_be_visible()
-            page.goto('http://capacity.test/guide')
+            if width < 768:
+                page.get_by_role('button', name='Main navigation', exact=True).click()
+            page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role('link', name='Guide', exact=True).click()
+            expect(page).to_have_url('http://capacity.test/guide')
             page.wait_for_timeout(2200)
             assert len(attempts) == 1
 

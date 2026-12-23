@@ -206,6 +206,13 @@ def create_app(config_name=None):
         if page is not None:
             return page
         return render_template('about.html')
+
+    @app.get('/vdp')
+    def vulnerability_disclosure():
+        domain = app.config.get('PUBLIC_DOMAIN', '')
+        if domain.lower() in ('localhost', '127.0.0.1', '::1'):
+            domain = ''
+        return render_template('vdp.html', vdp_domain=domain)
     
     @app.route('/uploads/<path:filename>')
     def serve_logo(filename):
@@ -258,9 +265,9 @@ def create_app(config_name=None):
     def favicon():
         """Serve favicon"""
         return send_from_directory(
-            os.path.join(app.root_path, 'static'),
-            'favicon.ico',
-            mimetype='image/vnd.microsoft.icon'
+            os.path.join(app.root_path, 'static', 'images', 'brand'),
+            'favicon.svg',
+            mimetype='image/svg+xml'
         )
     
     @app.errorhandler(404)

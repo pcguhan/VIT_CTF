@@ -17,7 +17,7 @@
     <aside class="competition-desk" aria-labelledby="competition-desk-title">
         <div class="desk-header"><span class="eyebrow mb-0">Lab access</span></div>
         <div class="desk-identity">
-            <img src="{{ url_for('serve_logo', filename=ctf_logo) if ctf_logo else url_for('static', filename='images/cyscom-logo.webp') }}" alt="{{ ctf_name }}" width="64" height="64">
+            <img src="{{ url_for('serve_logo', filename=ctf_logo) if ctf_logo else url_for('static', filename='img/vit-logo.webp') }}" alt="{{ ctf_name }}" width="64" height="64">
             <div><h2 id="competition-desk-title">{{ ctf_name }}</h2><p>VIT Chennai pentesting labs</p></div>
         </div>
         {% if current_user.is_authenticated %}
@@ -44,4 +44,7 @@
     </div>
 </div>
 </section>
+<footer class="d-flex justify-content-end mt-4">
+    <a href="{{ url_for('vulnerability_disclosure') }}">Vulnerability disclosure</a>
+</footer>
 {% endblock %}

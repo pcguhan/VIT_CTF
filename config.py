@@ -1,6 +1,5 @@
 import os
 from dotenv import load_dotenv
-from sqlalchemy.pool import NullPool
 
 # Load environment variables
 load_dotenv()
@@ -13,6 +12,8 @@ class Config:
     FLASK_APP = os.getenv('FLASK_APP', 'app.py')
     FLASK_ENV = os.getenv('FLASK_ENV', 'development')
     DEBUG = os.getenv('DEBUG', 'true').lower() == 'true'
+    # Also displayed in the public vulnerability disclosure policy at /vdp.
+    PUBLIC_DOMAIN = os.getenv('DOMAIN', '').strip()
     
     # Database
     DATABASE_USER = os.getenv('DATABASE_USER', 'blackbox_user')

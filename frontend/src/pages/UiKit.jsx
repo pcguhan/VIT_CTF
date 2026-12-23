@@ -33,7 +33,7 @@ export default function UiKit() {
         <div className="ca-ui-kit-grid">
           <Card title="Brand">
             <div className="ca-ui-kit-row">
-              <Logo height={44} />
+              <Logo />
               <BrandMark height={32} />
             </div>
           </Card>

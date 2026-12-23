@@ -25,6 +25,7 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
     return () => observer.disconnect();
   }, []);
   const difficulty = (challenge.difficulty || 'easy').toUpperCase();
+  const author = (challenge.author || '').trim();
   const instanceLabel = challenge.docker_enabled ? 'Live instance' : challenge.has_files ? 'Files' : null;
 
   return (
@@ -38,6 +39,7 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
       </div>
 
       <p className="ca-challenge-card-description">{challenge.description}</p>
+      {author && <p className="ca-challenge-card-author">By {author}</p>}
 
       <p className="ca-challenge-card-meta">
         {challenge.points} pts{instanceLabel && ` · ${instanceLabel}`} · {challenge.solves ?? 0} solves

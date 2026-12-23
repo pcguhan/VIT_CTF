@@ -1,4 +1,4 @@
-from flask_socketio import SocketIO, emit, join_room, leave_room, rooms
+from flask_socketio import SocketIO, emit, join_room, leave_room
 from flask import request, session, current_app
 from flask_login import current_user
 

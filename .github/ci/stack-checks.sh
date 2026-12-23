@@ -37,6 +37,15 @@ done
 headers=$("${CURL[@]}" -k -D - -o /tmp/index.html "https://${DOMAIN}/")
 status=$(echo "$headers" | head -1)
 echo "$status" | grep -q ' 200' && pass "App home page served through nginx over HTTPS" || fail "Home page status: $status"
+# HTML can return 200 while nginx still serves a previous frontend build.
+asset_paths=$(sed -nE 's/.*(src|href)="(\/arena-assets\/assets\/[^" ]+)".*/\2/p' /tmp/index.html)
+if [ -z "$asset_paths" ]; then
+    fail "Homepage did not reference a built frontend bundle"
+else
+    while IFS= read -r asset_path; do
+        check "Homepage asset available: $asset_path" "${CURL[@]}" -k -f -o /dev/null "https://${DOMAIN}${asset_path}"
+    done <<< "$asset_paths"
+fi
 [ "$(echo "$headers" | grep -ci '^x-frame-options:')" = "1" ] && echo "$headers" | grep -qi '^x-frame-options: DENY' \
     && pass "Exactly one X-Frame-Options header (DENY)" || fail "X-Frame-Options header count/value wrong"
 echo "$headers" | grep -qi '^strict-transport-security: max-age=31536000' && pass "HSTS sent" || fail "HSTS missing"

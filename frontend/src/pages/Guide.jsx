@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Check, Copy, Play } from 'lucide-react';
-import { Banner, Button, Card, Chip, ColorModeToggle, Logo, StatusDot } from '../components/ui';
+import { Banner, Button, Card, Chip, ColorModeToggle, StatusDot } from '../components/ui';
+import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import FieldHeader from '../components/FieldHeader';
 import './Guide.css';
@@ -256,9 +257,7 @@ export default function Guide() {
       {headerReady && !signedIn && (
         <header className="guide-topbar">
           <div className="guide-container guide-topbar-inner">
-            <Link to="/" className="guide-wordmark" aria-label="CyberArena home">
-              <Logo height={28} />
-            </Link>
+            <BrandLogo className="guide-wordmark" />
             <div className="guide-topbar-actions">
               <ColorModeToggle compact />
               <Button to="/login">Sign in</Button>

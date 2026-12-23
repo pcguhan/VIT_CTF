@@ -80,7 +80,7 @@ flowchart LR
 2. **Build and start** the app, database and cache:
 
    ```sh
-   docker compose up -d --build --wait blackbox
+   docker compose up -d --build --wait blackbox nginx
    docker compose ps
    ```
 

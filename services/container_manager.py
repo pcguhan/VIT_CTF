@@ -5,9 +5,7 @@ Manages container lifecycle for challenge instances
 
 import docker
 import random
-import hashlib
 import tempfile
-import json
 import platform
 import time
 from weakref import WeakKeyDictionary
@@ -16,9 +14,7 @@ from threading import RLock, BoundedSemaphore
 from uuid import uuid4
 from datetime import datetime, timedelta
 from math import ceil
-from pathlib import Path
 from flask import current_app, request, has_request_context
-from sqlalchemy.orm import joinedload
 from models import db
 from models.container import ContainerInstance, ContainerEvent
 from models.challenge import Challenge

@@ -111,7 +111,7 @@ DOMAIN=localhost
 Also set non-default database credentials and `MYSQL_ROOT_PASSWORD`; [docker-compose.yml](docker-compose.yml) lists the full set of Compose variables. Never publish `.env` or credentials. Transfer secrets through a secure channel, separately from the source code and backups.
 
 ```powershell
-docker compose up -d --build --wait blackbox
+docker compose up -d --build --wait blackbox nginx
 docker compose ps
 docker compose logs --tail=60 blackbox
 ```

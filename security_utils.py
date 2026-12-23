@@ -8,7 +8,6 @@ import html
 from functools import wraps
 from flask import request, jsonify, current_app, session
 import secrets
-import hashlib
 import time
 
 class SecurityHeaders:

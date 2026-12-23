@@ -27,6 +27,14 @@
   font-size: var(--ca-font-size-small);
 }
 
+.ca-challenge-card-author {
+  margin: .625rem 0 0;
+  color: var(--ca-muted);
+  font-size: var(--ca-font-size-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .ca-challenge-card-status {
   display: flex;
   flex-wrap: wrap;
@@ -54,6 +62,6 @@
 }
 
 .ca-challenge-card-footer .ca-stop-button {
-  inline-size: var(--ca-open-lab-width);
+  inline-size: calc(var(--ca-open-lab-width) + 4rem);
   flex: none;
 }

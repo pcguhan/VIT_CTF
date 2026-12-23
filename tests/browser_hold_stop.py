@@ -109,7 +109,7 @@ def run():
             button = open_page()
             expect(page.locator('.ca-challenge-card-status').get_by_text(re.compile(r'^(Running|Not started)$'))).to_have_count(0)
             open_width = page.locator('.ca-challenge-card-footer > .ca-button').first.bounding_box()['width']
-            assert abs(button.bounding_box()['width'] - open_width) <= 1
+            assert button.bounding_box()['width'] > open_width
             button.hover()
             page.mouse.down()
             expect(button).to_have_attribute('data-holding', 'true')

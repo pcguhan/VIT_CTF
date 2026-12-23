@@ -6,7 +6,7 @@ import { useProgress } from '../context/ProgressContext';
 import Notifications from './Notifications';
 import UserMenu from './UserMenu';
 import { ColorModeToggle } from './ui';
-import { Logo } from './ui/Logo';
+import BrandLogo from './BrandLogo';
 import { attachTabGlide } from '../../../static/js/tab-glide';
 import './AppHeader.css';
 
@@ -78,9 +78,7 @@ export default function NavBar() {
   return (
     <header className="ca-header">
       <div className="ca-header-inner">
-        <Link to="/" className="ca-header-brand" aria-label="CyberArena home">
-          <Logo height={28} />
-        </Link>
+        <BrandLogo className="ca-header-brand" />
         <button
           {...triggerProps(navigationId)}
           className="ca-header-control ca-header-icon ca-header-hamburger"

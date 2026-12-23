@@ -1,9 +1,8 @@
-from flask import Blueprint, request, jsonify, render_template
+from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
 from models import db
 from models.hint import Hint, HintUnlock
 from models.challenge import Challenge
-from models.user import User
 from security_utils import CSRFProtection
 from services.cache import cache_service
 from models.settings import Settings

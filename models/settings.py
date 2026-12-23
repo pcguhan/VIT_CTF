@@ -1,7 +1,6 @@
 from datetime import datetime
 from models import db
 from flask import current_app
-import json
 import time
 
 class Settings(db.Model):

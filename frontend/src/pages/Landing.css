@@ -105,6 +105,27 @@
 .ca-landing[data-motion=running] .atlas-detail > div { animation: atlas-arrive .35s ease-out both; }
 @keyframes atlas-arrive { from { opacity: .4; transform: translateY(5px); } }
 .landing-footer { padding-top: .85rem; }
+.atlas-dock { flex-wrap: wrap; }
+.atlas-vdp-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: .75rem 1rem;
+  border: 1px solid var(--ca-border);
+  background: color-mix(in srgb, var(--ca-surface) 60%, transparent);
+  text-align: right;
+  color: var(--ca-link);
+  font-size: .875rem;
+  text-decoration: none;
+}
+.atlas-vdp-link:hover { background: color-mix(in srgb, var(--ca-surface) 80%, transparent); }
+.atlas-vdp-link:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: 3px; }
+
+@media (min-width: 48rem) {
+  .landing-intro { margin-inline-start: calc(-.5 * var(--ca-page-gutter)); }
+}
 
 @media (max-width: 47.99rem) {
   .landing-hero { padding-block: 3rem 15rem; min-height: 0; }

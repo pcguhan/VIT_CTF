@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% set brand_show_mark = false %}
+{% block title %}Vulnerability disclosure policy · CyberArena{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vdp.css', v='20261223-2') }}">
+{% endblock %}
+{% block content %}
+<article class="ca-vdp" aria-labelledby="vdp-title">
+    <header class="ca-vdp-intro">
+        <div class="ca-vdp-heading">
+            <div class="ca-vdp-wordmark">
+                {% with brand_show_tag = false %}{% include 'partials/brand.html' %}{% endwith %}
+            </div>
+            <p class="ca-vdp-eyebrow">Responsible security research</p>
+            <h1 id="vdp-title">Vulnerability<br>disclosure policy</h1>
+            <p class="ca-vdp-lead">Help protect the arena. Review the scope and rules before testing, then share your findings privately.</p>
+            <a class="ca-vdp-mobile-report" href="#vdp-report">Report a vulnerability <span aria-hidden="true">&#8599;</span></a>
+        </div>
+        <aside class="ca-vdp-contact" aria-label="Security reporting contact">
+            <svg class="ca-vdp-contact-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
+            <p class="ca-vdp-eyebrow">Security contact</p>
+            <strong>Found a vulnerability?</strong>
+            <p>Send the details directly to our team.</p>
+            <span class="ca-vdp-contact-address">hodcc.byb@vit.ac.in</span>
+            <a class="ca-vdp-report-link" href="#vdp-report">Report a vulnerability <span aria-hidden="true">&#8599;</span></a>
+        </aside>
+    </header>
+
+    <dl class="ca-vdp-timeline" aria-label="Our response timeline">
+        <div><dt>Initial response</dt><dd><strong>3</strong><span>business days</span></dd></div>
+        <div><dt>Status update</dt><dd><strong>14</strong><span>days</span></dd></div>
+        <div><dt>Coordinated disclosure</dt><dd><strong>90</strong><span>days</span></dd></div>
+    </dl>
+
+    <div class="ca-vdp-layout">
+        <nav class="ca-vdp-nav" aria-label="Policy sections">
+            <p class="ca-vdp-eyebrow">On this page</p>
+            <ol>
+                <li><a href="#vdp-purpose">Purpose</a></li>
+                <li><a href="#vdp-scope">Scope</a></li>
+                <li><a href="#vdp-out-of-scope">Out of scope</a></li>
+                <li><a href="#vdp-rules">Rules of engagement</a></li>
+                <li><a href="#vdp-report">Where to report</a></li>
+                <li><a href="#vdp-include">What to include</a></li>
+                <li><a href="#vdp-commitments">Our commitments</a></li>
+                <li><a href="#vdp-safe-harbour">Safe harbour</a></li>
+                <li><a href="#vdp-recognition">Recognition</a></li>
+            </ol>
+        </nav>
+        <div class="ca-vdp-sections">
+    <section aria-labelledby="vdp-purpose">
+        <h2 id="vdp-purpose">Purpose</h2>
+        <p>We welcome good-faith reports of security vulnerabilities affecting CyberArena. This policy explains which systems are covered, how to conduct research safely, and how to report a finding.</p>
+    </section>
+
+    <section aria-labelledby="vdp-scope">
+        <h2 id="vdp-scope">Scope</h2>
+        <p>This policy covers the CyberArena production website{% if vdp_domain %} at <strong>{{ vdp_domain }}</strong>{% endif %} and the following components hosted on its production domain:</p>
+        <ul>
+            <li>The React application.</li>
+            <li>The application API.</li>
+            <li>The admin console.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="vdp-out-of-scope">
+        <h2 id="vdp-out-of-scope">Out of scope</h2>
+        <ul>
+            <li>Intentionally vulnerable lab containers.</li>
+            <li>Third-party services, including Google sign-in and hosting providers.</li>
+            <li>Denial-of-service testing and attacks.</li>
+            <li>Spam, social engineering, and physical attacks.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="vdp-rules">
+        <h2 id="vdp-rules">Rules of engagement</h2>
+        <ul>
+            <li>Do not access other users’ data or challenge instances.</li>
+            <li>Do not conduct destructive testing or alter or delete data.</li>
+            <li>Do not attempt to escape challenge containers or reach the Docker host.</li>
+            <li>Stop testing and report the issue when you discover a vulnerability.</li>
+            <li>Do not use automated scanning that places load on the service.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="vdp-report">
+        <h2 id="vdp-report">Where to report</h2>
+        <p>Email your report to <a href="mailto:hodcc.byb@vit.ac.in">hodcc.byb@vit.ac.in</a></p>
+    </section>
+
+    <section aria-labelledby="vdp-include">
+        <h2 id="vdp-include">What to include</h2>
+        <ul>
+            <li>The affected URL.</li>
+            <li>Clear steps to reproduce the issue.</li>
+            <li>The potential impact.</li>
+            <li>A minimal, non-destructive proof of concept (PoC).</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="vdp-commitments">
+        <h2 id="vdp-commitments">Our commitments</h2>
+        <ul>
+            <li>We will acknowledge your report within 3 business days.</li>
+            <li>We will provide a status update within 14 days of receiving your report.</li>
+            <li>We will work with you on coordinated disclosure within 90 days of receiving your report.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="vdp-safe-harbour">
+        <h2 id="vdp-safe-harbour">Safe harbour</h2>
+        <p>We will not take legal action against you for good-faith security research conducted within the scope and rules of this policy.</p>
+    </section>
+
+    <section aria-labelledby="vdp-recognition">
+        <h2 id="vdp-recognition">Recognition</h2>
+        <p>We do not offer a monetary bounty. We can credit you for your report on request.</p>
+    </section>
+
+        </div>
+    </div>
+
+    <p class="ca-vdp-updated">Last updated: <time datetime="2026-12-23">23 December 2026</time></p>
+</article>
+{% endblock %}

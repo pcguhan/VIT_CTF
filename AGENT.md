@@ -1,3 +1,140 @@
+## Homepage left extension and lab-card authors, 23 December 2026
+
+User clarified that the homepage headline/buttons block should extend left.
+Landing.css offsets only landing-intro by half the page gutter above 768px:
+about 11.5px at 768px and 21.6px at 1440px. Mobile, masthead, markers and footer
+remain positioned as before. Browser checks passed 320/390/768/1440px in both
+themes, with actions visible and no overflow. User then explicitly approved
+adding author names to /labs challenge cards. ChallengeCard.jsx displays a muted
+By <author> line below description and above points/solves, using the existing
+author API field. Trim whitespace; omit blank values; wrap long names. The legacy
+challenge_card.html shows the same author when present. No migration or invented
+author names. Admin already edits this through the challenge form's Author field.
+Frontend lint/build and two backend participant/fallback tests passed. Browser
+checks passed authored/blank/100-character author fixtures at 320/768/1440px in
+both themes. Rebuilt app and nginx together; healthy. User asked why VDP section 8
+has a heavier vertical rail: explained it is the intentional Safe harbour accent;
+no VDP style change requested or made in this turn. Logs/screenshots are
+artifacts/home-intro-left-* and artifacts/lab-author-*.
+
+## VDP visual redesign and wordmark-only branding, 23 December 2026
+
+User requested a substantially better /vdp design and the new cyberarena wordmark
+without the VIT logo on that page. templates/vdp.html now has a large wordmark-led
+intro, desktop report-contact panel, mobile reporting shortcut, 3/14/90 response
+summary, sticky desktop section navigation and horizontal mobile navigation,
+numbered reading sections and highlighted reporting/safe-harbour sections.
+static/css/vdp.css scopes the responsive styling and retains the Labs backgrounds
+and both themes. Native anchors work without added JavaScript. Shared brand.html
+supports brand_show_mark/brand_show_tag; vdp disables the seal for header and hero.
+Other pages retain the existing full brand. Preserved the user's current policy
+edits: Where to report heading, vulnerable lab containers wording and removal of
+the PGP sentence. Updated stale VDP test expectations accordingly; did not restore
+retired wording. 16 backend UI/VDP tests passed; final three VDP checks passed.
+Browser checks passed at 320/390/768/1440px in both themes: public access, branding,
+section order, working anchors and no root overflow. Final mobile shortcut tested.
+Rebuilt blackbox and nginx together. Screenshots/logs: artifacts/ui/vdp-redesign-*,
+artifacts/ui/vdp-polished-* and artifacts/vdp-redesign-*.
+
+## Translucent VDP link and wider Labs Stop, 23 December 2026
+
+Landing.css gives atlas-vdp-link a bordered, 60%-surface translucent box with
+hover/focus styling while keeping it right-aligned. ChallengeCard.css expands
+only the catalog Stop control to Open lab width + 4rem (another 2rem wider than
+the prior fix); height, colors and detail-page controls stay unchanged. Browser
+checks confirm full hold text with about 41px clearance per side at
+1440/768/390/320px in both themes. Frontend build passed; rebuilt blackbox and
+nginx together and both became healthy. The user asked for a font-loading
+proposal, not its implementation: recommend local WOFF2, only used weights,
+font-display swap and selective preloading/caching. External fonts remain in
+place until that change is requested. Logs: artifacts/stop-width-comfort-check.log,
+artifacts/vdp-box-browser.log and artifacts/vdp-box-stop-width-build.log.
+
+## HTTPS homepage asset mismatch repaired, 23 December 2026
+
+The user reported very slow homepage loading. HTTPS HTML/API were fast (about
+59ms/14ms), and container CPU/memory were low. Real HTTPS browser checks exposed
+404s for the current hashed JS/CSS: the app had been rebuilt while nginx still
+contained an older public-assets build. Rebuilt blackbox and nginx together;
+current JS/CSS now return 200 with correct MIME types. Cold HTTPS browser renders
+successfully with no HTTP errors. Updated routine deployment commands in this
+file, README.md and documentation.md to rebuild both services. CI stack checks
+now fetch every bundle referenced by the homepage, rather than trusting HTML 200.
+Shell syntax and git diff whitespace checks passed. No data volumes removed.
+Measured remaining delay: external Google Fonts stylesheet takes about 2.53s;
+heading appears at 3.46s normally versus 0.23s with external font requests blocked
+in the diagnostic browser only. Fonts have NOT been removed or self-hosted by
+this diagnostic. Logo/favicon already local. Direct http://localhost:8000 also
+showed ~2s connection delay while HTTPS localhost was fast; prefer HTTPS through
+nginx or use 127.0.0.1 for direct loopback diagnostics. Logs are
+artifacts/homepage-load-diagnosis.log, homepage-load-repaired.log and
+homepage-assets-repair.log. Future verification must use HTTPS through nginx,
+not just Flask's internal health/asset endpoints.
+
+## Public vulnerability disclosure policy, 23 December 2026
+
+Added anonymous GET /vdp in app.py, rendered by templates/vdp.html with
+static/css/vdp.css and the existing Labs background/theme. It deliberately uses
+server rendering and a normal homepage anchor so it works signed out and without
+React. The link is right-aligned in Landing.jsx's atlas-dock next to the Web/Local
+lab environment footer; the fallback index template also links to it. Vite proxies
+/vdp and /static to Flask for development. Sections follow the user's specified
+order; contact hodcc.byb@vit.ac.in, PGP on request, 3-business-day acknowledgement,
+14-day status update, 90-day coordinated disclosure, safe harbour and no monetary
+bounty. Last updated 23 December 2026. No key/fingerprint invented.
+User deferred the exact production domain. Before deployment, set DOMAIN in .env;
+Compose now forwards it to Flask's PUBLIC_DOMAIN config so Scope displays it.
+Localhost/unset values display only CyberArena production website. Reminders are
+in .env.example and docs/production-deployment.md. Verify public /vdp after changing
+DOMAIN and recreating the app. Tests: 16 UI/VDP backend tests, frontend lint/build,
+and browser checks at 320/768/1440px in both themes passed, including guest access,
+section order, mailto, right alignment, matching Labs background and no overflow.
+Local app rebuilt with existing volumes preserved. Artifacts: artifacts/vdp-*.
+
+## Local VIT branding, 23 December 2026
+
+User requested the supplied ca-brand wordmark design and confirmed replacement
+everywhere, including landing/login/Guide, with a favicon cropped to the central
+VIT lettering and emblem. Downloaded the exact supplied 210x210 WEBP once to
+frontend/public/vit-logo.webp and static/img/vit-logo.webp. No runtime request to
+vit.ac.in is made. BrandLogo.jsx uses React Router and import.meta.env.BASE_URL
+for the /arena-assets/ deployment path; base.html includes partials/brand.html.
+Brand CSS copies use the actual data-mode dark selector and preserve the white
+logo chip. Fonts add Sora 300/700 while retaining existing Inter/JetBrains weights.
+Favicons/mark SVGs embed the original WEBP with a central viewport/clip; no remote
+image dependency. /favicon.ico now serves the local SVG instead of a missing ICO.
+Frontend lint/build and 13 UI backend tests passed. Browser checks passed home,
+login, guest Guide, signed-in Labs and admin at 320/768/1440px in both themes,
+including loaded local images, colors, reduced motion, no overflow and zero VIT
+fetches. Local app rebuilt; health/logo/CSS/favicon probes returned HTTP 200.
+See docs/design/style-guide.md for current brand asset paths. Browser screenshots
+and logs are under artifacts/vit-brand-* and artifacts/ui/vit-*.
+
+## Unreachable challenge repaired, 23 December 2026
+
+Path Traversal 1 (challenge 1, path_1:latest) exited immediately because UID 10001
+could not create /app/reports in the root-owned /app directory. Preserved the
+uploaded image as path_1:before-permissions-fix and rebuilt path_1:latest with
+challenges/path_1/Dockerfile, creating/chowning only /app/reports and restoring
+USER 10001:10001. Replaced user 1's crashed instance through the orchestrator.
+Windows HTTP probe returned 200 (9190 bytes); Docker confirmed running, exit 0,
+and user 10001:10001. Replacement URL at verification: http://localhost:32976/;
+normal expiry applies. See challenges/path_1/README.md. No backend URL change or
+application rebuild was needed; future starts use the corrected challenge image.
+
+## Approved cleanup and latest CI failure, 23 December 2026
+
+The user approved the reviewed unused files/imports and timezone helpers after
+checking fallback routes. See docs/cleanup-2026-12-23.md for the deletion manifest
+and verification. tests/test_ui.py now explicitly verifies missing-React-build
+fallback rendering and static assets. Keep the fallback templates and routes.
+Latest remote run 51275417898 (ef7bee8) passed unit, stack and five browser jobs;
+browser_arena failed because its detail assertion matched two catalog headings
+before navigation completed. It now waits for /labs/1 and checks the exact h1.
+250 backend tests passed on Linux without skips and on Windows with two skips;
+frontend lint/build and all six browser suites passed using Edge. Local Docker app
+rebuilt and health returned 200. Changes are local, not committed or pushed.
+
 ## Startup credential mismatch repaired, 23 December 2026
 
 A later startup used app/database container credentials that differed from the
@@ -141,7 +278,7 @@ this change, as requested. Rebuild Docker after completing changes.
 ## Local Docker update preference, 21 December 2026
 
 The user requests updating the local Docker instance after every set of changes.
-After completing and verifying changes, run `docker compose up -d --build --wait blackbox`
+After completing and verifying changes, run `docker compose up -d --build --wait blackbox nginx`
 and verify application health and the served changes. Preserve existing data volumes.
 
 ## Participant hold-to-confirm stop controls, 21 December 2026
@@ -370,7 +507,7 @@ For the operator and developer handoff, see `documentation.md`; keep it aligned 
 - A live Google callback linked one account in MariaDB. The linked account has admin access under the configured allowlist. Browser coverage of the admin pages used a disposable admin fixture.
 - The local Docker daemon loads challenge instances on the `cyberarena_challenges` network. Their host ports follow `CHALLENGE_BIND_ADDRESS`, which inherits the loopback app bind here. For Roman Challenge import commands, see [README.md](README.md#import-roman-challenge).
 - [Roman Challenge](http://localhost:8000/challenges/1) is registered once in the live catalog. The end-to-end Docker test used a disposable SQLite entrant and isolated Redis database to verify container launch, loopback binding, puzzle response, individual HMAC flag acceptance, 50 points, and cleanup. No test score was submitted to the live event. The deployed admin dashboard also returned HTML without the inherited photo.
-- Use `docker compose ps` for status, `docker compose logs --tail=60 blackbox` for app logs, and `docker compose up -d --build --wait blackbox` to redeploy. After editing OAuth environment values alone, use `docker compose up -d --force-recreate --wait blackbox`.
+- Use `docker compose ps` for status, `docker compose logs --tail=60 blackbox` for app logs, and `docker compose up -d --build --wait blackbox nginx` to redeploy. After editing OAuth environment values alone, use `docker compose up -d --force-recreate --wait blackbox`.
 
 ## Future handoff
 

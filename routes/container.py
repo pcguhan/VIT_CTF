@@ -3,10 +3,10 @@ Container Management Routes
 Endpoints for starting, stopping, and managing challenge containers
 """
 
-from flask import Blueprint, request, jsonify, render_template
+from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
 from models import db
-from models.container import ContainerInstance, ContainerEvent
+from models.container import ContainerInstance
 from models.challenge import Challenge
 from models.settings import Settings
 from security_utils import CSRFProtection

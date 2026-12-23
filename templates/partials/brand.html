@@ -1,0 +1,10 @@
+<a class="ca-brand ca-header-brand" href="{{ url_for('index') }}" aria-label="CyberArena home">
+  {% if brand_show_mark|default(true) %}
+  <span class="ca-brand__mark"><img src="{{ url_for('static', filename='img/vit-logo.webp') }}" alt="VIT" width="34" height="34"></span>
+  <span class="ca-brand__divider" aria-hidden="true"></span>
+  {% endif %}
+  <span class="ca-brand__text">
+    <span class="ca-brand__word"><span class="lt">cyber</span><span class="bd">arena</span><i class="ca-brand__cursor" aria-hidden="true"></i></span>
+    {% if brand_show_tag|default(true) %}<span class="ca-brand__tag">VIT CHENNAI</span>{% endif %}
+  </span>
+</a>

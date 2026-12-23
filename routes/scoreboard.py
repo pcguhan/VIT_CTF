@@ -1,6 +1,5 @@
 from flask import Blueprint, render_template, jsonify, flash, redirect, url_for
 from flask_login import login_required, current_user
-from services.scoring import ScoringService
 from services.cache import cache_service
 from routes.arena import arena_page
 

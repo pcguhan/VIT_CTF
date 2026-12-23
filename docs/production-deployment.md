@@ -1,5 +1,20 @@
 # CyberArena production deployment with an IT-provided domain
 
+## Vulnerability disclosure policy deployment reminder
+
+The public policy is at `/vdp`, linked on the right side of the homepage's lab
+environment footer. Set `DOMAIN` in the production `.env` to the actual public
+hostname before launch. Compose passes that value to the app and the policy's
+Scope section displays it automatically. Localhost or an unset value shows only
+"CyberArena production website"; the production domain has intentionally been
+deferred by the operator. For a non-Compose deployment, export `DOMAIN` for Flask.
+Recreate the app when changing it and check `/vdp` while signed out.
+
+Confirm `hodcc.byb@vit.ac.in` is monitored, PGP can be supplied on request, and the
+3-business-day acknowledgement, 14-day update and 90-day coordinated disclosure
+commitments can be met. Update the policy's last-updated date when changing its
+terms. The page contains no PGP key or fingerprint.
+
 Prepared against this checkout on 20 December 2026. This runbook describes work
 to perform on a production server; writing it does not provision a server or
 change the running local deployment. Replace all example names, addresses, paths,
@@ -593,6 +608,29 @@ automation for the actual server, branch, project name and topology. Also inspec
 inherited Compose overrides/Caddy files: two proxies cannot both bind public 80/443.
 
 ## 11. Acceptance checks before opening the event
+
+### Production reminder: serve fonts locally
+
+Before launch, replace the Google Fonts stylesheet links in `frontend/index.html`
+and `templates/base.html` with locally hosted WOFF2 fonts. This is pending work;
+the application currently still loads that external stylesheet. Local diagnostics
+measured about 2.5 seconds waiting for it, with the homepage heading appearing in
+3.46 seconds normally versus 0.23 seconds when external font requests were blocked.
+These are local measurements, not production performance guarantees.
+
+- Store the required Inter, Sora and JetBrains Mono files locally, retain their
+  licenses, and include only the weights and character sets the site needs.
+- Define local `@font-face` rules with `font-display: swap` so fallback text can
+  appear while fonts load. Preserve the current typography and branding.
+- Preload only the fonts needed immediately on the initial page; avoid preloading
+  every family and weight.
+- Use versioned font filenames and long-lived browser caching. Remove the Google
+  Fonts stylesheet and preconnect links after replacing them in both renderers.
+- Rebuild **both** `blackbox` and `nginx` so their frontend assets stay in sync.
+  Verify the homepage, participant pages and admin console over HTTPS in both
+  themes, including a cold browser cache. Confirm there are no font requests to
+  `fonts.googleapis.com` or `fonts.gstatic.com`, no missing files, and no clipped
+  text or unexpected layout shifts. Remeasure loading time after deployment.
 
 ### Server-local probes
 
