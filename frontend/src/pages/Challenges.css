@@ -156,14 +156,22 @@
 
 .lab-map-results {
   position: relative;
+  z-index: 1;
   margin-block-start: .5rem;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--ca-link);
   border-block-start-width: 3px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--ca-reading-panel) 58%, transparent);
   scroll-margin-block-start: 9rem;
   font-family: Inter, system-ui, sans-serif;
   animation: lab-map-expand 180ms ease-out both;
+}
+[data-mode="dark"] .lab-map-results {
+  background: rgba(14, 33, 66, 0.72);
+  border-color: rgba(104, 197, 248, 0.44);
+  box-shadow: inset 0 1px rgba(104, 197, 248, 0.16);
+  backdrop-filter: blur(10px);
 }
 .lab-map-results[hidden] { display: none; }
 .lab-map-results .challenges-group-header { align-items: center; padding-block-end: 1.25rem; margin-block-end: 1.25rem; border-block-end: 1px solid var(--ca-border); }

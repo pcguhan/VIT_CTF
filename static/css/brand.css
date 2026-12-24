@@ -10,10 +10,10 @@
   color: var(--b-text);
 }
 [data-mode="dark"] .ca-brand {
-  --b-text: #E6EEFA;
-  --b-muted: #7F98BF;
-  --b-line: rgba(110, 155, 225, .28);
-  --b-accent: #5B8FD6;
+  --b-text: #EAF2F8;
+  --b-muted: #809DB8;
+  --b-line: rgba(124, 169, 211, .28);
+  --b-accent: #67A3D9;
 }
 .ca-brand:hover { color: var(--b-text); text-decoration: none; }
 .ca-brand__mark {

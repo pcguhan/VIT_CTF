@@ -100,7 +100,8 @@ export default function Challenges() {
   const catalogPoints = challenges.reduce((sum, challenge) => sum + challenge.points, 0);
   const availablePoints = items.reduce((sum, challenge) => sum + (challenge.solved ? 0 : challenge.points), 0);
   const resultCount = items.length;
-  const resultTitle = environment === 'local' ? 'Local labs' : activeType?.name ?? 'Matching labs';
+  const resultTitle = environment === 'local' ? (tree.labels?.local || 'Local labs')
+    : activeType?.name ?? 'Matching labs';
 
   function chooseEnvironment(value) {
     setEnvironment(previous => previous === value ? null : value);
@@ -160,7 +161,7 @@ export default function Challenges() {
     <main className="challenges-page">
       <div className="challenges-hero">
         <FieldHeader className="challenges-intro" index="01" label="Lab directory" title={`Welcome back${firstName ? `, ${firstName}` : ''}`}>
-          <p>Follow the Web line by topic, or explore the Local labs. Choose a route and open a lab when you are ready.</p>
+          <p>Follow the {tree.labels?.web || 'Web labs'} line by topic, or explore the {tree.labels?.local || 'Local labs'}. Choose a route and open a lab when you are ready.</p>
           <Button to="/guide" variant="outline">Read the beginner's guide</Button>
         </FieldHeader>
 
@@ -234,7 +235,7 @@ export default function Challenges() {
             </Button>}
           </header>
           {!showLeaves ? null : resultCount === 0 ? <EmptyState
-            title={filtersActive ? 'No labs match your filters.' : environment === 'local' ? 'No Local labs yet.' : 'No labs yet.'}
+            title={filtersActive ? 'No labs match your filters.' : environment === 'local' ? `No ${tree.labels?.local || 'Local labs'} yet.` : 'No labs yet.'}
             actions={filtersActive ? clearFiltersButton : undefined}>
             {!filtersActive && 'Published labs will appear on this line when they are available.'}
           </EmptyState> : <div className="challenges-grid">

@@ -1,3 +1,53 @@
+## Circular icons and dots restored, 24 December 2026
+
+User clarified sharp borders apply to panels/cards only. Restored circular Web
+and Local icon frames, topic dots (filled when selected), hub dot and SVG connector
+sockets. Panel/card corners stay square; arrow-only controls remain.
+This supersedes the square-station/socket choice below.
+Build/lint and desktop-dark/mobile-light checks passed, including circular icon
+frames, the topic dot changing fill on selection, square panel corners and no
+overflow.
+
+## Sharp tree borders, 24 December 2026
+
+User requested square, sharp borders. Removed corner radii from the Labs map,
+environment/topic cards, station frames, selected badge and results panel. SVG
+connector sockets now use squares to match. Left-aligned unpaired topics remain.
+User also removed Selected/Explore topic action text; only the arrow remains,
+pointing upward for the selected topic. Button names and pressed state stay
+available to assistive technology.
+Build/lint and desktop-dark/mobile-light browser smoke passed: square corners,
+arrow-only labels, topic selection, square connector sockets and no overflow or
+JavaScript errors. Screenshots: artifacts/ui/tree-sharp-arrows-*.png.
+
+## Left-aligned unpaired topics, 24 December 2026
+
+User corrected the centred odd-topic layout: topics should occupy the left side
+or both sides, never a middle column. The final unpaired desktop topic now occupies
+column 1 at the same width and alignment as the other left-hand topics. Mobile
+retains its full-width list. This supersedes the centred-fifth-topic choice below.
+Updated artifacts/verify_tree_symmetry.py to check the left-column alignment.
+Build and five desktop/mobile browser checks passed. App/nginx rebuilt and healthy;
+HTTPS health and the new JS/CSS assets return 200.
+
+## Symmetrical Labs tree, 24 December 2026
+
+User requested an aesthetic tree with mirrored sides. LabMapConnections.jsx now
+connects both environment cards at their centres, uses the desktop centre gutter
+for subsequent topic forks, and centres the result-panel socket. Selected topic
+routes use matching left/right perimeter rails; Local exits its bottom centre.
+Mobile uses an outside topic rail to avoid crossing cards. LabMetroMap.css aligns
+environment/topic column gaps, centres an odd final desktop topic, rounds map and
+station panels, and replaces the asymmetric selected-topic edge with a top accent.
+Challenges.css also removes the result panel's left-only inset accent. Existing
+catalog grouping, flat leaf grids and solve-state icons remain intact.
+Frontend lint/build and diff whitespace checks passed. Disposable browser smoke
+passed at 1440 dark/light, 768 dark, 390 light and 320 dark, checking mirrored
+environment geometry, a centred fifth topic, left/right topic and Local selection,
+and no overflow or JavaScript errors. Script: artifacts/verify_tree_symmetry.py;
+screenshots: artifacts/ui/tree-balanced-*.png. Rebuilt app/nginx together; healthy.
+Pre-existing uncommitted changes were preserved.
+
 ## Keep status-dependent card icons, 23 December 2026
 
 User briefly requested removing solve-state dots, then clarified to keep them

@@ -103,9 +103,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-        applyPreference(localStorage.getItem('ca-mode') ?? 'dark');
+        applyPreference(localStorage.getItem('ca-mode') ?? 'light');
     } catch {
-        applyPreference('dark');
+        applyPreference('light');
     }
 
     radios.forEach(radio => radio.addEventListener('change', () => {
@@ -120,6 +120,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     systemScheme.addEventListener('change', () => applyPreference(preference));
     window.addEventListener('storage', event => {
-        if (event.key === 'ca-mode' || event.key === null) applyPreference(event.newValue ?? 'dark');
+        if (event.key === 'ca-mode' || event.key === null) applyPreference(event.newValue ?? 'light');
     });
 });

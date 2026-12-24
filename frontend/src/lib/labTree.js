@@ -15,7 +15,9 @@ export function compareLabNames(a, b) {
 }
 
 export function labEnvironment(challenge) {
-  return /^local(?: labs)?$/i.test((challenge.category || '').trim()) ? 'local' : 'web';
+  const category = (challenge.category || '').trim();
+  if (!category) return 'web';
+  return /^local(?: labs)?$/i.test(category) ? 'local' : 'web';
 }
 
 export function webLabType(challenge) {
@@ -30,7 +32,10 @@ export function buildLabTree(challenges) {
   const web = [];
   const local = [];
   const groups = new Map();
+  const categories = new Map();
   for (const challenge of challenges) {
+    const rawCategory = (challenge.category || '').trim();
+    if (rawCategory) categories.set(rawCategory.toLowerCase(), rawCategory);
     if (labEnvironment(challenge) === 'local') {
       local.push(challenge);
       continue;
@@ -47,5 +52,16 @@ export function buildLabTree(challenges) {
     const second = b.name?.match(/(\d+)$/)?.[1];
     return first && second ? collator.compare(first, second) || compareLabNames(a, b) : compareLabNames(a, b);
   });
-  return { web, local: local.sort(compareLabNames), types };
+  const toLabName = category => /\blabs?\b/i.test(category) ? category : `${category} labs`;
+  const localCategory = [...categories.values()].find(category => labEnvironment({ category }) === 'local');
+  const webCategory = [...categories.values()].find(category => labEnvironment({ category }) === 'web');
+  return {
+    web,
+    local: local.sort(compareLabNames),
+    types,
+    labels: {
+      web: toLabName(webCategory || 'Web'),
+      local: toLabName(localCategory || 'Local'),
+    },
+  };
 }

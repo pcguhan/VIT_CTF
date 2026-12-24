@@ -27,5 +27,10 @@ test('unnumbered and unknown Web names remain accessible without fabricated seri
   assert.equal(webLabType({ name: 'Upload validation 3' }), 'Upload validation');
   assert.equal(webLabType({ name: 'IDOR 1' }), 'IDOR');
   assert.equal(webLabType({}), 'Other Web labs');
-  assert.deepEqual(buildLabTree([]), { web: [], local: [], types: [] });
+  assert.deepEqual(buildLabTree([]), {
+    web: [],
+    local: [],
+    types: [],
+    labels: { web: 'Web labs', local: 'Local labs' },
+  });
 });

@@ -3,8 +3,8 @@ import './LabMetroMap.css';
 
 export default function LabMetroMap({ tree, matchingIds, environment, selectedType, onEnvironmentChange, onTypeChange }) {
   const modes = [
-    { id: 'web', name: 'Web labs', items: tree.web, Icon: Globe },
-    { id: 'local', name: 'Local labs', items: tree.local, Icon: Monitor },
+    { id: 'web', name: tree.labels?.web || 'Web labs', items: tree.web, Icon: Globe },
+    { id: 'local', name: tree.labels?.local || 'Local labs', items: tree.local, Icon: Monitor },
   ];
 
   return <section className="lab-map" aria-label="Lab directory">
@@ -37,16 +37,16 @@ export default function LabMetroMap({ tree, matchingIds, environment, selectedTy
           const active = selectedType === type.key;
           return <div className="lab-map-topic-track" key={type.key}>
             <button className="lab-map-topic" type="button" data-map-topic={type.key} aria-label={type.name}
-              aria-pressed={active} aria-expanded={active} aria-controls="lab-map-results"
-              onClick={() => onTypeChange(active ? null : type.key)}>
+            aria-pressed={active} aria-expanded={active} aria-controls="lab-map-results"
+            onClick={() => onTypeChange(active ? null : type.key)}>
               <span className="lab-map-topic-station" aria-hidden="true" />
               <span className="lab-map-topic-info"><strong>{type.name}</strong><span>{matching} {matching === 1 ? 'lab' : 'labs'} · {solved} solved</span></span>
-              <span className="lab-map-topic-action" aria-hidden="true">{active ? 'On this route' : 'Explore'} <ArrowDown size={14} /></span>
+              <span className="lab-map-topic-action" aria-hidden="true"><ArrowDown size={16} /></span>
             </button>
           </div>;
         })}
       </div>
-      {tree.types.length === 0 && <p className="lab-map-empty-types">No Web labs have been published yet.</p>}
+      {tree.types.length === 0 && <p className="lab-map-empty-types">No {tree.labels?.web || 'Web labs'} have been published yet.</p>}
     </div>
   </section>;
 }

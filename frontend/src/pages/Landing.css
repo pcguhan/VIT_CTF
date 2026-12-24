@@ -23,7 +23,7 @@
 }
 .landing-signal-field, .atlas-stations { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .landing-signal-field { z-index: -2; --atlas-contour: var(--ca-edge); }
-[data-mode="dark"] .landing-signal-field { --atlas-contour: #b5c6df; }
+[data-mode="dark"] .landing-signal-field { --atlas-contour: #83ACD4; }
 /* Carry the lens across the text side as well as the exposed terrain. */
 .atlas-scene::after {
   content: '';

@@ -4,6 +4,9 @@
   --ca-ocean: #1C4D8D;
   --ca-tide: #4988C4;
   --ca-ice: #BDE8F5;
+  --ca-accent-active: var(--ca-ocean);
+  --ca-connector: color-mix(in srgb, var(--ca-ocean) 28%, transparent);
+  --ca-connector-active: var(--ca-ocean);
 }
 
 :root, [data-mode="light"] {
@@ -75,63 +78,73 @@
 
 /* Translucent dark surfaces over the navy gradient. */
 [data-mode="dark"] {
-  --ca-stop-fill: var(--ca-primary-fill);
-  --ca-stop-ink: var(--ca-on-primary);
+  --ca-accent-active: #68C5F8;
+  --ca-connector: rgba(110, 155, 225, 0.22);
+  --ca-connector-active: #68C5F8;
+  --ca-badge-easy-bg: rgba(104, 197, 248, 0.12);
+  --ca-badge-easy-fg: #68C5F8;
+  --ca-badge-solved-bg: rgba(104, 197, 248, 0.12);
+  --ca-badge-solved-fg: #68C5F8;
+  --ca-badge-unsolved-bg: rgba(148, 163, 184, 0.12);
+  --ca-badge-unsolved-fg: #B8C7DC;
+  --ca-stop-fill: #17324D;
+  --ca-stop-ink: #EAF2F8;
   color-scheme: dark;
-  --ca-bg: #0A1A33;
-  --ca-bg-rgb: 10, 26, 51;
-  --ca-header-bg: #0A1A33;
-  --ca-header-blur: none;
-  --ca-surface: #0E2142;
-  --ca-faint: #132A52;
-  --ca-input-bg: #081528;
-  --ca-border: rgba(110,155,225,.20);
-  --ca-divider: #2B4F86;
+  --ca-bg: #091827;
+  --ca-bg-rgb: 9, 24, 39;
+  --ca-header-bg: rgba(10, 26, 51, 0.78);
+  --ca-header-blur: blur(12px);
+  --ca-surface: #10243A;
+  --ca-faint: #17324D;
+  --ca-input-bg: #0C1D2F;
+  --ca-border: rgba(124,169,211,.22);
+  --ca-divider: #294764;
   --ca-card-divider: var(--ca-divider);
-  --ca-card-blur: none;
-  --ca-text: #E6EEFA;
-  --ca-text-rgb: 230, 238, 250;
-  --ca-text-secondary: #9DB3D3;
-  --ca-text-secondary-rgb: 157, 179, 211;
-  --ca-muted: #6F88AD;
-  --ca-muted-rgb: 111, 136, 173;
+  --ca-card-blur: blur(10px);
+  --ca-text: #EAF2F8;
+  --ca-text-rgb: 234, 242, 248;
+  --ca-text-secondary: #B1C4D8;
+  --ca-text-secondary-rgb: 177, 196, 216;
+  --ca-muted: #859EC4;
+  --ca-muted-rgb: 133, 158, 196;
   --ca-card-title: var(--ca-text);
   --ca-card-stats: var(--ca-text-secondary);
   --ca-status-text: var(--ca-text-secondary);
-  --ca-primary: #5B8FD6;
-  --ca-primary-rgb: 91, 143, 214;
+  --ca-primary: #67A3D9;
+  --ca-primary-rgb: 103, 163, 217;
   --ca-link: var(--ca-primary);
   --ca-link-rgb: var(--ca-primary-rgb);
   --ca-link-hover: var(--ca-link);
   --ca-link-hover-rgb: var(--ca-link-rgb);
   --ca-primary-fill: var(--ca-primary);
   --ca-primary-border: var(--ca-primary-fill);
-  --ca-primary-hover: #74A2E0;
-  --ca-on-primary: #07152B;
+  --ca-primary-hover: #82B8E8;
+  --ca-on-primary: #071520;
   --ca-secondary-button-ink: var(--ca-text);
   --ca-secondary-button-border: var(--ca-primary);
   --ca-chip-border: var(--ca-border);
   --ca-chip-text: var(--ca-muted);
   --ca-tag-border: var(--ca-chip-border);
   --ca-primary-tag-border: var(--ca-chip-border);
-  --ca-dot-first: #3F6FB0;
-  --ca-dot-second: #7FA8E0;
+  --ca-dot-first: #3F78A8;
+  --ca-dot-second: #83ACD4;
   --ca-dot-third: var(--ca-text);
-  --ca-info-bg: rgba(91, 143, 214, 0.12);
-  --ca-danger-soft: #2A1A22;
-  --ca-danger: #E0707F;
-  --ca-danger-rgb: 224, 112, 127;
+  --ca-info-bg: rgba(103, 163, 217, 0.12);
+  --ca-danger-soft: #30212A;
+  --ca-danger: #DD8792;
+  --ca-danger-rgb: 221, 135, 146;
   --ca-error-bg: var(--ca-danger-soft);
-  --ca-error-text: #FFC9D0;
-  --ca-background-glow: rgba(91, 143, 214, 0.12);
+  --ca-error-text: #FFD0D5;
+  --ca-background-glow: rgba(103, 163, 217, 0.12);
   --ca-band: var(--ca-faint);
-  --ca-edge: #2B4F86;
+  --ca-edge: #315F8A;
   --ca-primary-soft: var(--ca-faint);
   --ca-reading-panel: var(--ca-surface);
-  --ca-panel-fill: var(--ca-surface);
+  --ca-panel-fill: rgba(14, 33, 66, 0.62);
   --ca-control-border: var(--ca-border);
   --ca-backdrop: color-mix(in srgb, var(--ca-bg) 75%, transparent);
-  --ca-page-wash: radial-gradient(900px 500px at 85% 0%, rgba(91,143,214,.10), transparent 70%), linear-gradient(color-mix(in srgb, var(--ca-bg) 60%, transparent), color-mix(in srgb, var(--ca-bg) 60%, transparent));
+  --ca-card-blur: blur(10px);
+  --ca-page-wash: radial-gradient(900px 500px at 85% 0%, rgba(91, 143, 214, 0.08), transparent 70%);
 }
 
 /* Participant stop controls share their hold feedback across both renderers. */
@@ -365,7 +378,10 @@
 .operator-metrics dd { margin: 3px 0 0; }
 .operator-profile .operator-empty { margin: 0; padding: 27px 14px; }
 
-[data-mode="dark"] :is(.ca-card, .card):hover { background: var(--ca-faint); }
+[data-mode="dark"] :is(.ca-card, .card):hover {
+  background: rgba(19, 42, 82, 0.78);
+  border-color: rgba(127, 168, 224, 0.36);
+}
 [data-mode="dark"] :is(h1, h2, .ca-card-title) { color: var(--ca-text); }
 [data-mode="dark"] :is(.field-label, .ca-eyebrow, .challenges-eyebrow) { color: var(--ca-muted); }
 [data-mode="dark"] .ca-header-links a[aria-current="page"],

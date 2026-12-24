@@ -17,6 +17,7 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
     return () => observer.disconnect();
   }, []);
   const difficulty = (challenge.difficulty || 'easy').toUpperCase();
+  const difficultyTone = String(challenge.difficulty || 'easy').toLowerCase() === 'easy' ? 'easy' : 'neutral';
   const author = (challenge.author || '').trim();
 
   return (
@@ -26,7 +27,7 @@ export default function ChallengeCard({ challenge, running, onStop, stopping }) 
       </header>
       <div className="ca-challenge-card-chips">
         <Chip>{challenge.category}</Chip>
-        <Chip>{difficulty}</Chip>
+        <Chip tone={difficultyTone}>{difficulty}</Chip>
       </div>
 
       <p className="ca-challenge-card-description">{challenge.description}</p>

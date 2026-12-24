@@ -145,6 +145,21 @@
   border-color: var(--ca-primary-tag-border, currentColor);
 }
 [data-mode="dark"] .ca-chip[data-tone="primary"] { color: var(--ca-chip-text); }
+[data-mode="dark"] .ca-chip[data-tone="easy"] {
+  background: var(--ca-badge-easy-bg);
+  border-color: var(--ca-badge-easy-fg);
+  color: var(--ca-badge-easy-fg);
+}
+[data-mode="dark"] .ca-chip[data-tone="solved"] {
+  background: var(--ca-badge-solved-bg);
+  border-color: var(--ca-badge-solved-fg);
+  color: var(--ca-badge-solved-fg);
+}
+[data-mode="dark"] .ca-chip[data-tone="unsolved"] {
+  background: var(--ca-badge-unsolved-bg);
+  border-color: var(--ca-badge-unsolved-fg);
+  color: var(--ca-badge-unsolved-fg);
+}
 
 .ca-status { color: var(--ca-status-text); }
 
